@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DV 마케팅 광고 2팀 | 네이버 SA·GFA 보고 현황</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: {
+              900: '#1D1D1F',
+              600: '#6E6E73',
+              400: '#86868B',
+              200: '#D2D2D7',
+              100: '#E8E8ED',
+              50: '#F5F5F7'
+            },
+            dv: {
+              50: '#FEF7F0',
+              100: '#FCEAD7',
+              500: '#E0872F',
+              600: '#C8711D'
+            },
+            apple: {
+              green: '#34C759',
+              orange: '#FF9500',
+              red: '#FF3B30',
+              blue: '#0071E3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      letter-spacing: -0.014em;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Frosted Glass Header */
+    .glass-header {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+    }
+
+    /* Surfaces */
+    .surface-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.055);
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.03);
+    }
+    .bento-kpi {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.055);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .bento-kpi:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 0, 0, 0.1);
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.10);
+    }
+
+    /* Tactile Apple Segmented Controls */
+    .seg-track {
+      background: #ECECF1;
+      padding: 3px;
+      border-radius: 9999px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .seg-active {
+      background: #FFFFFF;
+      color: #1D1D1F;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+    }
+    .seg-inactive {
+      color: #6E6E73;
+    }
+    .seg-inactive:hover {
+      color: #1D1D1F;
+    }
+
+    /* Sleek Tesla/Apple Pill Navigation */
+    .nav-pill-active {
+      background: #1D1D1F;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(29, 29, 31, 0.18);
+    }
+    .nav-pill-inactive {
+      color: #6E6E73;
+      font-weight: 500;
+      background: transparent;
+    }
+    .nav-pill-inactive:hover {
+      color: #1D1D1F;
+      background: rgba(0, 0, 0, 0.045);
+    }
+
+    /* Instagram-Inspired Story Rings */
+    .story-ring-ok { background: linear-gradient(135deg, #34C759, #30D158); }
+    .story-ring-warn { background: linear-gradient(135deg, #E0872F, #FF9500); }
+    .story-ring-late { background: linear-gradient(135deg, #FF3B30, #FF6961); }
+    .story-ring-all { background: linear-gradient(135deg, #1D1D1F, #55555A); }
+    .story-ring-mine { background: linear-gradient(135deg, #E0872F, #F5A64B); }
+
+    /* Custom Apple Popover Select */
+    .apple-select-wrap { position: relative; }
+    .apple-select-trigger {
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .apple-select-trigger[aria-expanded="true"] {
+      background: #FFFFFF;
+      border-color: rgba(29, 29, 31, 0.25);
+      box-shadow: 0 0 0 3px rgba(29, 29, 31, 0.07);
+    }
+    .apple-select-trigger[aria-expanded="true"] .apple-select-chevron {
+      transform: rotate(180deg);
+    }
+    .apple-select-trigger[data-disabled="true"] {
+      opacity: 0.58;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .apple-select-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      min-width: 196px;
+      top: calc(100% + 6px);
+      z-index: 80;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 18px;
+      box-shadow: 0 22px 50px -12px rgba(0, 0, 0, 0.20), 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 6px;
+      max-height: 268px;
+      overflow-y: auto;
+      transform-origin: top center;
+      animation: popMenuIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .apple-select-menu.align-right { left: auto; right: 0; }
+    .apple-select-menu.open-up {
+      top: auto;
+      bottom: calc(100% + 6px);
+      transform-origin: bottom center;
+    }
+    @keyframes popMenuIn {
+      from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .apple-select-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: #1D1D1F;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .apple-select-option:hover { background: #F5F5F7; }
+    .apple-select-option.is-selected { background: #F2F2F6; font-weight: 600; }
+
+    /* Report Type Selectable Cards */
+    .rt-card {
+      border: 1.5px solid rgba(0, 0, 0, 0.07);
+      background: #FAFAFC;
+      transition: all 0.16s ease;
+    }
+    .rt-card:hover { background: #F5F5F7; border-color: rgba(0, 0, 0, 0.14); }
+    .rt-card.is-selected {
+      background: #FFFFFF;
+      border-color: #1D1D1F;
+      box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Animations */
+    .drawer-panel { animation: slideInRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .toast-enter { animation: fadeUp 0.22s ease-out forwards; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    pre { white-space: pre-wrap; word-break: break-word; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== APPLE / INSTAGRAM LOGIN OVERLAY ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-[30px] max-w-[400px] w-full shadow-2xl border border-black/[0.06] p-7 space-y-6">
+      <div class="text-center space-y-3">
+        <img src="data:image/png;base64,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" alt="DV Marketing Logo" class="w-14 h-14 rounded-2xl mx-auto shadow-md object-cover" />
+        <div>
+          <h1 class="text-[21px] font-bold text-ink-900 tracking-tight">DV 광고 2팀</h1>
+          <p class="text-xs text-ink-400 mt-1">네이버 SA · GFA 보고 현황 대시보드</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="space-y-3.5">
+        <!-- Custom Apple Account Picker -->
+        <div>
+          <input type="hidden" id="loginAccountSelect" value="lead" />
+          <div class="apple-select-wrap" data-select-target="loginAccountSelect" data-select-variant="login">
+            <button type="button" class="apple-select-trigger w-full px-3.5 py-2.5 rounded-2xl bg-ink-50 hover:bg-ink-100/80 border border-black/[0.06] flex items-center justify-between gap-3 cursor-pointer" aria-expanded="false">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="cs-avatar w-8 h-8 rounded-full bg-ink-900 text-white text-xs font-bold flex items-center justify-center shrink-0">팀</span>
+                <div class="text-left min-w-0">
+                  <div class="cs-label text-sm font-semibold text-ink-900 truncate">팀장</div>
+                  <div class="cs-sub text-[11px] text-ink-400 truncate">관리자 · 전체 및 본인 업체</div>
+                </div>
+              </div>
+              <i data-lucide="chevron-down" class="apple-select-chevron w-4 h-4 text-ink-400 transition-transform duration-200 shrink-0"></i>
+            </button>
+            <div class="apple-select-menu hidden"></div>
+          </div>
+        </div>
+
+        <div>
+          <label for="loginPinInput" class="sr-only">비밀번호</label>
+          <input id="loginPinInput" type="password" inputmode="numeric" required placeholder="비밀번호 (PIN)" class="w-full px-4 py-3 text-sm border border-black/[0.06] rounded-2xl bg-ink-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15 focus:border-ink-900/30 transition" />
+          <p id="loginErrorMsg" class="hidden text-xs text-apple-red font-medium mt-1.5 pl-1">비밀번호가 일치하지 않습니다.</p>
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-ink-900 hover:bg-black text-white text-sm font-semibold rounded-2xl transition shadow-sm cursor-pointer">
+          계속하기
+        </button>
+
+        <div class="pt-4 border-t border-black/[0.06]">
+          <p class="text-[11px] text-ink-400 text-center mb-2.5">빠른 계정 선택</p>
+          <div id="demoAccountChips" class="grid grid-cols-3 gap-2 text-[11px]"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APPLE-STYLE FROSTED HEADER ==================== -->
+  <header class="glass-header border-b border-black/[0.06] sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="data:image/png;base64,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" alt="DV Logo" class="w-8 h-8 rounded-xl object-cover shrink-0 shadow-xs" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-[15px] font-bold text-ink-900 tracking-tight truncate">DV 광고 2팀</span>
+              <span class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ink-50 text-ink-600 border border-black/[0.04]">NAVER</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Tactile Segmented Control: ALL / SA / GFA -->
+        <div class="hidden md:flex items-center seg-track">
+          <button type="button" data-adtype="all" class="adtype-tab seg-active px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5">
+            전체 <span id="adTabCountAll" class="text-[11px] opacity-60 tabular-nums">0</span>
+          </button>
+          <button type="button" data-adtype="SA" class="adtype-tab seg-inactive px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5">
+            SA <span id="adTabCountSA" class="text-[11px] opacity-60 tabular-nums">0</span>
+          </button>
+          <button type="button" data-adtype="GFA" class="adtype-tab seg-inactive px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5">
+            GFA <span id="adTabCountGFA" class="text-[11px] opacity-60 tabular-nums">0</span>
+          </button>
+        </div>
+
+        <!-- Right Minimal Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="openPinModalBtn" type="button" title="PIN 변경" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ink-50 hover:bg-ink-100 border border-black/[0.04] text-xs font-medium text-ink-900 transition cursor-pointer">
+            <span id="roleDot" class="w-1.5 h-1.5 rounded-full bg-dv-500"></span>
+            <span id="currentUserNameLabel">팀장</span>
+          </button>
+          <button id="logoutBtn" type="button" title="로그아웃" class="p-2 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+          <button id="openAddModalBtn" type="button" class="inline-flex items-center gap-1 px-3.5 py-1.5 bg-ink-900 hover:bg-black text-white text-xs font-semibold rounded-full shadow-xs transition cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">업체 추가</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sleek Pill Sub Navigation -->
+      <div class="flex items-center justify-between gap-4 py-2.5 overflow-x-auto no-scrollbar">
+        <nav class="flex items-center gap-1.5" aria-label="메인 탐색">
+          <button type="button" data-tab="overview" class="nav-tab nav-pill-active inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>보고 현황
+          </button>
+          <button type="button" data-tab="analytics" class="nav-tab nav-pill-inactive inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer">
+            <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>차트 · 분석
+          </button>
+          <button type="button" data-tab="integration" class="nav-tab nav-pill-inactive inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer">
+            <i data-lucide="workflow" class="w-3.5 h-3.5"></i>자동 연동
+          </button>
+          <button type="button" id="navTabData" data-tab="data" class="nav-tab nav-pill-inactive inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>계정 · CSV
+          </button>
+        </nav>
+        <div class="hidden sm:flex items-center gap-2 text-[11px] text-ink-400 whitespace-nowrap">
+          <span id="todayLabel" class="tabular-nums">2026-12-21</span>
+          <span>·</span>
+          <span id="roleBadge" class="text-ink-600 font-medium">관리자</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7">
+
+    <!-- Mobile SA/GFA Switcher -->
+    <div class="md:hidden mb-5 flex justify-center">
+      <div class="inline-flex seg-track">
+        <button type="button" data-adtype="all" class="adtype-tab-m seg-active px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">전체</button>
+        <button type="button" data-adtype="SA" class="adtype-tab-m seg-inactive px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">SA</button>
+        <button type="button" data-adtype="GFA" class="adtype-tab-m seg-inactive px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">GFA</button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: OVERVIEW (ESSENTIALS ONLY) ==================== -->
+    <section id="tab-overview" class="space-y-6">
+
+      <!-- 4 Quiet Apple Bento KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <button type="button" data-open-drawer="kpi_total" class="bento-kpi rounded-3xl p-5 text-left cursor-pointer group">
+          <div class="flex items-center justify-between text-xs text-ink-400 font-medium">
+            <span>관리 업체</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition"></i>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1">
+            <span id="kpiTotal" class="text-[32px] font-bold text-ink-900 leading-none tabular-nums">0</span>
+            <span class="text-xs text-ink-400">곳</span>
+          </div>
+          <p id="kpiTotalSub" class="mt-2.5 text-[11px] text-ink-400 truncate">네이버 전체</p>
+        </button>
+
+        <button type="button" data-open-drawer="kpi_normal" class="bento-kpi rounded-3xl p-5 text-left cursor-pointer group">
+          <div class="flex items-center justify-between text-xs text-ink-400 font-medium">
+            <span>정상 보고율</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition"></i>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiRate" class="text-[32px] font-bold text-ink-900 leading-none tabular-nums">0%</span>
+            <span id="kpiNormalCount" class="text-[11px] font-medium text-apple-green">0건</span>
+          </div>
+          <div class="mt-3 w-full bg-ink-50 rounded-full h-1 overflow-hidden">
+            <div id="kpiRateBar" class="bg-apple-green h-1 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </button>
+
+        <button type="button" data-open-drawer="kpi_warning" class="bento-kpi rounded-3xl p-5 text-left cursor-pointer group">
+          <div class="flex items-center justify-between text-xs text-ink-400 font-medium">
+            <span>보고 임박</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition"></i>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1">
+            <span id="kpiWarning" class="text-[32px] font-bold text-dv-500 leading-none tabular-nums">0</span>
+            <span class="text-xs text-ink-400">곳</span>
+          </div>
+          <p class="mt-2.5 text-[11px] text-ink-400">D-2 이내 마감</p>
+        </button>
+
+        <button type="button" data-open-drawer="kpi_overdue" class="bento-kpi rounded-3xl p-5 text-left cursor-pointer group">
+          <div class="flex items-center justify-between text-xs text-ink-400 font-medium">
+            <span>미보고 지연</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition"></i>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1">
+            <span id="kpiOverdue" class="text-[32px] font-bold text-apple-red leading-none tabular-nums">0</span>
+            <span class="text-xs text-ink-400">곳</span>
+          </div>
+          <p id="kpiLongOverdue" class="mt-2.5 text-[11px] text-apple-red font-medium">장기(7일+) 0건</p>
+        </button>
+      </div>
+
+      <!-- Instagram Story-Style Admin Strip (Includes "내 업체" + All Admins + All Members) -->
+      <div id="adminMemberSection" class="surface-card rounded-3xl px-5 py-4 flex items-center justify-between gap-4">
+        <div id="memberStoryStrip" class="flex items-center gap-4 overflow-x-auto no-scrollbar py-0.5"></div>
+        <button type="button" id="copyTeamAlertBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink-50 hover:bg-ink-100 border border-black/[0.04] text-xs font-semibold text-ink-900 transition cursor-pointer shrink-0">
+          <i data-lucide="bell" class="w-3.5 h-3.5 text-apple-red"></i>
+          지연 요약 복사
+        </button>
+      </div>
+
+      <!-- Clean Client List Surface -->
+      <div class="surface-card rounded-3xl overflow-visible">
+        <!-- Minimal Single-Row Toolbar -->
+        <div class="px-5 py-4 border-b border-black/[0.05] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-1 min-w-[200px] max-w-sm">
+            <div class="relative w-full">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="searchInput" type="text" placeholder="업체명, 네이버 ID, 담당자 검색" class="w-full pl-9 pr-3.5 py-2 text-xs bg-ink-50 rounded-full text-ink-900 placeholder:text-ink-400 border border-transparent focus:bg-white focus:border-black/[0.08] focus:outline-none focus:ring-2 focus:ring-ink-900/10 transition" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Status Segmented Pills -->
+            <div class="inline-flex seg-track text-[11px] font-medium">
+              <button type="button" data-status="all" class="status-pill seg-active px-3 py-1 rounded-full cursor-pointer transition">전체</button>
+              <button type="button" data-status="overdue" class="status-pill seg-inactive px-3 py-1 rounded-full cursor-pointer transition">초과</button>
+              <button type="button" data-status="warning" class="status-pill seg-inactive px-3 py-1 rounded-full cursor-pointer transition">임박</button>
+              <button type="button" data-status="normal" class="status-pill seg-inactive px-3 py-1 rounded-full cursor-pointer transition">안정적</button>
+              <button type="button" data-status="paused" class="status-pill seg-inactive px-3 py-1 rounded-full cursor-pointer transition">중지</button>
+            </div>
+
+            <!-- Custom Apple Popover: Report Type Filter -->
+            <input type="hidden" id="reportTypeFilterSelect" value="all" />
+            <div class="apple-select-wrap" data-select-target="reportTypeFilterSelect" data-select-align="right">
+              <button type="button" class="apple-select-trigger inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-semibold bg-ink-50 hover:bg-ink-100 border border-black/[0.05] rounded-full text-ink-900 cursor-pointer" aria-expanded="false">
+                <i data-lucide="filter" class="w-3 h-3 text-ink-400"></i>
+                <span class="cs-label">보고 유형 전체</span>
+                <i data-lucide="chevron-down" class="apple-select-chevron w-3 h-3 text-ink-400 transition-transform duration-200"></i>
+              </button>
+              <div class="apple-select-menu align-right hidden"></div>
+            </div>
+
+            <!-- Custom Apple Popover: Sort -->
+            <input type="hidden" id="sortSelect" value="overdueDesc" />
+            <div class="apple-select-wrap" data-select-target="sortSelect" data-select-align="right">
+              <button type="button" class="apple-select-trigger inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-semibold bg-ink-50 hover:bg-ink-100 border border-black/[0.05] rounded-full text-ink-900 cursor-pointer" aria-expanded="false">
+                <i data-lucide="arrow-up-down" class="w-3 h-3 text-ink-400"></i>
+                <span class="cs-label">지연순</span>
+                <i data-lucide="chevron-down" class="apple-select-chevron w-3 h-3 text-ink-400 transition-transform duration-200"></i>
+              </button>
+              <div class="apple-select-menu align-right hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle Report Standard Quick Strip -->
+        <div class="px-5 py-2 bg-ink-50/60 border-b border-black/[0.04] flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-400">
+          <div class="flex items-center gap-3 overflow-x-auto no-scrollbar">
+            <button type="button" data-open-drawer="rt_01" class="hover:text-ink-900 transition cursor-pointer whitespace-nowrap">01. 정기 레포트 (월초 5일 · 영업일 2주)</button>
+            <span>·</span>
+            <button type="button" data-open-drawer="rt_02" class="hover:text-ink-900 transition cursor-pointer whitespace-nowrap">02. 전화/간단 소통</button>
+            <span>·</span>
+            <button type="button" data-open-drawer="rt_03" class="hover:text-ink-900 transition cursor-pointer whitespace-nowrap">03. 중간 보고</button>
+          </div>
+          <span id="filteredCountBadge" class="font-medium text-ink-600 tabular-nums shrink-0">0곳 표시</span>
+        </div>
+
+        <!-- Notion-Style Collapsible Grouped List (초과 / 임박 / 안정적 / 일시정지) -->
+        <div id="clientTableBody" class="px-4 sm:px-6 py-5 space-y-6 rounded-b-3xl"></div>
+
+        <div id="emptyTableState" class="hidden py-16 text-center">
+          <p class="text-sm font-medium text-ink-600">표시할 업체가 없습니다</p>
+          <p class="text-xs text-ink-400 mt-1">필터를 초기화하거나 새 업체를 추가해 보세요</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ANALYTICS (CHARTS ON DEMAND) ==================== -->
+    <section id="tab-analytics" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-ink-900">팀 · 상품별 보고 분석</h2>
+          <p class="text-xs text-ink-400 mt-0.5">관리자 본인 담당 업체를 포함해 상단의 전체 / SA / GFA 탭에 맞춰 실시간 집계됩니다</p>
+        </div>
+        <button type="button" id="openTabDetailDrawerBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-black/[0.07] hover:bg-ink-50 text-xs font-semibold text-ink-900 transition cursor-pointer">
+          <i data-lucide="panel-right-open" class="w-3.5 h-3.5"></i>
+          상세 내역 패널 열기
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+        <div class="surface-card rounded-3xl p-6 lg:col-span-4">
+          <h3 class="text-sm font-bold text-ink-900">상태 분포</h3>
+          <p class="text-xs text-ink-400 mb-4">정상 · 임박 · 지연 비율</p>
+          <div class="relative h-60"><canvas id="statusDonutChart"></canvas></div>
+        </div>
+        <div class="surface-card rounded-3xl p-6 lg:col-span-4">
+          <h3 class="text-sm font-bold text-ink-900">보고 유형별 비중</h3>
+          <p class="text-xs text-ink-400 mb-4">01 정기 · 02 소통 · 03 중간</p>
+          <div class="relative h-60"><canvas id="reportTypeChart"></canvas></div>
+        </div>
+        <div class="surface-card rounded-3xl p-6 md:col-span-2 lg:col-span-4">
+          <h3 id="barChartTitle" class="text-sm font-bold text-ink-900">담당자별 현황</h3>
+          <p id="barChartSubtitle" class="text-xs text-ink-400 mb-4">관리자 · 팀원별 정상 · 임박 · 지연</p>
+          <div class="relative h-60"><canvas id="teamBarChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: INTEGRATION ==================== -->
+    <section id="tab-integration" class="hidden space-y-5">
+      <div class="surface-card rounded-3xl p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+        <div class="max-w-xl">
+          <span class="text-[11px] font-semibold text-dv-600 uppercase tracking-wider">Automation Blueprint</span>
+          <h2 class="text-xl font-bold text-ink-900 mt-1">구글 시트 · 슬랙 · 노션 실무 연동</h2>
+          <p class="text-xs text-ink-600 mt-1.5 leading-relaxed">네이버 SA·GFA 보고 데이터를 수작업 없이 자동 수집하고, 매일 오전 9시 미보고 업체만 알림으로 받아볼 수 있는 설계안입니다.</p>
+        </div>
+        <div class="inline-flex seg-track text-xs font-semibold">
+          <button type="button" data-arch="sheets" class="arch-card seg-active px-4 py-1.5 rounded-full cursor-pointer transition">Google Sheets</button>
+          <button type="button" data-arch="messenger" class="arch-card seg-inactive px-4 py-1.5 rounded-full cursor-pointer transition">Slack · 카톡</button>
+          <button type="button" data-arch="notion" class="arch-card seg-inactive px-4 py-1.5 rounded-full cursor-pointer transition">Notion</button>
+        </div>
+      </div>
+
+      <div id="arch-sheets" class="arch-panel surface-card rounded-3xl p-6 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-ink-900">Google Sheets + Apps Script + Looker Studio (무료 추천)</h3>
+            <p class="text-xs text-ink-400 mt-0.5">Looker Studio 이메일 필터로 팀원 권한을 자동 분리하고, 매일 오전 9시 지연 업체만 알림 발송</p>
+          </div>
+          <button type="button" id="copyAppsScriptBtn" class="px-3.5 py-1.5 rounded-full bg-ink-900 hover:bg-black text-white text-xs font-semibold cursor-pointer transition">코드 복사</button>
+        </div>
+        <pre id="appsScriptCode" class="bg-ink-900 text-ink-100 p-4 rounded-2xl text-xs font-mono leading-relaxed overflow-x-auto">function sendNaverOverdueAlert() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('마스터');
+  const rows = sheet.getDataRange().getValues().slice(1);
+  const overdueList = [];
+
+  rows.forEach(row => {
+    const [client, naverId, adType, ownerEmail, reportType, cycleDays, lastDate, status] = row;
+    if (status === '지연' || status === '미보고 지연') {
+      overdueList.push(`• [${adType}] ${client} (${naverId}) | ${ownerEmail} | ${reportType}`);
+    }
+  });
+  if (overdueList.length === 0) return;
+
+  UrlFetchApp.fetch('https://hooks.slack.com/services/YOUR/WEBHOOK/URL', {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify({
+      text: `🚨 [DV 광고 2팀] 네이버 SA·GFA 미보고 (${overdueList.length}건)\n` + overdueList.join('\n')
+    })
+  });
+}</pre>
+      </div>
+
+      <div id="arch-messenger" class="arch-panel hidden surface-card rounded-3xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-ink-900">실시간 미보고 알림 메시지</h3>
+            <p class="text-xs text-ink-400 mt-0.5">현재 대시보드 지연 데이터 기반으로 자동 생성됩니다</p>
+          </div>
+          <button type="button" id="copyLiveAlertBtn" class="px-3.5 py-1.5 rounded-full bg-ink-900 hover:bg-black text-white text-xs font-semibold cursor-pointer transition">메시지 복사</button>
+        </div>
+        <pre id="liveAlertPreview" class="bg-ink-50 text-ink-900 p-4 rounded-2xl text-xs font-mono leading-relaxed"></pre>
+      </div>
+
+      <div id="arch-notion" class="arch-panel hidden surface-card rounded-3xl p-6 space-y-3 text-xs text-ink-600">
+        <h3 class="text-sm font-bold text-ink-900">Notion DB + SA/GFA 필터 뷰</h3>
+        <p>• 팀원용 페이지에 Linked Database 필터 <code>담당자 is Me</code> 적용 후 잠금</p>
+        <p>• SA / GFA 별도 탭과 01·02·03 원클릭 보고 완료 Button 속성으로 자동 갱신</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ACCOUNTS & CSV (ADMIN ONLY) ==================== -->
+    <section id="tab-data" class="hidden space-y-5">
+      <div class="surface-card rounded-3xl p-6 space-y-6">
+        <div>
+          <h2 class="text-base font-bold text-ink-900">관리자 · 담당자 계정 관리</h2>
+          <p class="text-xs text-ink-400 mt-0.5">관리자와 담당자 모두 업체를 담당할 수 있으며, 계정 추가 · 수정 · 삭제가 가능합니다 (관리자 전용)</p>
+        </div>
+
+        <!-- Admins -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold text-ink-600">관리자 계정</h3>
+            <div class="flex items-center gap-2">
+              <input id="newAdminNameInput" type="text" placeholder="이름 (예: 대리)" class="px-3 py-1.5 text-xs bg-ink-50 rounded-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" />
+              <input id="newAdminPinInput" type="text" inputmode="numeric" placeholder="PIN" class="w-20 px-3 py-1.5 text-xs font-mono bg-ink-50 rounded-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" />
+              <button type="button" id="addAdminBtn" class="px-3.5 py-1.5 bg-ink-900 hover:bg-black text-white text-xs font-semibold rounded-full transition cursor-pointer">추가</button>
+            </div>
+          </div>
+          <div id="adminRenameGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Members -->
+        <div class="space-y-3 pt-5 border-t border-black/[0.05]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold text-ink-600">담당자(팀원) 계정</h3>
+            <div class="flex items-center gap-2">
+              <input id="newMemberNameInput" type="text" placeholder="이름 (예: 김민수)" class="px-3 py-1.5 text-xs bg-ink-50 rounded-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" />
+              <input id="newMemberPinInput" type="text" inputmode="numeric" placeholder="PIN" class="w-20 px-3 py-1.5 text-xs font-mono bg-ink-50 rounded-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" />
+              <button type="button" id="addMemberBtn" class="px-3.5 py-1.5 bg-dv-500 hover:bg-dv-600 text-white text-xs font-semibold rounded-full transition cursor-pointer">추가</button>
+            </div>
+          </div>
+          <div id="memberRenameGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="button" id="saveMemberNamesBtn" class="px-5 py-2 bg-ink-900 hover:bg-black text-white text-xs font-semibold rounded-full transition cursor-pointer">변경된 이름 · PIN 저장</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="surface-card rounded-3xl p-6 space-y-4">
+          <h3 class="text-sm font-bold text-ink-900">CSV 내보내기 · 초기화</h3>
+          <p class="text-xs text-ink-400">현재 탭의 네이버 업체 리스트를 CSV로 내려받거나 초기 샘플로 되돌립니다.</p>
+          <div class="flex gap-2">
+            <button type="button" id="exportCsvBtn" class="px-4 py-2 bg-ink-900 hover:bg-black text-white text-xs font-semibold rounded-full transition cursor-pointer">CSV 다운로드</button>
+            <button type="button" id="resetSampleBtn" class="px-4 py-2 bg-ink-50 hover:bg-ink-100 text-ink-600 text-xs font-semibold rounded-full transition cursor-pointer">초기화</button>
+          </div>
+        </div>
+        <div class="surface-card rounded-3xl p-6 space-y-3">
+          <h3 class="text-sm font-bold text-ink-900">업체 일괄 붙여넣기 (CSV)</h3>
+          <p class="text-[11px] text-ink-400">형식: <code>업체명,네이버ID,상품(SA/GFA/SA+GFA),담당자코드(lead/senior/m1~),주기(일),마지막보고일,보고유형(01/02/03)</code></p>
+          <textarea id="csvImportInput" rows="3" placeholder="에이치뷰티,hbeauty_sa,SA,lead,14,2026-12-10,01" class="w-full p-3 text-xs font-mono bg-ink-50 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15"></textarea>
+          <div class="flex justify-end">
+            <button type="button" id="importCsvBtn" class="px-4 py-2 bg-dv-500 hover:bg-dv-600 text-white text-xs font-semibold rounded-full transition cursor-pointer">일괄 반영</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OVER DETAIL / DRILL-DOWN DRAWER ==================== -->
+  <div id="drilldownDrawer" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex justify-end">
+    <div id="drilldownBackdrop" class="flex-1"></div>
+    <aside class="drawer-panel bg-white w-full max-w-lg h-full shadow-2xl flex flex-col">
+      <div class="px-6 py-5 border-b border-black/[0.06] flex items-start justify-between gap-3">
+        <div>
+          <span id="drawerBadge" class="text-[11px] font-semibold text-dv-600">상세 내역</span>
+          <h3 id="drawerTitle" class="text-lg font-bold text-ink-900 mt-0.5">상세</h3>
+          <p id="drawerSubtitle" class="text-xs text-ink-400 mt-0.5"></p>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="p-1.5 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="drawerSummaryGrid" class="px-6 py-3.5 border-b border-black/[0.05] grid grid-cols-3 gap-2.5 bg-ink-50/50"></div>
+      <div id="drawerListBody" class="flex-1 overflow-y-auto p-5 space-y-2.5 bg-ink-50/30"></div>
+      <div class="px-6 py-4 border-t border-black/[0.06] flex items-center justify-between gap-2 bg-white">
+        <button type="button" id="drawerApplyFilterBtn" class="px-3.5 py-2 bg-ink-50 hover:bg-ink-100 text-ink-900 text-xs font-semibold rounded-full transition cursor-pointer">목록에 필터 적용</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="drawerCopySummaryBtn" class="hidden px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-apple-red text-xs font-semibold rounded-full transition cursor-pointer">지연 요약 복사</button>
+          <button type="button" id="drawerCloseFooterBtn" class="px-4 py-2 bg-ink-900 hover:bg-black text-white text-xs font-semibold rounded-full transition cursor-pointer">닫기</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== MODAL: RECORD REPORT ==================== -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
+        <h3 class="font-bold text-ink-900 text-base">보고 완료 기록</h3>
+        <button type="button" data-close-modal="reportModal" class="text-ink-400 hover:text-ink-900 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="reportForm" class="p-6 space-y-4">
+        <input type="hidden" id="reportClientId" />
+        <input type="hidden" id="reportTypeInput" value="01_regular" />
+        <div id="reportClientTitle" class="text-sm font-bold text-ink-900 bg-ink-50 rounded-2xl px-4 py-3"></div>
+        <div>
+          <span class="block text-xs font-medium text-ink-600 mb-2">보고 유형 선택</span>
+          <div id="reportTypeCardGroup" class="space-y-2">
+            <button type="button" data-rt-choice="01_regular" class="rt-card is-selected w-full px-3.5 py-2.5 rounded-2xl text-left flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-semibold text-ink-900">01. 정기 레포트</div>
+                <div class="text-[11px] text-ink-400">월초 5일 / 영업일 기준 2주</div>
+              </div>
+              <i data-lucide="check-circle-2" class="rt-check w-4 h-4 text-ink-900"></i>
+            </button>
+            <button type="button" data-rt-choice="02_call" class="rt-card w-full px-3.5 py-2.5 rounded-2xl text-left flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-semibold text-ink-900">02. 전화/간단 소통</div>
+                <div class="text-[11px] text-ink-400">유선 · 메신저 간단 이슈 공유</div>
+              </div>
+              <i data-lucide="check-circle-2" class="rt-check w-4 h-4 text-ink-900 opacity-0"></i>
+            </button>
+            <button type="button" data-rt-choice="03_mid" class="rt-card w-full px-3.5 py-2.5 rounded-2xl text-left flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-semibold text-ink-900">03. 중간 보고</div>
+                <div class="text-[11px] text-ink-400">프로모션 · 효율 중간 점검</div>
+              </div>
+              <i data-lucide="check-circle-2" class="rt-check w-4 h-4 text-ink-900 opacity-0"></i>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label for="reportDateInput" class="block text-xs font-medium text-ink-600 mb-1.5">보고 날짜</label>
+          <input id="reportDateInput" type="date" required class="w-full px-3.5 py-2.5 text-sm bg-ink-50 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" />
+        </div>
+        <div>
+          <label for="reportNoteInput" class="block text-xs font-medium text-ink-600 mb-1.5">보고 내용</label>
+          <textarea id="reportNoteInput" rows="3" required placeholder="보고 핵심 내용을 간단히 기록하세요" class="w-full px-3.5 py-2.5 text-sm bg-ink-50 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="reportModal" class="px-4 py-2 text-xs font-semibold text-ink-600 hover:bg-ink-50 rounded-full cursor-pointer">취소</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-ink-900 hover:bg-black rounded-full cursor-pointer">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CLIENT ==================== -->
+  <div id="addClientModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-visible">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
+        <h3 class="font-bold text-ink-900 text-base">신규 네이버 업체 추가</h3>
+        <button type="button" data-close-modal="addClientModal" class="text-ink-400 hover:text-ink-900 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="addClientForm" class="p-6 space-y-3.5 max-h-[82vh] overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="newClientName" class="block text-xs font-medium text-ink-600 mb-1">업체명 *</label><input id="newClientName" type="text" required placeholder="업체명" class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" /></div>
+          <div><label for="newClientAccountId" class="block text-xs font-medium text-ink-600 mb-1">네이버 ID</label><input id="newClientAccountId" type="text" placeholder="naver_id" class="w-full px-3.5 py-2 text-sm font-mono bg-ink-50 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" /></div>
+        </div>
+
+        <!-- Tactile Segmented Product Type -->
+        <div>
+          <span class="block text-xs font-medium text-ink-600 mb-1">상품 구분</span>
+          <input type="hidden" id="newClientAdType" value="SA" />
+          <div class="grid grid-cols-3 seg-track text-xs font-semibold" data-seg-input="newClientAdType">
+            <button type="button" data-seg-val="SA" class="seg-active py-1.5 rounded-full transition cursor-pointer">SA</button>
+            <button type="button" data-seg-val="GFA" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">GFA</button>
+            <button type="button" data-seg-val="SA+GFA" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">SA + GFA</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="newClientProductDetail" class="block text-xs font-medium text-ink-600 mb-1">세부 상품</label><input id="newClientProductDetail" type="text" placeholder="파워링크, 쇼핑검색" class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+          <div><label for="newClientCategory" class="block text-xs font-medium text-ink-600 mb-1">업종 *</label><input id="newClientCategory" type="text" required placeholder="뷰티/커머스" class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Custom Apple Select: Owner (Admins + Members) -->
+          <div>
+            <span class="block text-xs font-medium text-ink-600 mb-1">담당자</span>
+            <input type="hidden" id="newClientOwner" value="lead" />
+            <div class="apple-select-wrap" data-select-target="newClientOwner">
+              <button type="button" class="apple-select-trigger w-full px-3 py-2 text-xs font-medium bg-ink-50 hover:bg-ink-100/80 border border-black/[0.05] rounded-xl flex items-center justify-between gap-2 cursor-pointer" aria-expanded="false">
+                <span class="cs-label truncate">팀장</span>
+                <i data-lucide="chevron-down" class="apple-select-chevron w-3.5 h-3.5 text-ink-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="apple-select-menu hidden"></div>
+            </div>
+          </div>
+
+          <!-- Custom Apple Select: Default Report Type -->
+          <div>
+            <span class="block text-xs font-medium text-ink-600 mb-1">기본 보고 유형</span>
+            <input type="hidden" id="newClientReportType" value="01_regular" />
+            <div class="apple-select-wrap" data-select-target="newClientReportType" data-select-align="right">
+              <button type="button" class="apple-select-trigger w-full px-3 py-2 text-xs font-medium bg-ink-50 hover:bg-ink-100/80 border border-black/[0.05] rounded-xl flex items-center justify-between gap-2 cursor-pointer" aria-expanded="false">
+                <span class="cs-label truncate">01. 정기 레포트</span>
+                <i data-lucide="chevron-down" class="apple-select-chevron w-3.5 h-3.5 text-ink-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="apple-select-menu align-right hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <span class="block text-xs font-medium text-ink-600 mb-1">보고 주기</span>
+            <input type="hidden" id="newClientCycle" value="14" />
+            <div class="apple-select-wrap" data-select-target="newClientCycle">
+              <button type="button" class="apple-select-trigger w-full px-3 py-2 text-xs font-medium bg-ink-50 hover:bg-ink-100/80 border border-black/[0.05] rounded-xl flex items-center justify-between gap-2 cursor-pointer" aria-expanded="false">
+                <span class="cs-label truncate">정기 2주 (14일)</span>
+                <i data-lucide="chevron-down" class="apple-select-chevron w-3.5 h-3.5 text-ink-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="apple-select-menu open-up hidden"></div>
+            </div>
+            <input id="newClientCycleCustom" type="number" min="1" max="365" placeholder="직접 입력 (일수)" class="hidden mt-1.5 w-full px-3 py-1.5 text-xs bg-ink-50 rounded-lg focus:bg-white focus:outline-none" />
+          </div>
+          <div><label for="newClientLastDate" class="block text-xs font-medium text-ink-600 mb-1">마지막 보고일 *</label><input id="newClientLastDate" type="date" required class="w-full px-3 py-2 text-xs bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="newClientContact" class="block text-xs font-medium text-ink-600 mb-1">광고주 연락처</label><input id="newClientContact" type="text" placeholder="010-0000-0000" class="w-full px-3.5 py-2 text-xs bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+          <div>
+            <span class="block text-xs font-medium text-ink-600 mb-1">운영 상태</span>
+            <input type="hidden" id="newClientContract" value="active" />
+            <div class="grid grid-cols-2 seg-track text-xs font-semibold" data-seg-input="newClientContract">
+              <button type="button" data-seg-val="active" class="seg-active py-1.5 rounded-full transition cursor-pointer">진행중</button>
+              <button type="button" data-seg-val="paused" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">일시정지</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="addClientModal" class="px-4 py-2 text-xs font-semibold text-ink-600 hover:bg-ink-50 rounded-full cursor-pointer">취소</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-ink-900 hover:bg-black rounded-full cursor-pointer">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT CLIENT ==================== -->
+  <div id="editClientModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-visible">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
+        <h3 class="font-bold text-ink-900 text-base">업체 정보 수정</h3>
+        <button type="button" data-close-modal="editClientModal" class="text-ink-400 hover:text-ink-900 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="editClientForm" class="p-6 space-y-3.5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="editClientId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="editClientName" class="block text-xs font-medium text-ink-600 mb-1">업체명 *</label><input id="editClientName" type="text" required class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+          <div><label for="editClientAccountId" class="block text-xs font-medium text-ink-600 mb-1">네이버 ID</label><input id="editClientAccountId" type="text" class="w-full px-3.5 py-2 text-sm font-mono bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-ink-600 mb-1">상품 구분</span>
+          <input type="hidden" id="editClientAdType" value="SA" />
+          <div class="grid grid-cols-3 seg-track text-xs font-semibold" data-seg-input="editClientAdType">
+            <button type="button" data-seg-val="SA" class="seg-active py-1.5 rounded-full transition cursor-pointer">SA</button>
+            <button type="button" data-seg-val="GFA" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">GFA</button>
+            <button type="button" data-seg-val="SA+GFA" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">SA + GFA</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="editClientProductDetail" class="block text-xs font-medium text-ink-600 mb-1">세부 상품</label><input id="editClientProductDetail" type="text" class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+          <div><label for="editClientCategory" class="block text-xs font-medium text-ink-600 mb-1">업종 *</label><input id="editClientCategory" type="text" required class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <span class="block text-xs font-medium text-ink-600 mb-1">담당자</span>
+            <input type="hidden" id="editClientOwner" value="lead" />
+            <div class="apple-select-wrap" data-select-target="editClientOwner">
+              <button type="button" class="apple-select-trigger w-full px-3 py-2 text-xs font-medium bg-ink-50 hover:bg-ink-100/80 border border-black/[0.05] rounded-xl flex items-center justify-between gap-2 cursor-pointer" aria-expanded="false">
+                <span class="cs-label truncate">팀장</span>
+                <i data-lucide="chevron-down" class="apple-select-chevron w-3.5 h-3.5 text-ink-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="apple-select-menu hidden"></div>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-medium text-ink-600 mb-1">최근 보고 유형</span>
+            <input type="hidden" id="editClientReportType" value="01_regular" />
+            <div class="apple-select-wrap" data-select-target="editClientReportType" data-select-align="right">
+              <button type="button" class="apple-select-trigger w-full px-3 py-2 text-xs font-medium bg-ink-50 hover:bg-ink-100/80 border border-black/[0.05] rounded-xl flex items-center justify-between gap-2 cursor-pointer" aria-expanded="false">
+                <span class="cs-label truncate">01. 정기 레포트</span>
+                <i data-lucide="chevron-down" class="apple-select-chevron w-3.5 h-3.5 text-ink-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="apple-select-menu align-right hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <span class="block text-xs font-medium text-ink-600 mb-1">보고 주기</span>
+            <input type="hidden" id="editClientCycle" value="14" />
+            <div class="apple-select-wrap" data-select-target="editClientCycle">
+              <button type="button" class="apple-select-trigger w-full px-3 py-2 text-xs font-medium bg-ink-50 hover:bg-ink-100/80 border border-black/[0.05] rounded-xl flex items-center justify-between gap-2 cursor-pointer" aria-expanded="false">
+                <span class="cs-label truncate">정기 2주 (14일)</span>
+                <i data-lucide="chevron-down" class="apple-select-chevron w-3.5 h-3.5 text-ink-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="apple-select-menu open-up hidden"></div>
+            </div>
+            <input id="editClientCycleCustom" type="number" min="1" max="365" placeholder="직접 입력 (일수)" class="hidden mt-1.5 w-full px-3 py-1.5 text-xs bg-ink-50 rounded-lg focus:bg-white focus:outline-none" />
+          </div>
+          <div><label for="editClientLastDate" class="block text-xs font-medium text-ink-600 mb-1">마지막 보고일 *</label><input id="editClientLastDate" type="date" required class="w-full px-3 py-2 text-xs bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="editClientContact" class="block text-xs font-medium text-ink-600 mb-1">광고주 연락처</label><input id="editClientContact" type="text" class="w-full px-3.5 py-2 text-xs bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+          <div>
+            <span class="block text-xs font-medium text-ink-600 mb-1">운영 상태</span>
+            <input type="hidden" id="editClientContract" value="active" />
+            <div class="grid grid-cols-2 seg-track text-xs font-semibold" data-seg-input="editClientContract">
+              <button type="button" data-seg-val="active" class="seg-active py-1.5 rounded-full transition cursor-pointer">진행중</button>
+              <button type="button" data-seg-val="paused" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">일시정지</button>
+            </div>
+          </div>
+        </div>
+
+        <div><label for="editClientNote" class="block text-xs font-medium text-ink-600 mb-1">최근 메모</label><textarea id="editClientNote" rows="2" class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none"></textarea></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="editClientModal" class="px-4 py-2 text-xs font-semibold text-ink-600 hover:bg-ink-50 rounded-full cursor-pointer">취소</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-ink-900 hover:bg-black rounded-full cursor-pointer">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHANGE PIN ==================== -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
+        <h3 class="font-bold text-ink-900 text-base">비밀번호(PIN) 변경</h3>
+        <button type="button" data-close-modal="pinModal" class="text-ink-400 hover:text-ink-900 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="pinForm" class="p-6 space-y-3.5">
+        <div class="text-xs text-ink-600 bg-ink-50 rounded-2xl px-4 py-2.5">계정: <strong id="pinModalAccountLabel" class="text-ink-900"></strong></div>
+        <input id="currentPinInput" type="password" inputmode="numeric" required placeholder="현재 비밀번호" class="w-full px-4 py-2.5 text-sm bg-ink-50 rounded-2xl focus:bg-white focus:outline-none" />
+        <input id="newPinInput" type="password" inputmode="numeric" required minlength="2" placeholder="새 비밀번호" class="w-full px-4 py-2.5 text-sm bg-ink-50 rounded-2xl focus:bg-white focus:outline-none" />
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="pinModal" class="px-4 py-2 text-xs font-semibold text-ink-600 hover:bg-ink-50 rounded-full cursor-pointer">취소</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-ink-900 hover:bg-black rounded-full cursor-pointer">변경</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CLIENT DETAIL & HISTORY ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 border-b border-black/[0.06] flex items-start justify-between gap-3">
+        <div>
+          <h3 id="detailClientName" class="font-bold text-ink-900 text-lg leading-snug">업체 상세</h3>
+          <p id="detailClientMeta" class="text-xs text-ink-400 mt-1"></p>
+        </div>
+        <button type="button" data-close-modal="detailModal" class="text-ink-400 hover:text-ink-900 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 space-y-4 max-h-[68vh] overflow-y-auto">
+        <div id="detailStatusBanner" class="rounded-2xl p-4 text-xs font-medium"></div>
+        <div>
+          <h4 class="text-[11px] font-semibold text-ink-400 uppercase tracking-wider mb-2.5">보고 이력</h4>
+          <div id="detailHistoryList" class="space-y-2.5"></div>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-ink-50/70 border-t border-black/[0.05] flex items-center justify-between">
+        <button type="button" id="deleteClientBtn" class="text-xs font-semibold text-apple-red hover:opacity-75 cursor-pointer">삭제</button>
+        <div class="flex gap-2">
+          <button type="button" id="detailEditBtn" class="px-4 py-2 text-xs font-semibold text-ink-900 bg-white border border-black/[0.08] hover:bg-ink-50 rounded-full cursor-pointer">정보 수정</button>
+          <button type="button" id="detailQuickReportBtn" class="px-4 py-2 text-xs font-semibold text-white bg-ink-900 hover:bg-black rounded-full cursor-pointer">보고 완료</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const TODAY_STR = '2026-12-21';
+      const STORAGE_KEY = 'dv_ad_team2_naver_v3';
+
+      const REPORT_TYPES = {
+        '01_regular': { code: '01_regular', short: '01. 정기 레포트', compact: '01 정기', chartColor: '#1D1D1F' },
+        '02_call': { code: '02_call', short: '02. 전화/간단 소통', compact: '02 소통', chartColor: '#E0872F' },
+        '03_mid': { code: '03_mid', short: '03. 중간 보고', compact: '03 중간', chartColor: '#0071E3' }
+      };
+
+      const CYCLE_OPTIONS = [
+        { value: '14', label: '정기 2주 (14일)' },
+        { value: '5', label: '월초 5일' },
+        { value: '7', label: '주간 (7일)' },
+        { value: '30', label: '월간 (30일)' },
+        { value: 'custom', label: '직접 입력' }
+      ];
+
+      const SORT_OPTIONS = [
+        { value: 'overdueDesc', label: '지연순' },
+        { value: 'oldestFirst', label: '오래된순' },
+        { value: 'newestFirst', label: '최신순' },
+        { value: 'nameAsc', label: '이름순' }
+      ];
+
+      const DEFAULT_ADMINS = {
+        lead: { id: 'lead', name: '팀장', role: '관리자', pin: '1234' },
+        senior: { id: 'senior', name: '주임', role: '관리자', pin: '1234' }
+      };
+
+      const DEFAULT_MEMBERS = {
+        m1: { id: 'm1', name: '담당자 A', role: '팀원', pin: '1111' },
+        m2: { id: 'm2', name: '담당자 B', role: '팀원', pin: '2222' },
+        m3: { id: 'm3', name: '담당자 C', role: '팀원', pin: '3333' },
+        m4: { id: 'm4', name: '담당자 D', role: '팀원', pin: '4444' }
+      };
+
+      const DEFAULT_CLIENTS = [
+        { id: 'c13', accountId: 'dv_resort_both13', name: '업체 13 (프리미엄 리조트)', adType: 'SA+GFA', productDetail: '브랜드검색 + GFA', category: '호텔/레저', contact: '김본부장 010-1234-1013', ownerId: 'lead', cycleDays: 14, lastReportDate: '2026-12-17', reportType: '01_regular', contractStatus: 'active', lastNote: '연말 성수기 브랜드검색 + GFA 패키지 정기 레포트 공유', history: [{ date: '2026-12-17', reportType: '01_regular', note: '연말 성수기 브랜드검색 + GFA 패키지 정기 레포트 공유' }] },
+        { id: 'c14', accountId: 'dv_life_sa14', name: '업체 14 (라이프스타일 브랜드)', adType: 'SA', productDetail: '파워링크, 쇼핑검색', category: '리빙/라이프', contact: '박이사 010-1234-1014', ownerId: 'senior', cycleDays: 14, lastReportDate: '2026-12-08', reportType: '03_mid', contractStatus: 'active', lastNote: '신규 컬렉션 쇼핑검색 ROAS 중간 점검 보고', history: [{ date: '2026-12-08', reportType: '03_mid', note: '신규 컬렉션 쇼핑검색 ROAS 중간 점검 보고' }] },
+        { id: 'c1', accountId: 'dv_beauty_sa01', name: '업체 01 (뷰티 커머스)', adType: 'SA', productDetail: '파워링크, 쇼핑검색', category: '뷰티/화장품', contact: '김마케팅 010-1234-1001', ownerId: 'm1', cycleDays: 14, lastReportDate: '2026-12-16', reportType: '01_regular', contractStatus: 'active', lastNote: '12월 2주차 정기 레포트 발송 (쇼핑검색 ROAS 410%)', history: [{ date: '2026-12-16', reportType: '01_regular', note: '12월 2주차 정기 레포트 발송 (쇼핑검색 ROAS 410%)' }, { date: '2026-12-04', reportType: '01_regular', note: '월초 5일 정기 레포트 및 키워드 예산안 협의' }] },
+        { id: 'c2', accountId: 'dv_living_sa02', name: '업체 02 (프리미엄 가구)', adType: 'SA', productDetail: '파워링크, 브랜드검색', category: '리빙/인테리어', contact: '이대표 010-1234-1002', ownerId: 'm1', cycleDays: 14, lastReportDate: '2026-12-04', reportType: '01_regular', contractStatus: 'active', lastNote: '월초 검색광고 확장소재 단가 조정안 전달', history: [{ date: '2026-12-04', reportType: '01_regular', note: '월초 검색광고 확장소재 단가 조정안 전달' }] },
+        { id: 'c3', accountId: 'dv_health_gfa03', name: '업체 03 (건강기능식품)', adType: 'GFA', productDetail: 'GFA 전환캠페인', category: '헬스케어', contact: '박팀장 010-1234-1003', ownerId: 'm1', cycleDays: 14, lastReportDate: '2026-12-14', reportType: '03_mid', contractStatus: 'active', lastNote: '신규 배너 A/B 테스트 중간 효율 보고', history: [{ date: '2026-12-14', reportType: '03_mid', note: '신규 배너 A/B 테스트 중간 효율 보고' }] },
+        { id: 'c4', accountId: 'dv_fnb_gfa04', name: '업체 04 (F&B 프랜차이즈)', adType: 'GFA', productDetail: 'GFA 지역 타겟팅', category: '식음료', contact: '최점장 010-1234-1004', ownerId: 'm2', cycleDays: 7, lastReportDate: '2026-12-03', reportType: '02_call', contractStatus: 'active', lastNote: '신메뉴 출시 초기 노출량 유선 간단 소통', history: [{ date: '2026-12-03', reportType: '02_call', note: '신메뉴 출시 초기 노출량 유선 간단 소통' }] },
+        { id: 'c5', accountId: 'dv_edu_both05', name: '업체 05 (에듀테크 앱)', adType: 'SA+GFA', productDetail: '파워링크 + GFA', category: '교육/앱', contact: '정PM 010-1234-1005', ownerId: 'm2', cycleDays: 14, lastReportDate: '2026-12-19', reportType: '03_mid', contractStatus: 'active', lastNote: '겨울방학 CPI 단가 개선 중간 보고 완료', history: [{ date: '2026-12-19', reportType: '03_mid', note: '겨울방학 CPI 단가 개선 중간 보고 완료' }] },
+        { id: 'c6', accountId: 'dv_clinic_sa06', name: '업체 06 (치과 네트워크)', adType: 'SA', productDetail: '플레이스, 파워링크', category: '병의원/로컬', contact: '강실장 010-1234-1006', ownerId: 'm2', cycleDays: 14, lastReportDate: '2026-12-09', reportType: '02_call', contractStatus: 'active', lastNote: '플레이스 순위 변동 및 상담 콜 유입 간단 체크', history: [{ date: '2026-12-09', reportType: '02_call', note: '플레이스 순위 변동 및 상담 콜 유입 간단 체크' }] },
+        { id: 'c7', accountId: 'dv_fashion_gfa07', name: '업체 07 (패션 편집숍)', adType: 'GFA', productDetail: 'GFA 카탈로그', category: '패션/어패럴', contact: '조MD 010-1234-1007', ownerId: 'm3', cycleDays: 14, lastReportDate: '2026-12-15', reportType: '01_regular', contractStatus: 'active', lastNote: '아우터 시즌 정기 레포트 공유 완료', history: [{ date: '2026-12-15', reportType: '01_regular', note: '아우터 시즌 정기 레포트 공유 완료' }] },
+        { id: 'c8', accountId: 'dv_pet_both08', name: '업체 08 (반려동물 용품)', adType: 'SA+GFA', productDetail: '쇼핑검색 + GFA', category: '펫/커머스', contact: '윤대리 010-1234-1008', ownerId: 'm3', cycleDays: 14, lastReportDate: '2026-12-18', reportType: '02_call', contractStatus: 'active', lastNote: '신규 사료 런칭 일정 및 예산 증액 전화 소통', history: [{ date: '2026-12-18', reportType: '02_call', note: '신규 사료 런칭 일정 및 예산 증액 전화 소통' }] },
+        { id: 'c9', accountId: 'dv_saas_sa09', name: '업체 09 (B2B 솔루션)', adType: 'SA', productDetail: '파워링크, 파워컨텐츠', category: 'IT/솔루션', contact: '장마케터 010-1234-1009', ownerId: 'm3', cycleDays: 14, lastReportDate: '2026-11-28', reportType: '01_regular', contractStatus: 'active', lastNote: '11월 말 검색광고 리드 결산 정기 레포트 발송', history: [{ date: '2026-11-28', reportType: '01_regular', note: '11월 말 검색광고 리드 결산 정기 레포트 발송' }] },
+        { id: 'c10', accountId: 'dv_travel_both10', name: '업체 10 (여행/숙박 플랫폼)', adType: 'SA+GFA', productDetail: '브랜드검색 + GFA', category: '트래블', contact: '서과장 010-1234-1010', ownerId: 'm4', cycleDays: 7, lastReportDate: '2026-12-20', reportType: '03_mid', contractStatus: 'active', lastNote: '크리스마스 연휴 특가 소진율 중간 보고', history: [{ date: '2026-12-20', reportType: '03_mid', note: '크리스마스 연휴 특가 소진율 중간 보고' }] },
+        { id: 'c11', accountId: 'dv_pilates_gfa11', name: '업체 11 (필라테스 체인)', adType: 'GFA', productDetail: 'GFA DB수집형', category: '피트니스', contact: '한원장 010-1234-1011', ownerId: 'm4', cycleDays: 14, lastReportDate: '2026-12-01', reportType: '02_call', contractStatus: 'active', lastNote: '11월 말 체험권 프로모션 성과 전화 안내', history: [{ date: '2026-12-01', reportType: '02_call', note: '11월 말 체험권 프로모션 성과 전화 안내' }] },
+        { id: 'c12', accountId: 'dv_elec_sa12', name: '업체 12 (프리미엄 가전)', adType: 'SA', productDetail: '쇼핑검색, 파워링크', category: '전자/가전', contact: '오팀장 010-1234-1012', ownerId: 'm4', cycleDays: 14, lastReportDate: '2026-12-18', reportType: '01_regular', contractStatus: 'active', lastNote: '12월 2주 정기 레포트 및 신제품 키워드 제안', history: [{ date: '2026-12-18', reportType: '01_regular', note: '12월 2주 정기 레포트 및 신제품 키워드 제안' }] }
+      ];
+
+      let state = {
+        currentUser: 'lead',
+        isLoggedIn: false,
+        activeTab: 'overview',
+        adTypeTab: 'all',
+        statusFilter: 'all',
+        reportTypeFilter: 'all',
+        memberFilter: 'all',
+        searchQuery: '',
+        sortBy: 'overdueDesc',
+        admins: JSON.parse(JSON.stringify(DEFAULT_ADMINS)),
+        members: JSON.parse(JSON.stringify(DEFAULT_MEMBERS)),
+        clients: JSON.parse(JSON.stringify(DEFAULT_CLIENTS)),
+        collapsedGroups: {},
+        activeDetailId: null
+      };
+
+      let activeDrawerKey = null;
+      let statusChartInstance = null;
+      let reportTypeChartInstance = null;
+      let teamChartInstance = null;
+
+      function getAccount(id) { return state.admins[id] || state.members[id] || null; }
+      function getAllOwners() { return [...Object.values(state.admins), ...Object.values(state.members)]; }
+      function getOwnerName(id) { return getAccount(id)?.name || id; }
+      function isAdminId(id) { return Boolean(state.admins[id]); }
+      function isAdmin() { return isAdminId(state.currentUser); }
+      function canModifyClient(c) { return Boolean(c && (isAdmin() || c.ownerId === state.currentUser)); }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed.clients) && parsed.clients.length > 0) state.clients = parsed.clients;
+            if (parsed.members && Object.keys(parsed.members).length > 0) state.members = parsed.members;
+            if (parsed.admins && Object.keys(parsed.admins).length > 0) state.admins = parsed.admins;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ clients: state.clients, members: state.members, admins: state.admins }));
+        } catch (e) {}
+      }
+
+      function getDaysBetween(a, b) {
+        return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+      }
+      function addDaysStr(dateStr, days) {
+        const d = new Date(dateStr + 'T00:00:00');
+        d.setDate(d.getDate() + days);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function evaluateClient(c) {
+        const daysSince = Math.max(0, getDaysBetween(c.lastReportDate, TODAY_STR));
+        const nextReportDate = addDaysStr(c.lastReportDate, c.cycleDays);
+        const isPaused = c.contractStatus === 'paused';
+        const overdueDays = isPaused ? -999 : (daysSince - c.cycleDays);
+        let status = 'normal';
+        if (isPaused) status = 'paused';
+        else if (daysSince > c.cycleDays) status = 'overdue';
+        else if (daysSince >= Math.max(1, c.cycleDays - 2)) status = 'warning';
+        return { ...c, daysSince, nextReportDate, overdueDays, status, isLongOverdue: !isPaused && overdueDays >= 7, isPaused };
+      }
+
+      function matchesAdTypeTab(c, tab) {
+        if (tab === 'all') return true;
+        if (tab === 'SA') return c.adType === 'SA' || c.adType === 'SA+GFA';
+        if (tab === 'GFA') return c.adType === 'GFA' || c.adType === 'SA+GFA';
+        return true;
+      }
+      function getRoleClients() {
+        const ev = state.clients.map(evaluateClient);
+        return isAdmin() ? ev : ev.filter(c => c.ownerId === state.currentUser);
+      }
+      function getTabVisibleClients() {
+        return getRoleClients().filter(c => matchesAdTypeTab(c, state.adTypeTab));
+      }
+      function getFilteredClients() {
+        let list = getTabVisibleClients();
+        if (state.statusFilter !== 'all') list = list.filter(c => c.status === state.statusFilter);
+        if (state.reportTypeFilter !== 'all') list = list.filter(c => c.reportType === state.reportTypeFilter);
+        if (isAdmin() && state.memberFilter !== 'all') list = list.filter(c => c.ownerId === state.memberFilter);
+        if (state.searchQuery.trim()) {
+          const q = state.searchQuery.trim().toLowerCase();
+          list = list.filter(c =>
+            c.name.toLowerCase().includes(q) ||
+            (c.accountId && c.accountId.toLowerCase().includes(q)) ||
+            (c.productDetail && c.productDetail.toLowerCase().includes(q)) ||
+            (c.lastNote && c.lastNote.toLowerCase().includes(q)) ||
+            getOwnerName(c.ownerId).toLowerCase().includes(q)
+          );
+        }
+        list.sort((a, b) => {
+          if (state.sortBy === 'overdueDesc') return b.overdueDays - a.overdueDays || b.daysSince - a.daysSince;
+          if (state.sortBy === 'oldestFirst') return b.daysSince - a.daysSince;
+          if (state.sortBy === 'newestFirst') return a.daysSince - b.daysSince;
+          return a.name.localeCompare(b.name, 'ko');
+        });
+        return list;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const t = document.createElement('div');
+        const cls = type === 'error' ? 'bg-apple-red text-white' : 'bg-ink-900 text-white';
+        t.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-full shadow-lg text-xs font-medium whitespace-nowrap ${cls}`;
+        t.textContent = msg;
+        container.appendChild(t);
+        setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.2s'; setTimeout(() => t.remove(), 220); }, 2300);
+      }
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else fallbackCopy(text, msg);
+      }
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+        ta.remove();
+      }
+
+      // ==================== CUSTOM APPLE SELECT & SEGMENT ENGINE ====================
+      function closeAllCustomSelects(exceptWrap = null) {
+        document.querySelectorAll('.apple-select-wrap').forEach(w => {
+          if (w === exceptWrap) return;
+          w.querySelector('.apple-select-menu')?.classList.add('hidden');
+          w.querySelector('.apple-select-trigger')?.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function getSelectGroupsFor(targetId) {
+        if (targetId === 'loginAccountSelect' || targetId === 'newClientOwner' || targetId === 'editClientOwner') {
+          return [
+            {
+              group: '관리자',
+              items: Object.values(state.admins).map(a => ({
+                value: a.id,
+                label: a.name,
+                sub: targetId === 'loginAccountSelect' ? '관리자 · 전체 및 본인 업체' : '관리자',
+                badge: '관리자',
+                avatar: a.name.slice(0, 1),
+                isAdmin: true
+              }))
+            },
+            {
+              group: '담당자',
+              items: Object.values(state.members).map(m => ({
+                value: m.id,
+                label: m.name,
+                sub: targetId === 'loginAccountSelect' ? '담당자 · 본인 업체 전용' : '팀원',
+                badge: '팀원',
+                avatar: m.name.slice(-1),
+                isAdmin: false
+              }))
+            }
+          ];
+        }
+        if (targetId === 'reportTypeFilterSelect') {
+          return [{
+            group: '',
+            items: [
+              { value: 'all', label: '보고 유형 전체' },
+              { value: '01_regular', label: '01. 정기 레포트' },
+              { value: '02_call', label: '02. 전화/간단 소통' },
+              { value: '03_mid', label: '03. 중간 보고' }
+            ]
+          }];
+        }
+        if (targetId === 'sortSelect') {
+          return [{ group: '', items: SORT_OPTIONS }];
+        }
+        if (targetId === 'newClientReportType' || targetId === 'editClientReportType') {
+          return [{
+            group: '',
+            items: [
+              { value: '01_regular', label: '01. 정기 레포트' },
+              { value: '02_call', label: '02. 전화/간단 소통' },
+              { value: '03_mid', label: '03. 중간 보고' }
+            ]
+          }];
+        }
+        if (targetId === 'newClientCycle' || targetId === 'editClientCycle') {
+          return [{ group: '', items: CYCLE_OPTIONS }];
+        }
+        return [];
+      }
+
+      function syncCustomSelect(targetId) {
+        const input = document.getElementById(targetId);
+        const wrap = document.querySelector(`.apple-select-wrap[data-select-target="${targetId}"]`);
+        if (!input || !wrap) return;
+
+        const groups = getSelectGroupsFor(targetId);
+        const allItems = groups.flatMap(g => g.items);
+        let current = allItems.find(i => i.value === input.value);
+        if (!current && allItems.length > 0) {
+          current = allItems[0];
+          input.value = current.value;
+        }
+
+        const trigger = wrap.querySelector('.apple-select-trigger');
+        const labelEl = trigger.querySelector('.cs-label');
+        const subEl = trigger.querySelector('.cs-sub');
+        const avatarEl = trigger.querySelector('.cs-avatar');
+
+        if (current) {
+          if (labelEl) labelEl.textContent = current.label;
+          if (subEl) subEl.textContent = current.sub || '';
+          if (avatarEl) {
+            avatarEl.textContent = current.avatar || current.label.slice(0, 1);
+            avatarEl.className = `cs-avatar w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${current.isAdmin ? 'bg-ink-900 text-white' : 'bg-dv-100 text-dv-600'}`;
+          }
+        }
+
+        const menu = wrap.querySelector('.apple-select-menu');
+        const isLogin = wrap.dataset.selectVariant === 'login';
+        menu.innerHTML = groups.map(g => {
+          const header = g.group ? `<div class="px-2.5 pt-2 pb-1 text-[10px] font-semibold text-ink-400 uppercase tracking-wider">${escapeHtml(g.group)}</div>` : '';
+          const rows = g.items.map(item => {
+            const selected = item.value === input.value;
+            const avatarHtml = item.avatar ? `<span class="w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${item.isAdmin ? 'bg-ink-900 text-white' : 'bg-dv-100 text-dv-600'}">${escapeHtml(item.avatar)}</span>` : '';
+            const badgeHtml = (isLogin && item.badge) ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full ${item.isAdmin ? 'bg-ink-900/10 text-ink-900' : 'bg-dv-50 text-dv-600'} font-medium">${escapeHtml(item.badge)}</span>` : '';
+            return `
+              <button type="button" data-cs-option="${escapeHtml(item.value)}" class="apple-select-option ${selected ? 'is-selected' : ''}">
+                <span class="flex items-center gap-2 min-w-0">
+                  ${avatarHtml}
+                  <span class="truncate">${escapeHtml(item.label)}</span>
+                  ${badgeHtml}
+                </span>
+                ${selected ? `<i data-lucide="check" class="w-3.5 h-3.5 text-ink-900 shrink-0"></i>` : ''}
+              </button>
+            `;
+          }).join('');
+          return header + rows;
+        }).join('');
+      }
+
+      function setCustomSelectValue(targetId, value, triggerChange = true) {
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        input.value = value;
+        syncCustomSelect(targetId);
+        if (triggerChange) input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      function setCustomSelectDisabled(targetId, disabled) {
+        const wrap = document.querySelector(`.apple-select-wrap[data-select-target="${targetId}"]`);
+        const trigger = wrap?.querySelector('.apple-select-trigger');
+        if (trigger) trigger.dataset.disabled = disabled ? 'true' : 'false';
+      }
+
+      function syncAllCustomSelects() {
+        ['loginAccountSelect', 'reportTypeFilterSelect', 'sortSelect', 'newClientOwner', 'editClientOwner', 'newClientReportType', 'editClientReportType', 'newClientCycle', 'editClientCycle'].forEach(syncCustomSelect);
+      }
+
+      function setSegmentedValue(inputId, value) {
+        const input = document.getElementById(inputId);
+        if (input) input.value = value;
+        const group = document.querySelector(`[data-seg-input="${inputId}"]`);
+        if (!group) return;
+        group.querySelectorAll('[data-seg-val]').forEach(btn => {
+          const active = btn.dataset.segVal === value;
+          btn.classList.toggle('seg-active', active);
+          btn.classList.toggle('seg-inactive', !active);
+        });
+      }
+
+      function setReportCardValue(value) {
+        document.getElementById('reportTypeInput').value = value;
+        document.querySelectorAll('#reportTypeCardGroup [data-rt-choice]').forEach(btn => {
+          const active = btn.dataset.rtChoice === value;
+          btn.classList.toggle('is-selected', active);
+          btn.querySelector('.rt-check')?.classList.toggle('opacity-0', !active);
+        });
+      }
+
+      // ==================== RENDERERS ====================
+      function switchNavTab(target) {
+        if (target === 'data' && !isAdmin()) return;
+        state.activeTab = target;
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          b.classList.toggle('nav-pill-active', b.dataset.tab === target);
+          b.classList.toggle('nav-pill-inactive', b.dataset.tab !== target);
+        });
+        ['overview', 'analytics', 'integration', 'data'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+        });
+        if (target === 'analytics') renderCharts(getTabVisibleClients());
+      }
+
+      function renderLoginUI() {
+        syncCustomSelect('loginAccountSelect');
+        const selectedId = document.getElementById('loginAccountSelect').value;
+        const chips = document.getElementById('demoAccountChips');
+        if (chips) {
+          chips.innerHTML = getAllOwners().map(acc => {
+            const active = acc.id === selectedId;
+            return `
+              <button type="button" data-quick-login="${acc.id}" class="px-2 py-2 rounded-2xl border transition cursor-pointer text-center ${active ? 'bg-ink-900 text-white border-ink-900 shadow-xs' : 'bg-ink-50 hover:bg-ink-100 text-ink-900 border-black/[0.04]'}">
+                <div class="font-semibold truncate">${escapeHtml(acc.name)}</div>
+                <div class="text-[10px] tabular-nums ${active ? 'text-white/70' : 'text-ink-400'}">${escapeHtml(acc.pin)}</div>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderHeaderAndAuth() {
+        document.getElementById('loginScreen').classList.toggle('hidden', state.isLoggedIn);
+        const admin = isAdmin();
+        const acc = getAccount(state.currentUser);
+        document.getElementById('currentUserNameLabel').textContent = acc ? acc.name : '';
+        document.getElementById('roleBadge').textContent = admin ? '관리자 · 전체 및 본인 업체' : '본인 업체 전용';
+        document.getElementById('roleDot').className = admin ? 'w-1.5 h-1.5 rounded-full bg-dv-500' : 'w-1.5 h-1.5 rounded-full bg-apple-green';
+        document.getElementById('adminMemberSection').classList.toggle('hidden', !admin);
+        document.getElementById('navTabData').classList.toggle('hidden', !admin);
+        if (!admin && state.activeTab === 'data') switchNavTab('overview');
+      }
+
+      function renderAdTypeTabs() {
+        const rc = getRoleClients();
+        document.getElementById('adTabCountAll').textContent = rc.length;
+        document.getElementById('adTabCountSA').textContent = rc.filter(c => matchesAdTypeTab(c, 'SA')).length;
+        document.getElementById('adTabCountGFA').textContent = rc.filter(c => matchesAdTypeTab(c, 'GFA')).length;
+        document.querySelectorAll('.adtype-tab, .adtype-tab-m').forEach(btn => {
+          const active = btn.dataset.adtype === state.adTypeTab;
+          btn.classList.toggle('seg-active', active);
+          btn.classList.toggle('seg-inactive', !active);
+        });
+      }
+
+      function renderKPIs(visible) {
+        const scoped = (isAdmin() && state.memberFilter !== 'all') ? visible.filter(c => c.ownerId === state.memberFilter) : visible;
+        const activeList = scoped.filter(c => !c.isPaused);
+        const normal = scoped.filter(c => c.status === 'normal').length;
+        const warning = scoped.filter(c => c.status === 'warning').length;
+        const overdue = scoped.filter(c => c.status === 'overdue').length;
+        const longOverdue = scoped.filter(c => c.isLongOverdue).length;
+        const rate = activeList.length > 0 ? Math.round(((normal + warning) / activeList.length) * 100) : 100;
+        const tabName = state.adTypeTab === 'all' ? '네이버 전체' : `네이버 ${state.adTypeTab}`;
+        const scopeLabel = !isAdmin()
+          ? `내 담당 · ${tabName}`
+          : state.memberFilter === 'all'
+            ? `팀 전체 · ${tabName}`
+            : state.memberFilter === state.currentUser
+              ? `내 업체 · ${tabName}`
+              : `${getOwnerName(state.memberFilter)} · ${tabName}`;
+
+        document.getElementById('kpiTotal').textContent = scoped.length;
+        document.getElementById('kpiTotalSub').textContent = scopeLabel;
+        document.getElementById('kpiRate').textContent = `${rate}%`;
+        document.getElementById('kpiNormalCount').textContent = `${normal + warning}건 준수`;
+        document.getElementById('kpiRateBar').style.width = `${rate}%`;
+        document.getElementById('kpiWarning').textContent = warning;
+        document.getElementById('kpiOverdue').textContent = overdue;
+        document.getElementById('kpiLongOverdue').textContent = longOverdue > 0 ? `장기(7일+) ${longOverdue}건` : '장기 미보고 없음';
+      }
+
+      function renderMemberStories(visible) {
+        if (!isAdmin()) return;
+        const strip = document.getElementById('memberStoryStrip');
+        const allSelected = state.memberFilter === 'all';
+        const myClients = visible.filter(c => c.ownerId === state.currentUser);
+        const myLate = myClients.filter(c => c.status === 'overdue').length;
+        const mySelected = state.memberFilter === state.currentUser;
+
+        let html = `
+          <button type="button" data-story-member="all" class="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group">
+            <div class="p-[2px] rounded-full ${allSelected ? 'story-ring-all scale-105' : 'bg-ink-100 hover:bg-ink-200'} transition">
+              <div class="w-10 h-10 rounded-full ${allSelected ? 'bg-ink-900 text-white' : 'bg-white text-ink-900'} flex items-center justify-center text-xs font-bold">전체</div>
+            </div>
+            <span class="text-[11px] whitespace-nowrap ${allSelected ? 'font-bold text-ink-900' : 'text-ink-400'}">팀 전체</span>
+          </button>
+
+          <button type="button" data-story-member="${state.currentUser}" class="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group">
+            <div class="relative p-[2px] rounded-full ${mySelected ? 'story-ring-mine scale-105' : 'story-ring-mine opacity-85 hover:opacity-100'} transition">
+              <div class="w-10 h-10 rounded-full ${mySelected ? 'bg-dv-500 text-white' : 'bg-white text-dv-600'} flex items-center justify-center text-[11px] font-bold">MY</div>
+              ${myLate > 0 ? `<span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-apple-red text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">${myLate}</span>` : ''}
+            </div>
+            <span class="text-[11px] whitespace-nowrap ${mySelected ? 'font-bold text-dv-600' : 'text-ink-600'}">내 업체 (${myClients.length})</span>
+          </button>
+
+          <div class="w-px h-8 bg-black/[0.06] shrink-0 mx-0.5"></div>
+        `;
+
+        // Other admins + all members
+        const others = [
+          ...Object.values(state.admins).filter(a => a.id !== state.currentUser),
+          ...Object.values(state.members)
+        ];
+
+        others.forEach(m => {
+          const mc = visible.filter(c => c.ownerId === m.id);
+          const late = mc.filter(c => c.status === 'overdue').length;
+          const warn = mc.filter(c => c.status === 'warning').length;
+          const selected = state.memberFilter === m.id;
+          const ring = late > 0 ? 'story-ring-late' : warn > 0 ? 'story-ring-warn' : mc.length > 0 ? 'story-ring-ok' : 'bg-ink-100';
+          const adminTag = isAdminId(m.id);
+          const initial = adminTag ? m.name.slice(0, 1) : m.name.slice(-1);
+          html += `
+            <button type="button" data-story-member="${m.id}" class="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group">
+              <div class="relative p-[2px] rounded-full ${ring} ${selected ? 'scale-105' : 'opacity-85 hover:opacity-100'} transition">
+                <div class="w-10 h-10 rounded-full ${selected ? 'bg-ink-900 text-white' : 'bg-white text-ink-900'} flex items-center justify-center text-xs font-bold">${escapeHtml(initial)}</div>
+                ${late > 0 ? `<span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-apple-red text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">${late}</span>` : ''}
+              </div>
+              <span class="text-[11px] whitespace-nowrap ${selected ? 'font-bold text-ink-900' : 'text-ink-600'}">${escapeHtml(m.name)}</span>
+            </button>
+          `;
+        });
+        strip.innerHTML = html;
+      }
+
+      function renderTable(filtered) {
+        const container = document.getElementById('clientTableBody');
+        const empty = document.getElementById('emptyTableState');
+        document.getElementById('filteredCountBadge').textContent = `${filtered.length}곳 표시`;
+        if (filtered.length === 0) {
+          container.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        const GROUPS = [
+          { key: 'overdue', label: '보고 초과', pillCls: 'bg-rose-50 text-apple-red', dotCls: 'bg-apple-red' },
+          { key: 'warning', label: '보고 임박', pillCls: 'bg-dv-50 text-dv-600', dotCls: 'bg-dv-500' },
+          { key: 'normal', label: '보고 안정적', pillCls: 'bg-emerald-50 text-emerald-700', dotCls: 'bg-apple-green' },
+          { key: 'paused', label: '일시정지', pillCls: 'bg-ink-100 text-ink-600', dotCls: 'bg-ink-400' }
+        ];
+
+        const activeGroups = state.statusFilter === 'all'
+          ? GROUPS.filter(g => g.key !== 'paused' || filtered.some(c => c.status === 'paused'))
+          : GROUPS.filter(g => g.key === state.statusFilter);
+
+        const rtPillMap = {
+          '01_regular': 'bg-sky-50 text-sky-700',
+          '02_call': 'bg-amber-50 text-amber-700',
+          '03_mid': 'bg-teal-50 text-teal-700'
+        };
+
+        container.innerHTML = activeGroups.map(g => {
+          const items = filtered.filter(c => c.status === g.key);
+          if (items.length === 0 && state.statusFilter === 'all') return '';
+          const collapsed = Boolean(state.collapsedGroups[g.key]);
+
+          const rowsHtml = items.map(c => {
+            const ownerName = getOwnerName(c.ownerId);
+            const ownerIsAdmin = isAdminId(c.ownerId);
+            const rt = REPORT_TYPES[c.reportType] || REPORT_TYPES['01_regular'];
+            const rtPillCls = rtPillMap[c.reportType] || 'bg-ink-50 text-ink-600';
+            const recency = c.daysSince === 0 ? '오늘' : `${c.daysSince}일 전`;
+
+            let badgeText = '안정적';
+            if (c.isPaused) badgeText = '일시정지';
+            else if (c.isLongOverdue) badgeText = `장기 +${c.overdueDays}일`;
+            else if (c.status === 'overdue') badgeText = `초과 +${c.overdueDays}일`;
+            else if (c.status === 'warning') {
+              const left = c.cycleDays - c.daysSince;
+              badgeText = left === 0 ? '오늘 마감' : `임박 D-${left}`;
+            }
+
+            return `
+              <div data-row-id="${c.id}" class="group flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-ink-50/90 transition-colors cursor-pointer ${c.isPaused ? 'opacity-55' : ''}">
+                <!-- Left: Client Title + AdType + Naver ID -->
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span class="font-semibold text-[13.5px] text-ink-900 group-hover:text-dv-600 transition-colors truncate">${escapeHtml(c.name)}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-ink-50 text-ink-600 border border-black/[0.04] shrink-0">${c.adType}</span>
+                  ${c.accountId ? `<button type="button" data-copy-id="${escapeHtml(c.accountId)}" class="hidden md:inline-block text-[11px] font-mono text-ink-400 hover:text-ink-900 transition cursor-pointer shrink-0" title="네이버 ID 복사">${escapeHtml(c.accountId)}</button>` : ''}
+                </div>
+
+                <!-- Right: Notion-Style Property Strip -->
+                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0 ml-auto">
+                  <span class="hidden sm:inline-flex items-center gap-1 text-xs ${ownerIsAdmin ? 'text-ink-900 font-medium' : 'text-ink-600'} whitespace-nowrap">
+                    ${ownerIsAdmin ? '<span class="w-1.5 h-1.5 rounded-full bg-dv-500"></span>' : ''}${escapeHtml(ownerName)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap ${rtPillCls}">${rt.compact}</span>
+                  <span class="text-xs text-ink-600 tabular-nums whitespace-nowrap" title="${c.lastReportDate} · 주기 ${c.cycleDays}일">${recency}</span>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${g.pillCls}">
+                    <span class="w-1.5 h-1.5 rounded-full ${g.dotCls}"></span>${badgeText}
+                  </span>
+                  <div class="inline-flex items-center gap-1 pl-1">
+                    <button type="button" data-action="report" data-id="${c.id}" class="px-3 py-1 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">보고 완료</button>
+                    <button type="button" data-action="edit" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-100 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="notion-group">
+              <div class="flex items-center justify-between gap-2 pb-1.5">
+                <div class="flex items-center gap-2">
+                  <button type="button" data-toggle-group="${g.key}" class="inline-flex items-center gap-1.5 group/hdr cursor-pointer">
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-ink-400 group-hover/hdr:text-ink-900 transition-transform duration-150 ${collapsed ? '-rotate-90' : ''}"></i>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${g.pillCls}">
+                      <span class="w-1.5 h-1.5 rounded-full ${g.dotCls}"></span>${g.label}
+                    </span>
+                  </button>
+                  <span class="text-xs font-medium text-ink-400 tabular-nums">${items.length}</span>
+                  <button type="button" data-group-add="${g.key}" class="p-1 rounded-md text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer" title="새 업체 추가">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="${collapsed ? 'hidden' : 'space-y-0.5 border-t border-black/[0.04] pt-1.5'}">
+                ${rowsHtml}
+                <button type="button" data-group-add="${g.key}" class="w-full flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs text-ink-400 hover:text-ink-900 hover:bg-ink-50/80 transition cursor-pointer">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>새 업체</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderCharts(visible) {
+        const normal = visible.filter(c => c.status === 'normal').length;
+        const warning = visible.filter(c => c.status === 'warning').length;
+        const overdue = visible.filter(c => c.status === 'overdue').length;
+
+        const dCtx = document.getElementById('statusDonutChart').getContext('2d');
+        if (statusChartInstance) statusChartInstance.destroy();
+        statusChartInstance = new Chart(dCtx, {
+          type: 'doughnut',
+          data: { labels: ['정상', '임박', '지연'], datasets: [{ data: [normal, warning, overdue], backgroundColor: ['#34C759', '#E0872F', '#FF3B30'], borderWidth: 3, borderColor: '#fff' }] },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+        });
+
+        const rtCtx = document.getElementById('reportTypeChart').getContext('2d');
+        if (reportTypeChartInstance) reportTypeChartInstance.destroy();
+        reportTypeChartInstance = new Chart(rtCtx, {
+          type: 'bar',
+          data: {
+            labels: ['01 정기', '02 소통', '03 중간'],
+            datasets: [{ data: [visible.filter(c => c.reportType === '01_regular').length, visible.filter(c => c.reportType === '02_call').length, visible.filter(c => c.reportType === '03_mid').length], backgroundColor: ['#1D1D1F', '#E0872F', '#0071E3'], borderRadius: 8, barThickness: 28 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#F5F5F7' } }, x: { grid: { display: false } } } }
+        });
+
+        const bCtx = document.getElementById('teamBarChart').getContext('2d');
+        if (teamChartInstance) teamChartInstance.destroy();
+        if (isAdmin()) {
+          document.getElementById('barChartTitle').textContent = '담당자별 현황';
+          const owners = getAllOwners();
+          teamChartInstance = new Chart(bCtx, {
+            type: 'bar',
+            data: {
+              labels: owners.map(m => m.name),
+              datasets: [
+                { label: '정상', data: owners.map(m => visible.filter(c => c.ownerId === m.id && c.status === 'normal').length), backgroundColor: '#34C759', borderRadius: 6 },
+                { label: '임박', data: owners.map(m => visible.filter(c => c.ownerId === m.id && c.status === 'warning').length), backgroundColor: '#E0872F', borderRadius: 6 },
+                { label: '지연', data: owners.map(m => visible.filter(c => c.ownerId === m.id && c.status === 'overdue').length), backgroundColor: '#FF3B30', borderRadius: 6 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#F5F5F7' } } }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+          });
+        } else {
+          document.getElementById('barChartTitle').textContent = '내 업체 경과일';
+          teamChartInstance = new Chart(bCtx, {
+            type: 'bar',
+            data: {
+              labels: visible.map(c => c.name.slice(0, 8)),
+              datasets: [{ label: '경과일', data: visible.map(c => c.daysSince), backgroundColor: visible.map(c => c.status === 'overdue' ? '#FF3B30' : c.status === 'warning' ? '#E0872F' : '#34C759'), borderRadius: 6 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#F5F5F7' } } } }
+          });
+        }
+      }
+
+      function buildOverdueSummaryMessage() {
+        const overdue = state.clients.map(evaluateClient).filter(c => c.status === 'overdue');
+        if (overdue.length === 0) return `✅ [DV 광고 2팀 | ${TODAY_STR}] 네이버 SA·GFA 미보고 지연 업체가 없습니다.`;
+        overdue.sort((a, b) => b.overdueDays - a.overdueDays);
+        return `🚨 [DV 광고 2팀 네이버 미보고 | ${TODAY_STR}] 총 ${overdue.length}건\n\n` + overdue.map(c =>
+          `• [${c.adType}] ${c.name} (${c.accountId || '-'}) · ${getOwnerName(c.ownerId)} · +${c.overdueDays}일 지연`
+        ).join('\n');
+      }
+
+      function renderAccountGrids() {
+        const adminCount = Object.keys(state.admins).length;
+        const memberCount = Object.keys(state.members).length;
+        document.getElementById('adminRenameGrid').innerHTML = Object.values(state.admins).map(a => {
+          const isSelf = a.id === state.currentUser;
+          const cnt = state.clients.filter(c => c.ownerId === a.id).length;
+          const canDel = isAdmin() && !isSelf && adminCount > 1;
+          return `
+            <div class="bg-ink-50 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-ink-400">
+                <span>${escapeHtml(a.id)} · ${cnt}곳 ${isSelf ? '· 현재' : ''}</span>
+                ${canDel ? `<button type="button" data-delete-admin="${a.id}" class="text-apple-red font-semibold cursor-pointer">삭제</button>` : ''}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input data-admin-id="${a.id}" type="text" value="${escapeHtml(a.name)}" class="admin-rename-input px-3 py-1.5 text-xs bg-white rounded-xl focus:outline-none" />
+                <input data-admin-pin-id="${a.id}" type="text" inputmode="numeric" value="${escapeHtml(a.pin)}" class="admin-pin-input px-3 py-1.5 text-xs font-mono bg-white rounded-xl focus:outline-none" />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('memberRenameGrid').innerHTML = Object.values(state.members).map(m => {
+          const cnt = state.clients.filter(c => c.ownerId === m.id).length;
+          const canDel = isAdmin() && memberCount > 1;
+          return `
+            <div class="bg-ink-50 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-ink-400">
+                <span>${escapeHtml(m.id)} · ${cnt}곳</span>
+                ${canDel ? `<button type="button" data-delete-member="${m.id}" class="text-apple-red font-semibold cursor-pointer">삭제</button>` : ''}
+              </div>
+              <input data-member-id="${m.id}" type="text" value="${escapeHtml(m.name)}" class="member-rename-input w-full px-3 py-1.5 text-xs bg-white rounded-xl focus:outline-none" />
+              <input data-member-pin-id="${m.id}" type="text" inputmode="numeric" value="${escapeHtml(m.pin)}" class="member-pin-input w-full px-3 py-1.5 text-xs font-mono bg-white rounded-xl focus:outline-none" />
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openDrilldownDrawer(key) {
+        activeDrawerKey = key;
+        const base = getTabVisibleClients();
+        const visible = (isAdmin() && state.memberFilter !== 'all') ? base.filter(c => c.ownerId === state.memberFilter) : base;
+        const tabLabel = state.adTypeTab === 'all' ? '네이버 전체' : `네이버 ${state.adTypeTab}`;
+        let badge = tabLabel, title = '', subtitle = '', items = [], showCopy = false;
+
+        if (key === 'kpi_total' || key === 'tab_detail') {
+          title = `${tabLabel} 전체 업체`; subtitle = '상품·보고 유형별 전체 현황'; items = [...visible].sort((a, b) => b.overdueDays - a.overdueDays);
+        } else if (key === 'kpi_normal') {
+          badge = '정상 준수'; title = '기한 내 정상 보고 업체'; subtitle = '보고 주기를 준수 중인 업체 목록'; items = visible.filter(c => c.status === 'normal' || c.status === 'warning');
+        } else if (key === 'kpi_warning') {
+          badge = 'D-2 이내'; title = '보고 임박 업체'; subtitle = '곧 보고 기한이 도래하는 업체'; items = visible.filter(c => c.status === 'warning');
+        } else if (key === 'kpi_overdue') {
+          badge = '긴급 확인'; title = '미보고 지연 업체'; subtitle = '장기 미보고 순으로 정렬됩니다'; items = visible.filter(c => c.status === 'overdue').sort((a, b) => b.overdueDays - a.overdueDays); showCopy = true;
+        } else if (key === 'rt_01') {
+          badge = '01. 정기 레포트'; title = '정기 레포트 (월초 5일 · 영업일 2주)'; subtitle = '정기 레포트 기준 관리 업체'; items = visible.filter(c => c.reportType === '01_regular');
+        } else if (key === 'rt_02') {
+          badge = '02. 전화/간단 소통'; title = '전화 · 간단 소통 업체'; subtitle = '최근 유선/간단 소통으로 기록된 업체'; items = visible.filter(c => c.reportType === '02_call');
+        } else if (key === 'rt_03') {
+          badge = '03. 중간 보고'; title = '중간 보고 업체'; subtitle = '중간 점검 리포트로 기록된 업체'; items = visible.filter(c => c.reportType === '03_mid');
+        }
+
+        document.getElementById('drawerBadge').textContent = badge;
+        document.getElementById('drawerTitle').textContent = title;
+        document.getElementById('drawerSubtitle').textContent = subtitle;
+        document.getElementById('drawerCopySummaryBtn').classList.toggle('hidden', !showCopy);
+
+        const saCnt = items.filter(c => c.adType === 'SA' || c.adType === 'SA+GFA').length;
+        const gfaCnt = items.filter(c => c.adType === 'GFA' || c.adType === 'SA+GFA').length;
+        const lateCnt = items.filter(c => c.status === 'overdue').length;
+        document.getElementById('drawerSummaryGrid').innerHTML = `
+          <div class="bg-white rounded-2xl p-2.5 text-center border border-black/[0.04]"><div class="text-[10px] text-ink-400">해당 업체</div><div class="text-base font-bold text-ink-900 tabular-nums">${items.length}곳</div></div>
+          <div class="bg-white rounded-2xl p-2.5 text-center border border-black/[0.04]"><div class="text-[10px] text-ink-400">SA / GFA</div><div class="text-base font-bold text-ink-900 tabular-nums">${saCnt} / ${gfaCnt}</div></div>
+          <div class="bg-white rounded-2xl p-2.5 text-center border border-black/[0.04]"><div class="text-[10px] text-ink-400">지연</div><div class="text-base font-bold text-apple-red tabular-nums">${lateCnt}건</div></div>
+        `;
+
+        const body = document.getElementById('drawerListBody');
+        body.innerHTML = items.length === 0
+          ? `<div class="py-12 text-center text-xs text-ink-400">해당 조건의 업체가 없습니다.</div>`
+          : items.map(c => `
+            <div class="bg-white rounded-2xl border border-black/[0.05] p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-sm text-ink-900">${escapeHtml(c.name)} <span class="text-[10px] text-ink-400 font-normal">${c.adType}</span></div>
+                  <div class="text-[11px] text-ink-400 mt-0.5">${escapeHtml(getOwnerName(c.ownerId))} · ${c.lastReportDate} (${c.daysSince}일 전)</div>
+                </div>
+                <button type="button" data-drawer-action="report" data-id="${c.id}" class="px-3 py-1 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[11px] font-semibold transition cursor-pointer shrink-0">보고 완료</button>
+              </div>
+              <p class="text-xs text-ink-600 bg-ink-50 rounded-xl px-3 py-2">${escapeHtml(c.lastNote || '메모 없음')}</p>
+            </div>
+          `).join('');
+
+        document.getElementById('drilldownDrawer').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeDrilldownDrawer() {
+        document.getElementById('drilldownDrawer').classList.add('hidden');
+        activeDrawerKey = null;
+      }
+
+      function openModal(id) { closeAllCustomSelects(); document.getElementById(id).classList.remove('hidden'); }
+      function closeModal(id) { closeAllCustomSelects(); document.getElementById(id).classList.add('hidden'); }
+
+      function openReportModal(id) {
+        const c = state.clients.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('reportClientId').value = c.id;
+        document.getElementById('reportClientTitle').textContent = `${c.name} · ${c.adType}`;
+        setReportCardValue(c.reportType || '01_regular');
+        document.getElementById('reportDateInput').value = TODAY_STR;
+        document.getElementById('reportNoteInput').value = '';
+        openModal('reportModal');
+      }
+
+      function openEditModal(id) {
+        const c = state.clients.find(x => x.id === id);
+        if (!c || !canModifyClient(c)) { showToast('수정 권한이 없습니다.', 'error'); return; }
+        document.getElementById('editClientId').value = c.id;
+        document.getElementById('editClientName').value = c.name;
+        document.getElementById('editClientAccountId').value = c.accountId || '';
+        setSegmentedValue('editClientAdType', c.adType || 'SA');
+        document.getElementById('editClientProductDetail').value = c.productDetail || '';
+        document.getElementById('editClientCategory').value = c.category;
+        document.getElementById('editClientContact').value = c.contact || '';
+        setCustomSelectValue('editClientOwner', c.ownerId, false);
+        setCustomSelectDisabled('editClientOwner', !isAdmin());
+        setCustomSelectValue('editClientReportType', c.reportType || '01_regular', false);
+        const presets = ['5', '7', '14', '30'];
+        const cCustom = document.getElementById('editClientCycleCustom');
+        if (presets.includes(String(c.cycleDays))) {
+          setCustomSelectValue('editClientCycle', String(c.cycleDays), false);
+          cCustom.classList.add('hidden');
+          cCustom.value = '';
+        } else {
+          setCustomSelectValue('editClientCycle', 'custom', false);
+          cCustom.classList.remove('hidden');
+          cCustom.value = String(c.cycleDays);
+        }
+        document.getElementById('editClientLastDate').value = c.lastReportDate;
+        setSegmentedValue('editClientContract', c.contractStatus === 'paused' ? 'paused' : 'active');
+        document.getElementById('editClientNote').value = c.lastNote || '';
+        openModal('editClientModal');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openDetailModal(id) {
+        const raw = state.clients.find(x => x.id === id);
+        if (!raw) return;
+        const c = evaluateClient(raw);
+        state.activeDetailId = c.id;
+        document.getElementById('detailClientName').textContent = c.name;
+        document.getElementById('detailClientMeta').textContent = [c.adType, c.accountId ? `ID: ${c.accountId}` : null, getOwnerName(c.ownerId), c.contact || null].filter(Boolean).join(' · ');
+        const banner = document.getElementById('detailStatusBanner');
+        if (c.isPaused) { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-ink-50 text-ink-600'; banner.textContent = `일시정지 상태 · 마지막 보고 ${c.lastReportDate}`; }
+        else if (c.status === 'overdue') { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-rose-50 text-apple-red'; banner.textContent = `보고 주기(${c.cycleDays}일)를 ${c.overdueDays}일 초과했습니다 · 예정일 ${c.nextReportDate}`; }
+        else if (c.status === 'warning') { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-dv-50 text-dv-600'; banner.textContent = `곧 마감입니다 · 다음 예정일 ${c.nextReportDate}`; }
+        else { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-emerald-50 text-emerald-700'; banner.textContent = `정상 보고 상태 · 다음 예정일 ${c.nextReportDate}`; }
+
+        const hist = Array.isArray(c.history) && c.history.length > 0 ? c.history : [{ date: c.lastReportDate, reportType: c.reportType, note: c.lastNote || '기록 없음' }];
+        document.getElementById('detailHistoryList').innerHTML = hist.map(h => `
+          <div class="p-3.5 rounded-2xl bg-ink-50 text-xs space-y-1">
+            <div class="flex items-center justify-between"><span class="font-semibold text-ink-900 tabular-nums">${h.date}</span><span class="text-[11px] text-ink-400">${(REPORT_TYPES[h.reportType] || REPORT_TYPES['01_regular']).short}</span></div>
+            <p class="text-ink-600 leading-relaxed">${escapeHtml(h.note)}</p>
+          </div>
+        `).join('');
+        openModal('detailModal');
+      }
+
+      function renderAll() {
+        syncAllCustomSelects();
+        renderLoginUI();
+        renderHeaderAndAuth();
+        renderAdTypeTabs();
+        const visible = getTabVisibleClients();
+        renderKPIs(visible);
+        renderMemberStories(visible);
+        renderTable(getFilteredClients());
+        if (state.activeTab === 'analytics') renderCharts(visible);
+        document.getElementById('liveAlertPreview').textContent = buildOverdueSummaryMessage();
+        renderAccountGrids();
+        if (activeDrawerKey) openDrilldownDrawer(activeDrawerKey);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function bindEvents() {
+        // Global Custom Apple Select delegation
+        document.addEventListener('click', e => {
+          const trigger = e.target.closest('.apple-select-trigger');
+          if (trigger) {
+            const wrap = trigger.closest('.apple-select-wrap');
+            const menu = wrap.querySelector('.apple-select-menu');
+            const isOpen = !menu.classList.contains('hidden');
+            closeAllCustomSelects(wrap);
+            if (!isOpen) {
+              syncCustomSelect(wrap.dataset.selectTarget);
+              menu.classList.remove('hidden');
+              trigger.setAttribute('aria-expanded', 'true');
+              if (window.lucide) lucide.createIcons();
+            } else {
+              menu.classList.add('hidden');
+              trigger.setAttribute('aria-expanded', 'false');
+            }
+            return;
+          }
+
+          const opt = e.target.closest('[data-cs-option]');
+          if (opt) {
+            const wrap = opt.closest('.apple-select-wrap');
+            const targetId = wrap.dataset.selectTarget;
+            setCustomSelectValue(targetId, opt.dataset.csOption, true);
+            closeAllCustomSelects();
+            if (targetId === 'loginAccountSelect') renderLoginUI();
+            return;
+          }
+
+          if (!e.target.closest('.apple-select-wrap')) closeAllCustomSelects();
+        });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') closeAllCustomSelects();
+        });
+
+        // Segmented controls in modals
+        document.addEventListener('click', e => {
+          const segBtn = e.target.closest('[data-seg-val]');
+          if (!segBtn) return;
+          const group = segBtn.closest('[data-seg-input]');
+          if (!group) return;
+          setSegmentedValue(group.dataset.segInput, segBtn.dataset.segVal);
+        });
+
+        // Report type cards in reportModal
+        document.getElementById('reportTypeCardGroup').addEventListener('click', e => {
+          const card = e.target.closest('[data-rt-choice]');
+          if (card) setReportCardValue(card.dataset.rtChoice);
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const accId = document.getElementById('loginAccountSelect').value;
+          const pin = document.getElementById('loginPinInput').value.trim();
+          const acc = getAccount(accId);
+          if (!acc || acc.pin !== pin) { document.getElementById('loginErrorMsg').classList.remove('hidden'); return; }
+          document.getElementById('loginErrorMsg').classList.add('hidden');
+          state.currentUser = accId;
+          state.isLoggedIn = true;
+          state.memberFilter = 'all';
+          state.statusFilter = 'all';
+          state.reportTypeFilter = 'all';
+          setCustomSelectValue('reportTypeFilterSelect', 'all', false);
+          document.getElementById('loginPinInput').value = '';
+          renderAll();
+          showToast(`${acc.name}님 환영합니다`);
+        });
+
+        document.getElementById('demoAccountChips').addEventListener('click', e => {
+          const btn = e.target.closest('[data-quick-login]');
+          if (!btn) return;
+          const acc = getAccount(btn.dataset.quickLogin);
+          if (!acc) return;
+          setCustomSelectValue('loginAccountSelect', acc.id, false);
+          document.getElementById('loginPinInput').value = acc.pin;
+          document.getElementById('loginErrorMsg').classList.add('hidden');
+          renderLoginUI();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => { state.isLoggedIn = false; renderAll(); showToast('로그아웃되었습니다'); });
+
+        document.getElementById('openPinModalBtn').addEventListener('click', () => {
+          const acc = getAccount(state.currentUser);
+          if (!acc) return;
+          document.getElementById('pinModalAccountLabel').textContent = `${acc.name} (${acc.id})`;
+          document.getElementById('currentPinInput').value = '';
+          document.getElementById('newPinInput').value = '';
+          openModal('pinModal');
+        });
+
+        document.getElementById('pinForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const acc = getAccount(state.currentUser);
+          if (!acc) return;
+          if (acc.pin !== document.getElementById('currentPinInput').value.trim()) { showToast('현재 비밀번호가 다릅니다', 'error'); return; }
+          acc.pin = document.getElementById('newPinInput').value.trim();
+          saveState(); closeModal('pinModal'); renderAll(); showToast('PIN이 변경되었습니다');
+        });
+
+        document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchNavTab(btn.dataset.tab)));
+        document.querySelectorAll('.adtype-tab, .adtype-tab-m').forEach(btn => btn.addEventListener('click', () => { state.adTypeTab = btn.dataset.adtype; renderAll(); }));
+
+        document.getElementById('memberStoryStrip').addEventListener('click', e => {
+          const btn = e.target.closest('[data-story-member]');
+          if (!btn) return;
+          state.memberFilter = btn.dataset.storyMember;
+          renderAll();
+        });
+
+        document.querySelectorAll('.status-pill').forEach(btn => btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.status;
+          document.querySelectorAll('.status-pill').forEach(b => {
+            b.classList.toggle('seg-active', b.dataset.status === state.statusFilter);
+            b.classList.toggle('seg-inactive', b.dataset.status !== state.statusFilter);
+          });
+          renderTable(getFilteredClients());
+        }));
+
+        document.getElementById('reportTypeFilterSelect').addEventListener('change', e => { state.reportTypeFilter = e.target.value; renderTable(getFilteredClients()); });
+        document.getElementById('searchInput').addEventListener('input', e => { state.searchQuery = e.target.value; renderTable(getFilteredClients()); });
+        document.getElementById('sortSelect').addEventListener('change', e => { state.sortBy = e.target.value; renderTable(getFilteredClients()); });
+
+        document.getElementById('newClientCycle').addEventListener('change', e => document.getElementById('newClientCycleCustom').classList.toggle('hidden', e.target.value !== 'custom'));
+        document.getElementById('editClientCycle').addEventListener('change', e => document.getElementById('editClientCycleCustom').classList.toggle('hidden', e.target.value !== 'custom'));
+
+        document.getElementById('clientTableBody').addEventListener('click', e => {
+          const toggleBtn = e.target.closest('[data-toggle-group]');
+          if (toggleBtn) {
+            const k = toggleBtn.dataset.toggleGroup;
+            state.collapsedGroups[k] = !state.collapsedGroups[k];
+            renderTable(getFilteredClients());
+            return;
+          }
+          const addBtn = e.target.closest('[data-group-add]');
+          if (addBtn) {
+            document.getElementById('openAddModalBtn').click();
+            return;
+          }
+          const copyBtn = e.target.closest('[data-copy-id]');
+          if (copyBtn) { e.stopPropagation(); copyText(copyBtn.dataset.copyId, `ID 복사됨: ${copyBtn.dataset.copyId}`); return; }
+          const actBtn = e.target.closest('[data-action]');
+          if (actBtn) {
+            e.stopPropagation();
+            if (actBtn.dataset.action === 'report') openReportModal(actBtn.dataset.id);
+            if (actBtn.dataset.action === 'edit') openEditModal(actBtn.dataset.id);
+            return;
+          }
+          const row = e.target.closest('[data-row-id]');
+          if (row) openDetailModal(row.dataset.rowId);
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
+        document.querySelectorAll('[data-open-drawer]').forEach(el => el.addEventListener('click', () => openDrilldownDrawer(el.dataset.openDrawer)));
+        document.getElementById('openTabDetailDrawerBtn').addEventListener('click', () => openDrilldownDrawer('tab_detail'));
+        document.getElementById('closeDrawerBtn').addEventListener('click', closeDrilldownDrawer);
+        document.getElementById('drawerCloseFooterBtn').addEventListener('click', closeDrilldownDrawer);
+        document.getElementById('drilldownBackdrop').addEventListener('click', closeDrilldownDrawer);
+        document.getElementById('drawerCopySummaryBtn').addEventListener('click', () => copyText(buildOverdueSummaryMessage(), '지연 요약이 복사되었습니다'));
+        document.getElementById('drawerApplyFilterBtn').addEventListener('click', () => {
+          if (activeDrawerKey === 'kpi_warning') state.statusFilter = 'warning';
+          else if (activeDrawerKey === 'kpi_overdue') state.statusFilter = 'overdue';
+          else if (activeDrawerKey === 'kpi_normal') state.statusFilter = 'normal';
+          else if (activeDrawerKey === 'rt_01') state.reportTypeFilter = '01_regular';
+          else if (activeDrawerKey === 'rt_02') state.reportTypeFilter = '02_call';
+          else if (activeDrawerKey === 'rt_03') state.reportTypeFilter = '03_mid';
+          else { state.statusFilter = 'all'; state.reportTypeFilter = 'all'; }
+          setCustomSelectValue('reportTypeFilterSelect', state.reportTypeFilter, false);
+          document.querySelectorAll('.status-pill').forEach(b => {
+            b.classList.toggle('seg-active', b.dataset.status === state.statusFilter);
+            b.classList.toggle('seg-inactive', b.dataset.status !== state.statusFilter);
+          });
+          closeDrilldownDrawer();
+          switchNavTab('overview');
+          renderTable(getFilteredClients());
+        });
+        document.getElementById('drawerListBody').addEventListener('click', e => {
+          const btn = e.target.closest('[data-drawer-action="report"]');
+          if (btn) openReportModal(btn.dataset.id);
+        });
+
+        document.getElementById('reportForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const c = state.clients.find(x => x.id === document.getElementById('reportClientId').value);
+          if (!c) return;
+          const date = document.getElementById('reportDateInput').value;
+          const reportType = document.getElementById('reportTypeInput').value;
+          const note = document.getElementById('reportNoteInput').value.trim();
+          c.lastReportDate = date; c.reportType = reportType; c.lastNote = note;
+          if (!Array.isArray(c.history)) c.history = [];
+          c.history.unshift({ date, reportType, note });
+          saveState(); closeModal('reportModal'); renderAll(); showToast('보고 완료 처리되었습니다');
+        });
+
+        document.getElementById('openAddModalBtn').addEventListener('click', () => {
+          document.getElementById('newClientLastDate').value = TODAY_STR;
+          setSegmentedValue('newClientAdType', (state.adTypeTab === 'SA' || state.adTypeTab === 'GFA') ? state.adTypeTab : 'SA');
+          setSegmentedValue('newClientContract', 'active');
+          setCustomSelectValue('newClientReportType', '01_regular', false);
+          setCustomSelectValue('newClientCycle', '14', false);
+          document.getElementById('newClientCycleCustom').classList.add('hidden');
+          const defaultOwner = !isAdmin()
+            ? state.currentUser
+            : (state.memberFilter !== 'all' && getAccount(state.memberFilter)) ? state.memberFilter : state.currentUser;
+          setCustomSelectValue('newClientOwner', defaultOwner, false);
+          setCustomSelectDisabled('newClientOwner', !isAdmin());
+          openModal('addClientModal');
+        });
+
+        document.getElementById('addClientForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('newClientName').value.trim();
+          const cv = document.getElementById('newClientCycle').value;
+          const cycleDays = cv === 'custom' ? (parseInt(document.getElementById('newClientCycleCustom').value, 10) || 14) : (parseInt(cv, 10) || 14);
+          const lastReportDate = document.getElementById('newClientLastDate').value;
+          const reportType = document.getElementById('newClientReportType').value;
+          state.clients.unshift({
+            id: 'c_' + Date.now(), accountId: document.getElementById('newClientAccountId').value.trim(), name,
+            adType: document.getElementById('newClientAdType').value, productDetail: document.getElementById('newClientProductDetail').value.trim() || '네이버',
+            category: document.getElementById('newClientCategory').value.trim(), contact: document.getElementById('newClientContact').value.trim(),
+            ownerId: isAdmin() ? document.getElementById('newClientOwner').value : state.currentUser,
+            cycleDays, lastReportDate, reportType, contractStatus: document.getElementById('newClientContract').value,
+            lastNote: '신규 업체 등록', history: [{ date: lastReportDate, reportType, note: '신규 업체 등록' }]
+          });
+          saveState(); closeModal('addClientModal'); e.target.reset(); document.getElementById('newClientCycleCustom').classList.add('hidden');
+          renderAll(); showToast(`${name} 등록 완료`);
+        });
+
+        document.getElementById('editClientForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const c = state.clients.find(x => x.id === document.getElementById('editClientId').value);
+          if (!c || !canModifyClient(c)) return;
+          c.name = document.getElementById('editClientName').value.trim();
+          c.accountId = document.getElementById('editClientAccountId').value.trim();
+          c.adType = document.getElementById('editClientAdType').value;
+          c.productDetail = document.getElementById('editClientProductDetail').value.trim();
+          c.category = document.getElementById('editClientCategory').value.trim();
+          c.contact = document.getElementById('editClientContact').value.trim();
+          if (isAdmin()) c.ownerId = document.getElementById('editClientOwner').value;
+          c.reportType = document.getElementById('editClientReportType').value;
+          const cv = document.getElementById('editClientCycle').value;
+          c.cycleDays = cv === 'custom' ? (parseInt(document.getElementById('editClientCycleCustom').value, 10) || 14) : (parseInt(cv, 10) || 14);
+          c.lastReportDate = document.getElementById('editClientLastDate').value;
+          c.contractStatus = document.getElementById('editClientContract').value;
+          c.lastNote = document.getElementById('editClientNote').value.trim();
+          saveState(); closeModal('editClientModal'); renderAll(); showToast('수정되었습니다');
+        });
+
+        document.getElementById('detailEditBtn').addEventListener('click', () => { const id = state.activeDetailId; closeModal('detailModal'); if (id) openEditModal(id); });
+        document.getElementById('detailQuickReportBtn').addEventListener('click', () => { const id = state.activeDetailId; closeModal('detailModal'); if (id) openReportModal(id); });
+        document.getElementById('deleteClientBtn').addEventListener('click', () => {
+          const id = state.activeDetailId;
+          const target = state.clients.find(x => x.id === id);
+          if (!target || !canModifyClient(target)) return;
+          state.clients = state.clients.filter(x => x.id !== id);
+          saveState(); closeModal('detailModal'); renderAll(); showToast('삭제되었습니다');
+        });
+
+        document.getElementById('copyTeamAlertBtn').addEventListener('click', () => copyText(buildOverdueSummaryMessage(), '지연 요약 복사됨'));
+        document.getElementById('copyLiveAlertBtn').addEventListener('click', () => copyText(buildOverdueSummaryMessage(), '알림 메시지 복사됨'));
+        document.getElementById('copyAppsScriptBtn').addEventListener('click', () => copyText(document.getElementById('appsScriptCode').textContent, 'Apps Script 복사됨'));
+
+        document.querySelectorAll('.arch-card').forEach(btn => btn.addEventListener('click', () => {
+          const t = btn.dataset.arch;
+          document.querySelectorAll('.arch-card').forEach(b => { b.classList.toggle('seg-active', b.dataset.arch === t); b.classList.toggle('seg-inactive', b.dataset.arch !== t); });
+          ['sheets', 'messenger', 'notion'].forEach(k => document.getElementById(`arch-${k}`).classList.toggle('hidden', k !== t));
+        }));
+
+        // Account CRUD
+        document.getElementById('addAdminBtn').addEventListener('click', () => {
+          if (!isAdmin()) return;
+          const name = document.getElementById('newAdminNameInput').value.trim();
+          const pin = document.getElementById('newAdminPinInput').value.trim() || '1234';
+          if (!name) { showToast('관리자 이름을 입력하세요', 'error'); return; }
+          let id = 'admin' + (Object.keys(state.admins).length + 1);
+          while (state.admins[id] || state.members[id]) id = 'admin' + Math.floor(Math.random() * 900 + 100);
+          state.admins[id] = { id, name, role: '관리자', pin };
+          document.getElementById('newAdminNameInput').value = ''; document.getElementById('newAdminPinInput').value = '';
+          saveState(); renderAll(); showToast(`${name} 관리자 추가됨`);
+        });
+        document.getElementById('addMemberBtn').addEventListener('click', () => {
+          if (!isAdmin()) return;
+          const name = document.getElementById('newMemberNameInput').value.trim();
+          const pin = document.getElementById('newMemberPinInput').value.trim() || '0000';
+          if (!name) { showToast('담당자 이름을 입력하세요', 'error'); return; }
+          let id = 'm' + (Object.keys(state.members).length + 1);
+          while (state.members[id] || state.admins[id]) id = 'm' + Math.floor(Math.random() * 900 + 100);
+          state.members[id] = { id, name, role: '팀원', pin };
+          document.getElementById('newMemberNameInput').value = ''; document.getElementById('newMemberPinInput').value = '';
+          saveState(); renderAll(); showToast(`${name} 담당자 추가됨`);
+        });
+        document.getElementById('adminRenameGrid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-delete-admin]');
+          if (!btn || !isAdmin()) return;
+          const id = btn.dataset.deleteAdmin;
+          if (id === state.currentUser || Object.keys(state.admins).length <= 1) return;
+          let moved = 0;
+          state.clients.forEach(c => { if (c.ownerId === id) { c.ownerId = state.currentUser; moved++; } });
+          delete state.admins[id];
+          if (state.memberFilter === id) state.memberFilter = 'all';
+          saveState(); renderAll(); showToast(moved > 0 ? `관리자 삭제 · 업체 ${moved}건 이관` : '관리자 삭제됨');
+        });
+        document.getElementById('memberRenameGrid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-delete-member]');
+          if (!btn || !isAdmin()) return;
+          const id = btn.dataset.deleteMember;
+          const rem = Object.keys(state.members).filter(k => k !== id);
+          if (rem.length === 0) return;
+          let moved = 0;
+          state.clients.forEach(c => { if (c.ownerId === id) { c.ownerId = rem[0]; moved++; } });
+          delete state.members[id];
+          if (state.memberFilter === id) state.memberFilter = 'all';
+          saveState(); renderAll(); showToast(moved > 0 ? `삭제됨 · 업체 ${moved}건 이관` : '담당자 삭제됨');
+        });
+        document.getElementById('saveMemberNamesBtn').addEventListener('click', () => {
+          if (!isAdmin()) return;
+          document.querySelectorAll('.admin-rename-input').forEach(i => { if (state.admins[i.dataset.adminId] && i.value.trim()) state.admins[i.dataset.adminId].name = i.value.trim(); });
+          document.querySelectorAll('.admin-pin-input').forEach(i => { if (state.admins[i.dataset.adminPinId] && i.value.trim().length >= 2) state.admins[i.dataset.adminPinId].pin = i.value.trim(); });
+          document.querySelectorAll('.member-rename-input').forEach(i => { if (state.members[i.dataset.memberId] && i.value.trim()) state.members[i.dataset.memberId].name = i.value.trim(); });
+          document.querySelectorAll('.member-pin-input').forEach(i => { if (state.members[i.dataset.memberPinId] && i.value.trim().length >= 2) state.members[i.dataset.memberPinId].pin = i.value.trim(); });
+          saveState(); renderAll(); showToast('계정 정보 저장됨');
+        });
+
+        // CSV
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const rows = getTabVisibleClients();
+          const header = ['업체명', '네이버ID', '상품', '담당자', '주기(일)', '마지막보고일', '보고유형', '최근메모'];
+          const csv = [header.join(',')].concat(rows.map(c => [`"${c.name}"`, `"${c.accountId || ''}"`, c.adType, `"${getOwnerName(c.ownerId)}"`, c.cycleDays, c.lastReportDate, `"${(REPORT_TYPES[c.reportType] || REPORT_TYPES['01_regular']).short}"`, `"${(c.lastNote || '').replace(/"/g, '""')}"`].join(','))).join('\n');
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `DV광고2팀_${state.adTypeTab}_${TODAY_STR}.csv`;
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          showToast('CSV 다운로드 완료');
+        });
+        document.getElementById('importCsvBtn').addEventListener('click', () => {
+          const txt = document.getElementById('csvImportInput').value.trim();
+          if (!txt) return;
+          let n = 0;
+          txt.split(/\r?\n/).filter(l => l.trim()).forEach((line, idx) => {
+            const p = line.split(',').map(s => s.trim());
+            if (p.length < 6) return;
+            const [name, accountId, adRaw, owner, cyc, dt, rtRaw] = p;
+            const rt = rtRaw === '02' ? '02_call' : rtRaw === '03' ? '03_mid' : '01_regular';
+            state.clients.unshift({
+              id: 'csv_' + Date.now() + '_' + idx, accountId, name, adType: ['SA', 'GFA', 'SA+GFA'].includes(adRaw) ? adRaw : 'SA',
+              productDetail: '네이버', category: '네이버', contact: '', ownerId: getAccount(owner) ? owner : state.currentUser,
+              cycleDays: parseInt(cyc, 10) || 14, lastReportDate: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : TODAY_STR,
+              reportType: rt, contractStatus: 'active', lastNote: 'CSV 일괄 등록', history: [{ date: dt, reportType: rt, note: 'CSV 일괄 등록' }]
+            });
+            n++;
+          });
+          if (n > 0) { saveState(); document.getElementById('csvImportInput').value = ''; renderAll(); showToast(`${n}건 등록됨`); }
+        });
+        document.getElementById('resetSampleBtn').addEventListener('click', () => {
+          state.clients = JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
+          state.members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+          state.admins = JSON.parse(JSON.stringify(DEFAULT_ADMINS));
+          state.memberFilter = 'all'; state.statusFilter = 'all'; state.reportTypeFilter = 'all'; state.adTypeTab = 'all';
+          setCustomSelectValue('reportTypeFilterSelect', 'all', false);
+          setCustomSelectValue('sortSelect', 'overdueDesc', false);
+          saveState(); renderAll(); showToast('초기화 완료');
+        });
+      }
+
+      loadState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
