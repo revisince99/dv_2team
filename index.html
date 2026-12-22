@@ -441,9 +441,9 @@
           <button id="logoutBtn" type="button" title="로그아웃" class="p-1.5 sm:p-2 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
-          <button id="openExcelModalBtn" type="button" title="전월 광고비 엑셀 업로드" class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 bg-dv-50 hover:bg-dv-100 text-dv-600 text-xs font-semibold rounded-full border border-dv-100 transition cursor-pointer">
+          <button id="openExcelModalBtn" type="button" title="광고비 파일 업데이트" class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 bg-dv-50 hover:bg-dv-100 text-dv-600 text-xs font-semibold rounded-full border border-dv-100 transition cursor-pointer">
             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">엑셀 업로드</span>
+            <span class="hidden sm:inline">광고비 파일 업데이트</span>
           </button>
           <button id="openAddModalBtn" type="button" title="업체 추가" class="inline-flex items-center gap-1 p-2 sm:px-3.5 sm:py-1.5 bg-ink-900 hover:bg-black text-white text-xs font-semibold rounded-full shadow-xs transition cursor-pointer">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -466,6 +466,9 @@
           </button>
           <button type="button" data-tab="clients" class="nav-tab nav-pill-inactive inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer">
             <i data-lucide="building-2" class="w-3.5 h-3.5"></i>업체관리
+          </button>
+          <button type="button" data-tab="spend" class="nav-tab nav-pill-inactive inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer">
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>광고비
           </button>
           <button type="button" data-tab="integration" class="nav-tab nav-pill-inactive inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer">
             <i data-lucide="workflow" class="w-3.5 h-3.5"></i>자동 연동
@@ -1128,6 +1131,158 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: AD SPEND COMPARISON ==================== -->
+    <section id="tab-spend" class="hidden space-y-5">
+      <!-- Top Header Card -->
+      <div class="surface-card rounded-3xl p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-semibold text-dv-600 uppercase tracking-wider">Ad Spend Analytics</span>
+          <h2 class="text-lg sm:text-xl font-bold text-ink-900 mt-0.5">업체별 광고비 · 월별 비교</h2>
+          <p class="text-xs text-ink-400 mt-0.5">월별 총 광고비 추이와 기준 월 대비 업체별 증감을 한눈에 비교합니다</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="spendExportCsvBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink-50 hover:bg-ink-100 text-xs font-semibold text-ink-700 border border-black/[0.05] transition cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>광고비 CSV
+          </button>
+          <button type="button" id="spendOpenExcelBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-dv-500 hover:bg-dv-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>광고비 파일 업데이트
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Owner Filter Bar -->
+      <div id="spendAdminOwnerBar" class="hidden surface-card rounded-3xl p-3 sm:p-4 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
+      <!-- 4 Bento KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="surface-card rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="spendKpiBaseLabel" class="text-[11px] font-semibold text-ink-400">기준 월 총 광고비</span>
+            <span class="w-7 h-7 rounded-xl bg-dv-50 text-dv-600 flex items-center justify-center"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div id="spendKpiBaseTotal" class="text-2xl sm:text-3xl font-bold text-ink-900 tabular-nums mt-2 tracking-tight">0원</div>
+          <div id="spendKpiBaseSub" class="text-[11px] text-ink-400 mt-1 tabular-nums">0곳 합산</div>
+        </div>
+
+        <div class="surface-card rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="spendKpiDeltaLabel" class="text-[11px] font-semibold text-ink-400">비교 월 대비 증감</span>
+            <span id="spendKpiDeltaBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-ink-100 text-ink-600 tabular-nums">0%</span>
+          </div>
+          <div id="spendKpiDeltaAmount" class="text-2xl sm:text-3xl font-bold text-ink-900 tabular-nums mt-2 tracking-tight">0원</div>
+          <div id="spendKpiDeltaSub" class="text-[11px] text-ink-400 mt-1 tabular-nums">비교 월 데이터 기준</div>
+        </div>
+
+        <div class="surface-card rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-ink-400">증액 · 감액 업체</span>
+            <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div id="spendKpiUpDown" class="text-xl sm:text-2xl font-bold text-ink-900 tabular-nums mt-2.5 tracking-tight">0곳 / 0곳</div>
+          <div id="spendKpiUpDownSub" class="text-[11px] text-ink-400 mt-1 tabular-nums">유지 0곳</div>
+        </div>
+
+        <div class="surface-card rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-ink-400">업체당 평균 광고비</span>
+            <span class="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div id="spendKpiAvg" class="text-2xl sm:text-3xl font-bold text-ink-900 tabular-nums mt-2 tracking-tight">0원</div>
+          <div id="spendKpiAvgSub" class="text-[11px] text-ink-400 mt-1 truncate">최고: -</div>
+        </div>
+      </div>
+
+      <!-- Monthly Trend Bar Comparison Card (Pure CSS, Zero Chart.js) -->
+      <div class="surface-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-ink-900">월별 총 광고비 추이</h3>
+            <p class="text-[11px] text-ink-400 mt-0.5">월을 클릭하면 해당 월을 기준 월로 즉시 비교할 수 있습니다</p>
+          </div>
+          <span id="spendTrendMeta" class="text-[11px] text-ink-400 tabular-nums"></span>
+        </div>
+        <div id="spendMonthlyBars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Client Spend Comparison Table Card -->
+      <div class="surface-card rounded-3xl overflow-hidden">
+        <!-- Filter & Month Selector Toolbar -->
+        <div class="p-4 sm:p-5 border-b border-black/[0.05] space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- Month A vs Month B Selectors -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-ink-400">기준 월</span>
+                <div class="apple-select-wrap relative" data-select-target="spendBaseMonthSelect">
+                  <input type="hidden" id="spendBaseMonthSelect" value="" />
+                  <button type="button" class="apple-select-trigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dv-50 border border-dv-200/70 text-xs font-bold text-dv-700 hover:bg-dv-100 transition cursor-pointer" aria-expanded="false">
+                    <span class="cs-label tabular-nums">11월</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-dv-500"></i>
+                  </button>
+                  <div class="apple-select-menu hidden absolute left-0 mt-1.5 w-36 bg-white rounded-2xl shadow-xl border border-black/[0.08] p-1.5 z-40"></div>
+                </div>
+              </div>
+              <span class="text-xs font-semibold text-ink-400">vs</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-ink-400">비교 월</span>
+                <div class="apple-select-wrap relative" data-select-target="spendCompareMonthSelect">
+                  <input type="hidden" id="spendCompareMonthSelect" value="" />
+                  <button type="button" class="apple-select-trigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ink-50 border border-black/[0.06] text-xs font-semibold text-ink-700 hover:bg-ink-100 transition cursor-pointer" aria-expanded="false">
+                    <span class="cs-label tabular-nums">10월</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-ink-400"></i>
+                  </button>
+                  <div class="apple-select-menu hidden absolute left-0 mt-1.5 w-36 bg-white rounded-2xl shadow-xl border border-black/[0.08] p-1.5 z-40"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search + Direction Filter + Sort -->
+            <div class="flex flex-wrap items-center gap-2 flex-1 lg:justify-end">
+              <div class="relative flex-1 min-w-[180px] max-w-xs">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="spendSearchInput" type="text" placeholder="업체명, ID, 담당자 검색" class="w-full pl-8 pr-3 py-1.5 rounded-full bg-ink-50 border border-black/[0.05] text-xs text-ink-900 placeholder:text-ink-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/10" />
+              </div>
+
+              <div class="inline-flex items-center p-0.5 rounded-full bg-ink-100/80 border border-black/[0.04]">
+                <button type="button" data-spend-dir="all" class="spend-dir-pill seg-active px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer">전체</button>
+                <button type="button" data-spend-dir="up" class="spend-dir-pill seg-inactive px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer">증액</button>
+                <button type="button" data-spend-dir="down" class="spend-dir-pill seg-inactive px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer">감액</button>
+                <button type="button" data-spend-dir="same" class="spend-dir-pill seg-inactive px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer">유지</button>
+              </div>
+
+              <div class="apple-select-wrap relative" data-select-target="spendSortSelect">
+                <input type="hidden" id="spendSortSelect" value="baseDesc" />
+                <button type="button" class="apple-select-trigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ink-50 hover:bg-ink-100 border border-black/[0.05] text-xs font-medium text-ink-700 transition cursor-pointer" aria-expanded="false">
+                  <i data-lucide="arrow-up-down" class="w-3 h-3 text-ink-400"></i>
+                  <span class="cs-label">기준 월 높은순</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-ink-400"></i>
+                </button>
+                <div class="apple-select-menu hidden absolute right-0 mt-1.5 w-44 bg-white rounded-2xl shadow-xl border border-black/[0.08] p-1.5 z-40"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-ink-400">
+            <span>업체를 클릭하면 상세 정보 및 광고비 수정 창이 열립니다</span>
+            <span id="spendRowCountLabel" class="tabular-nums font-medium">0곳</span>
+          </div>
+        </div>
+
+        <!-- Desktop/Tablet Column Header -->
+        <div class="hidden md:grid grid-cols-12 items-center gap-3 px-5 py-2.5 bg-ink-50/70 border-b border-black/[0.05] text-[11px] font-semibold text-ink-400">
+          <div class="col-span-4">업체명 · ID</div>
+          <div class="col-span-1">담당</div>
+          <div id="spendColCompareHeader" class="col-span-2 text-right">비교 월</div>
+          <div id="spendColBaseHeader" class="col-span-2 text-right">기준 월</div>
+          <div class="col-span-2 text-right">증감액</div>
+          <div class="col-span-1 text-right">증감률</div>
+        </div>
+
+        <!-- Rows Container -->
+        <div id="spendTableBody" class="divide-y divide-black/[0.04]"></div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 3: INTEGRATION ==================== -->
     <section id="tab-integration" class="hidden space-y-5">
       <div class="surface-card rounded-3xl p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
@@ -1657,8 +1812,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
     <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-black/[0.06] overflow-hidden flex flex-col max-h-[88vh]">
       <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-ink-900 text-base">전월 광고비 엑셀 업로드 · 자동 동기화</h3>
-          <p class="text-[11px] text-ink-400 mt-0.5">매월 광고비 엑셀(.xlsx)을 올리면 기존 업체 광고비가 자동 갱신되고 신규 업체가 자동 추가됩니다</p>
+          <h3 class="font-bold text-ink-900 text-base">광고비 파일 업데이트 · 자동 동기화</h3>
+          <p class="text-[11px] text-ink-400 mt-0.5">매월 광고비 파일(.xlsx)을 올리면 월별 광고비 이력이 자동 누적되고 신규 업체가 자동 추가됩니다</p>
         </div>
         <button type="button" data-close-modal="excelModal" class="text-ink-400 hover:text-ink-900 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -1748,9 +1903,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         <i data-lucide="building-2" class="w-[18px] h-[18px]"></i>
         <span class="text-[10px] font-semibold leading-tight whitespace-nowrap">업체관리</span>
       </button>
-      <button type="button" data-mob-tab="integration" class="mob-nav-btn flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 cursor-pointer">
-        <i data-lucide="workflow" class="w-[18px] h-[18px]"></i>
-        <span class="text-[10px] font-semibold leading-tight whitespace-nowrap">연동</span>
+      <button type="button" data-mob-tab="spend" class="mob-nav-btn flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 cursor-pointer">
+        <i data-lucide="wallet" class="w-[18px] h-[18px]"></i>
+        <span class="text-[10px] font-semibold leading-tight whitespace-nowrap">광고비</span>
       </button>
       <button type="button" id="mobileNavTabData" data-mob-tab="data" class="mob-nav-btn flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 cursor-pointer">
         <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px]"></i>
@@ -1981,7 +2136,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         cmStatusFilter: 'all',
         cmSortBy: 'spendDesc',
         selectedClientIds: new Set(),
-        activeDetailId: null
+        activeDetailId: null,
+        spendBaseMonth: '',
+        spendCompareMonth: '',
+        spendSearchQuery: '',
+        spendDirFilter: 'all',
+        spendSortBy: 'baseDesc'
       };
 
       let activeDrawerKey = null;
@@ -2388,6 +2548,103 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-ink-50 border border-black/[0.04] text-[11px] font-semibold text-ink-900 tabular-nums whitespace-nowrap" title="${escapeHtml(tip)}">${compactOnly ? '' : `<span class="text-[10px] font-medium text-ink-400">${escapeHtml(mLabel)}</span>`}${val}</span>`;
       }
+      const SPEND_SORT_OPTIONS = [
+        { value: 'baseDesc', label: '기준 월 높은순' },
+        { value: 'baseAsc', label: '기준 월 낮은순' },
+        { value: 'deltaDesc', label: '증감액 큰순' },
+        { value: 'deltaAsc', label: '감소액 큰순' },
+        { value: 'pctDesc', label: '증감률 높은순' },
+        { value: 'nameAsc', label: '업체명순' }
+      ];
+
+      function normalizeSpendMonthKey(label) {
+        const s = String(label || '').trim();
+        if (!s) return '';
+        const ym = s.match(/(\d{4})[-./년\s]+(\d{1,2})/);
+        if (ym) return `${ym[1]}-${String(parseInt(ym[2], 10)).padStart(2, '0')}`;
+        const m = s.match(/(\d{1,2})월/);
+        if (m) return `${parseInt(m[1], 10)}월`;
+        return s;
+      }
+
+      function getPrevSpendMonthKey(monthKey) {
+        const k = normalizeSpendMonthKey(monthKey);
+        if (!k) return '이전월';
+        const ym = k.match(/^(\d{4})-(\d{2})$/);
+        if (ym) {
+          let y = parseInt(ym[1], 10), m = parseInt(ym[2], 10) - 1;
+          if (m < 1) { m = 12; y -= 1; }
+          return `${y}-${String(m).padStart(2, '0')}`;
+        }
+        const mOnly = k.match(/^(\d{1,2})월$/);
+        if (mOnly) {
+          let m = parseInt(mOnly[1], 10) - 1;
+          if (m < 1) m = 12;
+          return `${m}월`;
+        }
+        return '이전월';
+      }
+
+      function spendMonthSortValue(monthKey) {
+        const k = normalizeSpendMonthKey(monthKey);
+        const ym = k.match(/^(\d{4})-(\d{2})$/);
+        if (ym) return parseInt(ym[1], 10) * 100 + parseInt(ym[2], 10);
+        const mOnly = k.match(/^(\d{1,2})월$/);
+        if (mOnly) return parseInt(mOnly[1], 10);
+        if (k === '이전월') return -1;
+        return 0;
+      }
+
+      function formatSpendMonthDisplay(monthKey) {
+        const k = normalizeSpendMonthKey(monthKey);
+        const ym = k.match(/^(\d{4})-(\d{2})$/);
+        if (ym) return `${ym[1].slice(2)}년 ${parseInt(ym[2], 10)}월`;
+        return k || '전월';
+      }
+
+      function getClientSpendHistory(c) {
+        const hist = {};
+        if (c && c.spendHistory && typeof c.spendHistory === 'object') {
+          Object.entries(c.spendHistory).forEach(([k, v]) => {
+            const nk = normalizeSpendMonthKey(k);
+            const num = Number(v);
+            if (nk && v !== '' && v !== null && !isNaN(num)) hist[nk] = Math.round(num);
+          });
+        }
+        const curMonth = normalizeSpendMonthKey(c?.spendMonth || '') || (c?.monthlySpend !== undefined && c?.monthlySpend !== null ? '11월' : '');
+        if (curMonth && c?.monthlySpend !== undefined && c?.monthlySpend !== null && !isNaN(Number(c.monthlySpend))) {
+          if (hist[curMonth] === undefined) hist[curMonth] = Math.round(Number(c.monthlySpend));
+        }
+        if (c?.prevMonthlySpend !== undefined && c?.prevMonthlySpend !== null && !isNaN(Number(c.prevMonthlySpend))) {
+          const prevMonth = getPrevSpendMonthKey(curMonth || '11월');
+          if (hist[prevMonth] === undefined) hist[prevMonth] = Math.round(Number(c.prevMonthlySpend));
+        }
+        return hist;
+      }
+
+      function recordClientSpend(c, monthLabel, spend, prevSpend, prevMonthLabel) {
+        const mKey = normalizeSpendMonthKey(monthLabel) || '전월';
+        const hist = getClientSpendHistory(c);
+        if (spend !== undefined && spend !== null && !isNaN(Number(spend))) {
+          hist[mKey] = Math.round(Number(spend));
+        }
+        if (prevSpend !== undefined && prevSpend !== null && !isNaN(Number(prevSpend))) {
+          const pKey = normalizeSpendMonthKey(prevMonthLabel) || getPrevSpendMonthKey(mKey);
+          if (Number(prevSpend) > 0 || hist[pKey] === undefined) {
+            hist[pKey] = Math.round(Number(prevSpend));
+          }
+        }
+        c.spendHistory = hist;
+      }
+
+      function getAvailableSpendMonths(clients) {
+        const set = new Set();
+        (clients || []).forEach(c => {
+          Object.keys(getClientSpendHistory(c)).forEach(k => set.add(k));
+        });
+        return Array.from(set).sort((a, b) => spendMonthSortValue(a) - spendMonthSortValue(b));
+      }
+
 
       function escapeHtml(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2455,6 +2712,19 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
         if (targetId === 'cmSortSelect') {
           return [{ group: '', items: CM_SORT_OPTIONS }];
+        }
+        if (targetId === 'spendSortSelect') {
+          return [{ group: '', items: SPEND_SORT_OPTIONS }];
+        }
+        if (targetId === 'spendBaseMonthSelect' || targetId === 'spendCompareMonthSelect') {
+          const months = getAvailableSpendMonths(getTabVisibleClients()).slice().reverse();
+          const items = months.length > 0
+            ? months.map(m => ({ value: m, label: formatSpendMonthDisplay(m) }))
+            : [{ value: '', label: '데이터 없음' }];
+          if (targetId === 'spendCompareMonthSelect') {
+            items.push({ value: '__none__', label: '비교 안함' });
+          }
+          return [{ group: '', items }];
         }
         if (targetId === 'newClientReportType' || targetId === 'editClientReportType' || targetId === 'cmReportType') {
           return [{
@@ -2536,7 +2806,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
 
       function syncAllCustomSelects() {
-        ['loginAccountSelect', 'reportTypeFilterSelect', 'sortSelect', 'monthlySortSelect', 'cmSortSelect', 'newClientOwner', 'editClientOwner', 'cmOwner', 'newClientReportType', 'editClientReportType', 'cmReportType', 'newClientCycle', 'editClientCycle', 'cmCycle'].forEach(syncCustomSelect);
+        ['loginAccountSelect', 'reportTypeFilterSelect', 'sortSelect', 'monthlySortSelect', 'cmSortSelect', 'spendBaseMonthSelect', 'spendCompareMonthSelect', 'spendSortSelect', 'newClientOwner', 'editClientOwner', 'cmOwner', 'newClientReportType', 'editClientReportType', 'cmReportType', 'newClientCycle', 'editClientCycle', 'cmCycle'].forEach(syncCustomSelect);
       }
 
       function setSegmentedValue(inputId, value) {
@@ -2571,12 +2841,13 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         document.querySelectorAll('.mob-nav-btn').forEach(b => {
           b.classList.toggle('mob-active', b.dataset.mobTab === target);
         });
-        ['overview', 'monthly', 'calendar', 'clients', 'integration', 'data'].forEach(t => {
+        ['overview', 'monthly', 'calendar', 'clients', 'spend', 'integration', 'data'].forEach(t => {
           document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
         });
         if (target === 'monthly') renderMonthlyTab();
         if (target === 'calendar') renderCalendarTab();
         if (target === 'clients') renderClientsTab();
+        if (target === 'spend') renderSpendTab();
       }
 
       function renderLoginUI() {
@@ -3683,6 +3954,301 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         openModal('detailModal');
       }
 
+      function renderSpendTab() {
+        const visible = getTabVisibleClients();
+        const admin = isAdmin();
+        const scoped = (admin && state.memberFilter !== 'all')
+          ? visible.filter(c => c.ownerId === state.memberFilter)
+          : visible;
+
+        const monthsAsc = getAvailableSpendMonths(visible);
+        const monthsDesc = monthsAsc.slice().reverse();
+
+        if (!state.spendBaseMonth || !monthsAsc.includes(state.spendBaseMonth)) {
+          state.spendBaseMonth = monthsDesc[0] || '';
+        }
+        if (!state.spendCompareMonth || (state.spendCompareMonth !== '__none__' && !monthsAsc.includes(state.spendCompareMonth))) {
+          const baseIdx = monthsAsc.indexOf(state.spendBaseMonth);
+          state.spendCompareMonth = baseIdx > 0 ? monthsAsc[baseIdx - 1] : (monthsDesc[1] || '__none__');
+        }
+
+        const baseInput = document.getElementById('spendBaseMonthSelect');
+        const cmpInput = document.getElementById('spendCompareMonthSelect');
+        if (baseInput) { baseInput.value = state.spendBaseMonth; syncCustomSelect('spendBaseMonthSelect'); }
+        if (cmpInput) { cmpInput.value = state.spendCompareMonth; syncCustomSelect('spendCompareMonthSelect'); }
+        const sortInput = document.getElementById('spendSortSelect');
+        if (sortInput) { sortInput.value = state.spendSortBy; syncCustomSelect('spendSortSelect'); }
+
+        const baseMonth = state.spendBaseMonth;
+        const cmpMonth = state.spendCompareMonth === '__none__' ? '' : state.spendCompareMonth;
+        const baseLabel = baseMonth ? formatSpendMonthDisplay(baseMonth) : '기준 월';
+        const cmpLabel = cmpMonth ? formatSpendMonthDisplay(cmpMonth) : '비교 월';
+
+        // Admin Owner Filter Bar
+        const ownerBar = document.getElementById('spendAdminOwnerBar');
+        if (ownerBar) {
+          if (admin) {
+            ownerBar.classList.remove('hidden');
+            const owners = getAllOwners();
+            const totalAllBase = visible.reduce((s, c) => s + (getClientSpendHistory(c)[baseMonth] || 0), 0);
+            const pills = [
+              { id: 'all', label: '팀 전체', sub: formatSpendCompact(totalAllBase) }
+            ];
+            owners.forEach(o => {
+              const oc = visible.filter(c => c.ownerId === o.id);
+              const oSum = oc.reduce((s, c) => s + (getClientSpendHistory(c)[baseMonth] || 0), 0);
+              pills.push({
+                id: o.id,
+                label: o.id === state.currentUser ? `내 업체 (${o.name})` : o.name,
+                sub: oSum > 0 ? formatSpendCompact(oSum) : `${oc.length}곳`
+              });
+            });
+            ownerBar.innerHTML = pills.map(p => {
+              const active = state.memberFilter === p.id;
+              return `<button type="button" data-spend-owner="${escapeHtml(p.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${active ? 'bg-ink-900 text-white shadow-xs' : 'bg-ink-50 text-ink-600 hover:bg-ink-100 border border-black/[0.04]'}">
+                <span>${escapeHtml(p.label)}</span>
+                <span class="text-[10.5px] tabular-nums ${active ? 'text-white/75' : 'text-ink-400'}">${escapeHtml(p.sub)}</span>
+              </button>`;
+            }).join('');
+          } else {
+            ownerBar.classList.add('hidden');
+          }
+        }
+
+        // Build per-client comparison rows
+        const rows = scoped.map(c => {
+          const hist = getClientSpendHistory(c);
+          const baseVal = baseMonth && hist[baseMonth] !== undefined ? hist[baseMonth] : 0;
+          const hasBase = baseMonth && hist[baseMonth] !== undefined;
+          const cmpVal = cmpMonth && hist[cmpMonth] !== undefined ? hist[cmpMonth] : 0;
+          const hasCmp = cmpMonth && hist[cmpMonth] !== undefined;
+          const delta = cmpMonth ? (baseVal - cmpVal) : 0;
+          const pct = (cmpMonth && cmpVal > 0) ? ((baseVal - cmpVal) / cmpVal) * 100 : (cmpMonth && baseVal > 0 && cmpVal === 0 ? 100 : null);
+          let dir = 'same';
+          if (cmpMonth) {
+            if (delta > 0) dir = 'up';
+            else if (delta < 0) dir = 'down';
+          }
+          return { c, baseVal, hasBase, cmpVal, hasCmp, delta, pct, dir };
+        });
+
+        // KPIs (based on all scoped clients)
+        const baseTotal = rows.reduce((s, r) => s + r.baseVal, 0);
+        const cmpTotal = rows.reduce((s, r) => s + r.cmpVal, 0);
+        const totalDelta = cmpMonth ? (baseTotal - cmpTotal) : 0;
+        const totalPct = (cmpMonth && cmpTotal > 0) ? Math.round(((baseTotal - cmpTotal) / cmpTotal) * 1000) / 10 : null;
+        const activeSpendRows = rows.filter(r => r.baseVal > 0);
+        const avgSpend = activeSpendRows.length > 0 ? Math.round(baseTotal / activeSpendRows.length) : 0;
+        const topRow = activeSpendRows.slice().sort((a, b) => b.baseVal - a.baseVal)[0];
+        const upCnt = rows.filter(r => r.dir === 'up').length;
+        const downCnt = rows.filter(r => r.dir === 'down').length;
+        const sameCnt = rows.length - upCnt - downCnt;
+
+        document.getElementById('spendKpiBaseLabel').textContent = `${baseLabel} 총 광고비`;
+        document.getElementById('spendKpiBaseTotal').textContent = formatSpendCompact(baseTotal) || '0원';
+        document.getElementById('spendKpiBaseSub').textContent = `${activeSpendRows.length}곳 집행 · ${formatSpendFull(baseTotal)}`;
+
+        document.getElementById('spendKpiDeltaLabel').textContent = cmpMonth ? `${cmpLabel} 대비 증감` : '비교 월 미선택';
+        const deltaEl = document.getElementById('spendKpiDeltaAmount');
+        const badgeEl = document.getElementById('spendKpiDeltaBadge');
+        if (cmpMonth) {
+          const sign = totalDelta > 0 ? '+' : (totalDelta < 0 ? '-' : '');
+          deltaEl.textContent = `${sign}${formatSpendCompact(Math.abs(totalDelta)) || '0원'}`;
+          deltaEl.className = `text-2xl sm:text-3xl font-bold tabular-nums mt-2 tracking-tight ${totalDelta > 0 ? 'text-emerald-600' : (totalDelta < 0 ? 'text-apple-red' : 'text-ink-900')}`;
+          if (totalPct !== null) {
+            badgeEl.textContent = `${totalPct >= 0 ? '+' : ''}${totalPct}%`;
+            badgeEl.className = `px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${totalPct > 0 ? 'bg-emerald-50 text-emerald-700' : (totalPct < 0 ? 'bg-red-50 text-apple-red' : 'bg-ink-100 text-ink-600')}`;
+          } else {
+            badgeEl.textContent = '-';
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-ink-100 text-ink-500 tabular-nums';
+          }
+          document.getElementById('spendKpiDeltaSub').textContent = `${cmpLabel} ${formatSpendCompact(cmpTotal) || '0원'} → ${baseLabel} ${formatSpendCompact(baseTotal) || '0원'}`;
+        } else {
+          deltaEl.textContent = '-';
+          deltaEl.className = 'text-2xl sm:text-3xl font-bold text-ink-400 tabular-nums mt-2 tracking-tight';
+          badgeEl.textContent = '-';
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-ink-100 text-ink-500 tabular-nums';
+          document.getElementById('spendKpiDeltaSub').textContent = '비교 월을 선택하거나 월별 파일을 추가하세요';
+        }
+
+        document.getElementById('spendKpiUpDown').innerHTML = `<span class="text-emerald-600">▲ ${upCnt}</span> <span class="text-ink-300 font-normal mx-1">/</span> <span class="text-apple-red">▼ ${downCnt}</span>`;
+        document.getElementById('spendKpiUpDownSub').textContent = `유지 · 변동없음 ${sameCnt}곳`;
+
+        document.getElementById('spendKpiAvg').textContent = formatSpendCompact(avgSpend) || '0원';
+        document.getElementById('spendKpiAvgSub').textContent = topRow ? `최고: ${topRow.c.name} (${formatSpendCompact(topRow.baseVal)})` : '집행 업체 없음';
+
+        // Monthly Trend Bars (Pure CSS)
+        const monthlyTotals = monthsAsc.map(m => {
+          const total = scoped.reduce((s, c) => s + (getClientSpendHistory(c)[m] || 0), 0);
+          const cnt = scoped.filter(c => (getClientSpendHistory(c)[m] || 0) > 0).length;
+          return { month: m, label: formatSpendMonthDisplay(m), total, cnt };
+        });
+        const maxMonthTotal = Math.max(1, ...monthlyTotals.map(x => x.total));
+        document.getElementById('spendTrendMeta').textContent = `${monthlyTotals.length}개월 누적 데이터`;
+        const barsEl = document.getElementById('spendMonthlyBars');
+        if (monthlyTotals.length === 0) {
+          barsEl.innerHTML = `<div class="py-8 text-center text-xs text-ink-400">광고비 데이터가 없습니다. 우측 상단의 <b>광고비 파일 업데이트</b>로 월별 엑셀을 올려보세요.</div>`;
+        } else {
+          barsEl.innerHTML = monthlyTotals.map((m, idx) => {
+            const pctW = Math.max(2, Math.round((m.total / maxMonthTotal) * 100));
+            const prev = idx > 0 ? monthlyTotals[idx - 1].total : 0;
+            const mom = (idx > 0 && prev > 0) ? Math.round(((m.total - prev) / prev) * 1000) / 10 : null;
+            const isBase = m.month === baseMonth;
+            const isCmp = m.month === cmpMonth;
+            const tag = isBase
+              ? '<span class="px-1.5 py-0.5 rounded bg-dv-500 text-white text-[9.5px] font-bold">기준</span>'
+              : (isCmp ? '<span class="px-1.5 py-0.5 rounded bg-ink-200 text-ink-700 text-[9.5px] font-bold">비교</span>' : '');
+            const momHtml = mom !== null
+              ? `<span class="text-[10.5px] font-semibold tabular-nums ${mom > 0 ? 'text-emerald-600' : (mom < 0 ? 'text-apple-red' : 'text-ink-400')}">${mom >= 0 ? '+' : ''}${mom}%</span>`
+              : '<span class="text-[10.5px] text-ink-300">-</span>';
+            return `
+              <button type="button" data-spend-pick-month="${escapeHtml(m.month)}" title="${escapeHtml(m.label)} 총 광고비: ${formatSpendFull(m.total)}" class="w-full text-left group flex items-center gap-3 px-3 py-2 rounded-2xl transition cursor-pointer ${isBase ? 'bg-dv-50/70 ring-1 ring-dv-300/70' : 'hover:bg-ink-50/80'}">
+                <div class="w-20 sm:w-24 shrink-0 flex items-center gap-1.5">
+                  <span class="text-xs font-bold ${isBase ? 'text-dv-700' : 'text-ink-800'} tabular-nums">${escapeHtml(m.label)}</span>
+                  ${tag}
+                </div>
+                <div class="flex-1 h-6 bg-ink-100/80 rounded-full overflow-hidden relative">
+                  <div class="h-full rounded-full transition-all duration-300 ${isBase ? 'bg-dv-500' : (isCmp ? 'bg-ink-700' : 'bg-ink-400/70 group-hover:bg-dv-400')}" style="width:${pctW}%"></div>
+                </div>
+                <div class="w-28 sm:w-40 shrink-0 flex items-center justify-end gap-2">
+                  <span class="text-xs font-bold text-ink-900 tabular-nums">${formatSpendCompact(m.total) || '0원'}</span>
+                  <span class="w-12 text-right hidden sm:inline-block">${momHtml}</span>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+
+        // Filter & Sort Client Rows
+        const q = (state.spendSearchQuery || '').trim().toLowerCase();
+        let filtered = rows.filter(r => {
+          if (state.spendDirFilter !== 'all' && r.dir !== state.spendDirFilter) return false;
+          if (q) {
+            const hay = `${r.c.name} ${r.c.accountId || ''} ${getOwnerName(r.c.ownerId)} ${r.c.category || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          switch (state.spendSortBy) {
+            case 'baseAsc': return a.baseVal - b.baseVal;
+            case 'deltaDesc': return b.delta - a.delta;
+            case 'deltaAsc': return a.delta - b.delta;
+            case 'pctDesc': return (b.pct ?? -999999) - (a.pct ?? -999999);
+            case 'nameAsc': return a.c.name.localeCompare(b.c.name, 'ko');
+            case 'baseDesc':
+            default: return b.baseVal - a.baseVal;
+          }
+        });
+
+        document.getElementById('spendColCompareHeader').textContent = cmpMonth ? `${cmpLabel} 광고비` : '비교 월';
+        document.getElementById('spendColBaseHeader').textContent = `${baseLabel} 광고비`;
+        document.getElementById('spendRowCountLabel').textContent = `${filtered.length}곳 표시`;
+
+        const bodyEl = document.getElementById('spendTableBody');
+        if (filtered.length === 0) {
+          bodyEl.innerHTML = `<div class="py-12 text-center text-xs text-ink-400">조건에 맞는 업체가 없습니다</div>`;
+        } else {
+          const maxRowSpend = Math.max(1, ...filtered.map(r => r.baseVal));
+          bodyEl.innerHTML = filtered.map(r => {
+            const ownerName = getOwnerName(r.c.ownerId);
+            const sign = r.delta > 0 ? '+' : (r.delta < 0 ? '-' : '');
+            const deltaText = cmpMonth ? (r.delta === 0 ? '0원' : `${sign}${formatSpendCompact(Math.abs(r.delta))}`) : '-';
+            const deltaFull = cmpMonth ? `${sign}${formatSpendFull(Math.abs(r.delta))}` : '';
+            const deltaCls = r.delta > 0 ? 'text-emerald-600' : (r.delta < 0 ? 'text-apple-red' : 'text-ink-400');
+            const pctText = (cmpMonth && r.pct !== null)
+              ? `${r.pct >= 0 ? '+' : ''}${Math.round(r.pct)}%`
+              : (cmpMonth ? '0%' : '-');
+            const pctBadgeCls = r.delta > 0
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
+              : (r.delta < 0 ? 'bg-red-50 text-apple-red border-red-200/60' : 'bg-ink-50 text-ink-500 border-black/[0.05]');
+            const barW = r.baseVal > 0 ? Math.max(3, Math.round((r.baseVal / maxRowSpend) * 100)) : 0;
+
+            return `
+              <div data-spend-client-id="${escapeHtml(r.c.id)}" class="px-4 sm:px-5 py-3 hover:bg-ink-50/70 transition cursor-pointer">
+                <!-- Desktop / Tablet Row -->
+                <div class="hidden md:grid grid-cols-12 items-center gap-3">
+                  <div class="col-span-4 min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</span>
+                      ${r.c.contractStatus === 'paused' ? '<span class="px-1.5 py-0.5 rounded bg-ink-100 text-[10px] font-medium text-ink-500 shrink-0">중지</span>' : ''}
+                    </div>
+                    <div class="flex items-center gap-2 mt-1">
+                      <div class="w-24 h-1.5 rounded-full bg-ink-100 overflow-hidden shrink-0">
+                        <div class="h-full rounded-full bg-dv-500/80" style="width:${barW}%"></div>
+                      </div>
+                      <span class="text-[10.5px] font-mono text-ink-400 truncate">${escapeHtml(r.c.accountId || '')}</span>
+                    </div>
+                  </div>
+                  <div class="col-span-1 text-xs text-ink-600 truncate">${escapeHtml(ownerName)}</div>
+                  <div class="col-span-2 text-right text-xs text-ink-500 tabular-nums" title="${cmpMonth ? formatSpendFull(r.cmpVal) : ''}">
+                    ${cmpMonth ? (r.hasCmp ? formatSpendFull(r.cmpVal) : '<span class="text-ink-300">-</span>') : '<span class="text-ink-300">-</span>'}
+                  </div>
+                  <div class="col-span-2 text-right text-xs font-bold text-ink-900 tabular-nums" title="${formatSpendFull(r.baseVal)}">
+                    ${r.hasBase ? formatSpendFull(r.baseVal) : '<span class="text-ink-300">-</span>'}
+                  </div>
+                  <div class="col-span-2 text-right text-xs font-semibold tabular-nums ${deltaCls}" title="${escapeHtml(deltaFull)}">
+                    ${escapeHtml(deltaText)}
+                  </div>
+                  <div class="col-span-1 text-right">
+                    <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10.5px] font-bold border tabular-nums ${pctBadgeCls}">${escapeHtml(pctText)}</span>
+                  </div>
+                </div>
+
+                <!-- Mobile 2-Tier Card -->
+                <div class="md:hidden space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</div>
+                      <div class="text-[10.5px] text-ink-400 truncate">${escapeHtml(ownerName)}${r.c.accountId ? ' · ' + escapeHtml(r.c.accountId) : ''}</div>
+                    </div>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold border tabular-nums shrink-0 ${pctBadgeCls}">${escapeHtml(pctText)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-black/[0.04] text-[11px] tabular-nums">
+                    <div class="text-ink-500">
+                      ${cmpMonth ? `${escapeHtml(cmpLabel)} ${formatSpendCompact(r.cmpVal) || '0원'} → ` : ''}<span class="font-bold text-ink-900">${escapeHtml(baseLabel)} ${formatSpendCompact(r.baseVal) || '0원'}</span>
+                    </div>
+                    <span class="font-semibold ${deltaCls}">${escapeHtml(deltaText)}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function exportSpendCsv() {
+        const visible = getTabVisibleClients();
+        const scoped = (isAdmin() && state.memberFilter !== 'all')
+          ? visible.filter(c => c.ownerId === state.memberFilter)
+          : visible;
+        const baseMonth = state.spendBaseMonth;
+        const cmpMonth = state.spendCompareMonth === '__none__' ? '' : state.spendCompareMonth;
+        const baseLabel = baseMonth ? formatSpendMonthDisplay(baseMonth) : '기준월';
+        const cmpLabel = cmpMonth ? formatSpendMonthDisplay(cmpMonth) : '비교월';
+        const header = ['업체명', '네이버 ID', '담당자', `${cmpLabel} 광고비(원)`, `${baseLabel} 광고비(원)`, '증감액(원)', '증감률(%)'];
+        const csvRows = [header];
+        scoped.forEach(c => {
+          const hist = getClientSpendHistory(c);
+          const b = baseMonth && hist[baseMonth] !== undefined ? hist[baseMonth] : 0;
+          const p = cmpMonth && hist[cmpMonth] !== undefined ? hist[cmpMonth] : 0;
+          const d = cmpMonth ? (b - p) : 0;
+          const pct = (cmpMonth && p > 0) ? Math.round(((b - p) / p) * 1000) / 10 : '';
+          csvRows.push([c.name, c.accountId || '', getOwnerName(c.ownerId), p, b, d, pct]);
+        });
+        const csv = '\uFEFF' + csvRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `DV광고2팀_광고비비교_${baseLabel}_${TODAY_STR}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('광고비 비교 CSV가 다운로드되었습니다');
+      }
+
       function renderAll() {
         syncAllCustomSelects();
         renderLoginUI();
@@ -3695,6 +4261,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         if (state.activeTab === 'monthly') renderMonthlyTab();
         if (state.activeTab === 'calendar') renderCalendarTab();
         if (state.activeTab === 'clients') renderClientsTab();
+        if (state.activeTab === 'spend') renderSpendTab();
         document.getElementById('liveAlertPreview').textContent = buildOverdueSummaryMessage();
         renderAccountGrids();
         if (activeDrawerKey) openDrilldownDrawer(activeDrawerKey, true);
@@ -4055,6 +4622,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           if (rawEditSpend !== '' && !isNaN(Number(rawEditSpend))) {
             c.monthlySpend = Math.round(Number(rawEditSpend));
             if (!c.spendMonth) c.spendMonth = getSpendMonthLabel(state.clients);
+            recordClientSpend(c, c.spendMonth, c.monthlySpend, c.prevMonthlySpend);
           } else if (rawEditSpend === '') {
             delete c.monthlySpend;
           }
@@ -4234,6 +4802,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             c.prevMonthlySpend = Math.round(Number(rawPrev));
           } else if (rawPrev === '') {
             delete c.prevMonthlySpend;
+          }
+          if (c.monthlySpend !== undefined || c.prevMonthlySpend !== undefined) {
+            recordClientSpend(c, c.spendMonth || getSpendMonthLabel(state.clients), c.monthlySpend, c.prevMonthlySpend);
           }
 
           if (isAdmin()) c.ownerId = document.getElementById('cmOwner').value;
@@ -4551,6 +5122,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           let headerIdx = 0;
           let colName = 1, colId = 2, colSpend = 3, colPrevSpend = 4;
           let spendMonthLabel = firstSheetName.replace(/광고비/g, '').trim() || '전월';
+          let prevSpendMonthLabel = '';
 
           for (let r = 0; r < Math.min(rows.length, 6); r++) {
             const row = rows[r] || [];
@@ -4566,6 +5138,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               if (row[colSpend] && typeof row[colSpend] === 'string') {
                 const m = row[colSpend].match(/(\d+월)/);
                 if (m) spendMonthLabel = m[1];
+              }
+              if (row[colPrevSpend] && typeof row[colPrevSpend] === 'string') {
+                const pm = row[colPrevSpend].match(/(\d+월)/);
+                if (pm) prevSpendMonthLabel = pm[1];
               }
               break;
             }
@@ -4647,6 +5223,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
           excelParsedPlan = {
             spendMonthLabel,
+            prevSpendMonthLabel: prevSpendMonthLabel || getPrevSpendMonthKey(spendMonthLabel),
             detectedOwnerName: detectedOwnerName || getOwnerName(state.currentUser),
             targetOwnerId,
             willCreateOwnerName,
@@ -4744,13 +5321,18 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             if (a.existingId) {
               const target = state.clients.find(c => c.id === a.existingId);
               if (target) {
-                target.monthlySpend = Math.round(a.spend);
-                target.prevMonthlySpend = Math.round(a.prevSpend);
-                target.spendMonth = excelParsedPlan.spendMonthLabel;
+                recordClientSpend(target, excelParsedPlan.spendMonthLabel, a.spend, a.prevSpend, excelParsedPlan.prevSpendMonthLabel);
+                const curOrder = spendMonthSortValue(target.spendMonth || '');
+                const newOrder = spendMonthSortValue(excelParsedPlan.spendMonthLabel);
+                if (!target.spendMonth || newOrder >= curOrder) {
+                  target.monthlySpend = Math.round(a.spend);
+                  target.prevMonthlySpend = Math.round(a.prevSpend);
+                  target.spendMonth = excelParsedPlan.spendMonthLabel;
+                }
                 if (!target.accountId && a.ids[0]) target.accountId = a.ids.join(' / ');
               }
             } else {
-              state.clients.unshift({
+              const newClient = {
                 id: 'xls_' + Date.now() + '_' + idx,
                 accountId: a.ids.join(' / '),
                 name: a.name,
@@ -4766,9 +5348,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 monthlySpend: Math.round(a.spend),
                 prevMonthlySpend: Math.round(a.prevSpend),
                 spendMonth: excelParsedPlan.spendMonthLabel,
-                lastNote: `${excelParsedPlan.spendMonthLabel} 광고비 엑셀 등록 (${formatSpendFull(a.spend)})`,
+                lastNote: `${excelParsedPlan.spendMonthLabel} 광고비 파일 등록 (${formatSpendFull(a.spend)})`,
                 history: []
-              });
+              };
+              recordClientSpend(newClient, excelParsedPlan.spendMonthLabel, a.spend, a.prevSpend, excelParsedPlan.prevSpendMonthLabel);
+              state.clients.unshift(newClient);
             }
           });
 
@@ -4776,6 +5360,62 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           closeModal('excelModal');
           renderAll();
           showToast(`신규 ${excelParsedPlan.newCnt}곳 추가 · ${excelParsedPlan.updateCnt}곳 광고비 업데이트 완료`);
+        });
+
+        // Spend Comparison Tab Events
+        document.getElementById('spendOpenExcelBtn')?.addEventListener('click', () => {
+          document.getElementById('openExcelModalBtn')?.click();
+        });
+        document.getElementById('spendExportCsvBtn')?.addEventListener('click', exportSpendCsv);
+        document.getElementById('spendBaseMonthSelect')?.addEventListener('change', e => {
+          state.spendBaseMonth = e.target.value;
+          if (state.spendCompareMonth === state.spendBaseMonth) {
+            const months = getAvailableSpendMonths(getTabVisibleClients());
+            const idx = months.indexOf(state.spendBaseMonth);
+            state.spendCompareMonth = idx > 0 ? months[idx - 1] : '__none__';
+          }
+          renderSpendTab();
+        });
+        document.getElementById('spendCompareMonthSelect')?.addEventListener('change', e => {
+          state.spendCompareMonth = e.target.value;
+          renderSpendTab();
+        });
+        document.getElementById('spendSortSelect')?.addEventListener('change', e => {
+          state.spendSortBy = e.target.value;
+          renderSpendTab();
+        });
+        document.getElementById('spendSearchInput')?.addEventListener('input', e => {
+          state.spendSearchQuery = e.target.value;
+          renderSpendTab();
+        });
+        document.querySelectorAll('.spend-dir-pill').forEach(btn => btn.addEventListener('click', () => {
+          state.spendDirFilter = btn.dataset.spendDir;
+          document.querySelectorAll('.spend-dir-pill').forEach(b => {
+            b.classList.toggle('seg-active', b.dataset.spendDir === state.spendDirFilter);
+            b.classList.toggle('seg-inactive', b.dataset.spendDir !== state.spendDirFilter);
+          });
+          renderSpendTab();
+        }));
+        document.getElementById('spendAdminOwnerBar')?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-spend-owner]');
+          if (!btn) return;
+          state.memberFilter = btn.dataset.spendOwner;
+          renderAll();
+        });
+        document.getElementById('spendMonthlyBars')?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-spend-pick-month]');
+          if (!btn) return;
+          const picked = btn.dataset.spendPickMonth;
+          state.spendBaseMonth = picked;
+          const months = getAvailableSpendMonths(getTabVisibleClients());
+          const idx = months.indexOf(picked);
+          state.spendCompareMonth = idx > 0 ? months[idx - 1] : '__none__';
+          renderSpendTab();
+        });
+        document.getElementById('spendTableBody')?.addEventListener('click', e => {
+          const row = e.target.closest('[data-spend-client-id]');
+          if (!row) return;
+          openDetailModal(row.dataset.spendClientId);
         });
 
         document.getElementById('resetSampleBtn').addEventListener('click', () => {
