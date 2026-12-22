@@ -3004,55 +3004,58 @@
       <!-- Admin Owner Filter Bar -->
       <div id="spendAdminOwnerBar" class="hidden surface-card rounded-3xl p-3 sm:p-4 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
 
-      <!-- 4 Bento KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="surface-card rounded-3xl p-4 sm:p-5">
-          <div class="flex items-center justify-between gap-2">
-            <span id="spendKpiBaseLabel" class="text-[11px] font-semibold text-ink-400">기준 월 총 광고비</span>
-            <span class="w-7 h-7 rounded-xl bg-dv-50 text-dv-600 flex items-center justify-center"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></span>
+      <!-- Compact Side-by-Side Overview: 2x2 KPI Cards + Monthly Trend Bars -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+        <!-- Left: 2x2 Bento KPI Grid -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+          <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
+            <div class="flex items-center justify-between gap-1.5">
+              <span id="spendKpiBaseLabel" class="text-[11px] font-semibold text-ink-400 truncate">기준 월 총 광고비</span>
+              <span class="w-6 h-6 rounded-lg bg-dv-50 text-dv-600 flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="spendKpiBaseTotal" class="text-xl sm:text-2xl font-bold text-ink-900 tabular-nums mt-1.5 tracking-tight">0원</div>
+            <div id="spendKpiBaseSub" class="text-[10.5px] text-ink-400 mt-0.5 tabular-nums truncate">0곳 합산</div>
           </div>
-          <div id="spendKpiBaseTotal" class="text-2xl sm:text-3xl font-bold text-ink-900 tabular-nums mt-2 tracking-tight">0원</div>
-          <div id="spendKpiBaseSub" class="text-[11px] text-ink-400 mt-1 tabular-nums">0곳 합산</div>
+
+          <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
+            <div class="flex items-center justify-between gap-1.5">
+              <span id="spendKpiDeltaLabel" class="text-[11px] font-semibold text-ink-400 truncate">비교 월 대비 증감</span>
+              <span id="spendKpiDeltaBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-ink-100 text-ink-600 tabular-nums shrink-0">0%</span>
+            </div>
+            <div id="spendKpiDeltaAmount" class="text-xl sm:text-2xl font-bold text-ink-900 tabular-nums mt-1.5 tracking-tight">0원</div>
+            <div id="spendKpiDeltaSub" class="text-[10.5px] text-ink-400 mt-0.5 tabular-nums truncate">비교 월 데이터 기준</div>
+          </div>
+
+          <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-semibold text-ink-400 truncate">증액 · 감액 업체</span>
+              <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="spendKpiUpDown" class="text-lg sm:text-xl font-bold text-ink-900 tabular-nums mt-1.5 tracking-tight">0곳 / 0곳</div>
+            <div id="spendKpiUpDownSub" class="text-[10.5px] text-ink-400 mt-0.5 tabular-nums truncate">유지 0곳</div>
+          </div>
+
+          <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-semibold text-ink-400 truncate">업체당 평균 광고비</span>
+              <span class="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="spendKpiAvg" class="text-xl sm:text-2xl font-bold text-ink-900 tabular-nums mt-1.5 tracking-tight">0원</div>
+            <div id="spendKpiAvgSub" class="text-[10.5px] text-ink-400 mt-0.5 truncate">최고: -</div>
+          </div>
         </div>
 
-        <div class="surface-card rounded-3xl p-4 sm:p-5">
-          <div class="flex items-center justify-between gap-2">
-            <span id="spendKpiDeltaLabel" class="text-[11px] font-semibold text-ink-400">비교 월 대비 증감</span>
-            <span id="spendKpiDeltaBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-ink-100 text-ink-600 tabular-nums">0%</span>
+        <!-- Right: Monthly Trend Bar Comparison Card (Pure CSS, Zero Chart.js) -->
+        <div class="lg:col-span-7 surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-ink-900">월별 총 광고비 추이</h3>
+              <p class="text-[11px] text-ink-400 mt-0.5">월을 클릭하면 해당 월을 기준 월로 즉시 비교할 수 있습니다</p>
+            </div>
+            <span id="spendTrendMeta" class="px-2 py-0.5 rounded-full bg-ink-100/80 text-[10.5px] font-semibold text-ink-500 tabular-nums shrink-0"></span>
           </div>
-          <div id="spendKpiDeltaAmount" class="text-2xl sm:text-3xl font-bold text-ink-900 tabular-nums mt-2 tracking-tight">0원</div>
-          <div id="spendKpiDeltaSub" class="text-[11px] text-ink-400 mt-1 tabular-nums">비교 월 데이터 기준</div>
+          <div id="spendMonthlyBars" class="space-y-2 max-h-[168px] overflow-y-auto pr-0.5 my-auto"></div>
         </div>
-
-        <div class="surface-card rounded-3xl p-4 sm:p-5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold text-ink-400">증액 · 감액 업체</span>
-            <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i></span>
-          </div>
-          <div id="spendKpiUpDown" class="text-xl sm:text-2xl font-bold text-ink-900 tabular-nums mt-2.5 tracking-tight">0곳 / 0곳</div>
-          <div id="spendKpiUpDownSub" class="text-[11px] text-ink-400 mt-1 tabular-nums">유지 0곳</div>
-        </div>
-
-        <div class="surface-card rounded-3xl p-4 sm:p-5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold text-ink-400">업체당 평균 광고비</span>
-            <span class="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i></span>
-          </div>
-          <div id="spendKpiAvg" class="text-2xl sm:text-3xl font-bold text-ink-900 tabular-nums mt-2 tracking-tight">0원</div>
-          <div id="spendKpiAvgSub" class="text-[11px] text-ink-400 mt-1 truncate">최고: -</div>
-        </div>
-      </div>
-
-      <!-- Monthly Trend Bar Comparison Card (Pure CSS, Zero Chart.js) -->
-      <div class="surface-card rounded-3xl p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h3 class="text-sm font-bold text-ink-900">월별 총 광고비 추이</h3>
-            <p class="text-[11px] text-ink-400 mt-0.5">월을 클릭하면 해당 월을 기준 월로 즉시 비교할 수 있습니다</p>
-          </div>
-          <span id="spendTrendMeta" class="text-[11px] text-ink-400 tabular-nums"></span>
-        </div>
-        <div id="spendMonthlyBars" class="space-y-2.5"></div>
       </div>
 
       <!-- Executive MoM Up/Down Movers Board (전월 대비 광고비 증감 보드) -->
@@ -7535,17 +7538,17 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               ? `<span class="text-[10.5px] font-semibold tabular-nums ${mom > 0 ? 'text-emerald-600' : (mom < 0 ? 'text-apple-red' : 'text-ink-400')}">${mom >= 0 ? '+' : ''}${mom}%</span>`
               : '<span class="text-[10.5px] text-ink-300">-</span>';
             return `
-              <button type="button" data-spend-pick-month="${escapeHtml(m.month)}" title="${escapeHtml(m.label)} 총 광고비: ${formatSpendFull(m.total)}" class="w-full text-left group flex items-center gap-3 px-3 py-2 rounded-2xl transition cursor-pointer ${isBase ? 'bg-dv-50/70 ring-1 ring-dv-300/70' : 'hover:bg-ink-50/80'}">
-                <div class="w-20 sm:w-24 shrink-0 flex items-center gap-1.5">
+              <button type="button" data-spend-pick-month="${escapeHtml(m.month)}" title="${escapeHtml(m.label)} 총 광고비: ${formatSpendFull(m.total)}" class="w-full text-left group flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition cursor-pointer ${isBase ? 'bg-dv-50/70 ring-1 ring-dv-200/70' : 'hover:bg-ink-50/80'}">
+                <div class="w-20 shrink-0 flex items-center gap-1.5">
                   <span class="text-xs font-bold ${isBase ? 'text-dv-700' : 'text-ink-800'} tabular-nums">${escapeHtml(m.label)}</span>
                   ${tag}
                 </div>
-                <div class="flex-1 h-6 bg-ink-100/80 rounded-full overflow-hidden relative">
+                <div class="flex-1 h-5 bg-ink-100/80 rounded-full overflow-hidden relative">
                   <div class="h-full rounded-full transition-all duration-300 ${isBase ? 'bg-dv-500' : (isCmp ? 'bg-ink-700' : 'bg-ink-400/70 group-hover:bg-dv-400')}" style="width:${pctW}%"></div>
                 </div>
-                <div class="w-28 sm:w-40 shrink-0 flex items-center justify-end gap-2">
+                <div class="w-24 sm:w-28 shrink-0 flex items-center justify-end gap-1.5">
                   <span class="text-xs font-bold text-ink-900 tabular-nums">${formatSpendCompact(m.total) || '0원'}</span>
-                  <span class="w-12 text-right hidden sm:inline-block">${momHtml}</span>
+                  <span class="w-11 text-right hidden sm:inline-block">${momHtml}</span>
                 </div>
               </button>
             `;
