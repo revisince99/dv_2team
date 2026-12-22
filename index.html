@@ -604,6 +604,7 @@
                 <button type="button" data-status="warning" class="status-pill seg-inactive flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition whitespace-nowrap">임박</button>
                 <button type="button" data-status="normal" class="status-pill seg-inactive flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition whitespace-nowrap">안정적</button>
                 <button type="button" data-status="paused" class="status-pill seg-inactive flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition whitespace-nowrap">중지</button>
+                <button type="button" data-status="transferred" class="status-pill seg-inactive flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition whitespace-nowrap">피이관</button>
               </div>
             </div>
 
@@ -685,6 +686,7 @@
           <div class="flex items-center gap-1.5">
             <button type="button" data-bulk-action="active" class="px-3 py-1 rounded-full bg-white hover:bg-ink-50 text-ink-700 text-[11px] font-semibold border border-black/[0.07] cursor-pointer transition whitespace-nowrap">진행중</button>
             <button type="button" data-bulk-action="paused" class="px-3 py-1 rounded-full bg-white hover:bg-ink-50 text-ink-700 text-[11px] font-semibold border border-black/[0.07] cursor-pointer transition whitespace-nowrap">일시정지</button>
+            <button type="button" data-bulk-action="transferred" class="px-3 py-1 rounded-full bg-white hover:bg-violet-50 text-violet-700 text-[11px] font-semibold border border-violet-200/80 cursor-pointer transition whitespace-nowrap">피이관</button>
             <button type="button" data-bulk-action="delete" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-apple-red hover:bg-rose-600 text-white text-[11px] font-semibold cursor-pointer transition whitespace-nowrap"><i data-lucide="trash-2" class="w-3 h-3"></i>선택 삭제</button>
           </div>
         </div>
@@ -937,6 +939,7 @@
                 <button type="button" data-cm-status="all" class="cm-status-pill seg-active px-2.5 py-1 rounded-full cursor-pointer transition">전체</button>
                 <button type="button" data-cm-status="active" class="cm-status-pill seg-inactive px-2.5 py-1 rounded-full cursor-pointer transition">진행중</button>
                 <button type="button" data-cm-status="paused" class="cm-status-pill seg-inactive px-2.5 py-1 rounded-full cursor-pointer transition">일시정지</button>
+                <button type="button" data-cm-status="transferred" class="cm-status-pill seg-inactive px-2.5 py-1 rounded-full cursor-pointer transition">피이관</button>
               </div>
 
               <input type="hidden" id="cmSortSelect" value="spendDesc" />
@@ -966,6 +969,7 @@
             <div class="flex items-center gap-1">
               <button type="button" data-bulk-action="active" class="px-2 py-0.5 rounded-full bg-white hover:bg-ink-50 text-ink-700 text-[10.5px] font-semibold border border-black/[0.07] cursor-pointer">진행중</button>
               <button type="button" data-bulk-action="paused" class="px-2 py-0.5 rounded-full bg-white hover:bg-ink-50 text-ink-700 text-[10.5px] font-semibold border border-black/[0.07] cursor-pointer">중지</button>
+              <button type="button" data-bulk-action="transferred" class="px-2 py-0.5 rounded-full bg-white hover:bg-violet-50 text-violet-700 text-[10.5px] font-semibold border border-violet-200/80 cursor-pointer">피이관</button>
               <button type="button" data-bulk-action="delete" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-apple-red hover:bg-rose-600 text-white text-[10.5px] font-semibold cursor-pointer">삭제</button>
             </div>
           </div>
@@ -1101,9 +1105,10 @@
                 <div>
                   <span class="block text-xs font-medium text-ink-600 mb-1">운영 상태</span>
                   <input type="hidden" id="cmContract" value="active" />
-                  <div class="grid grid-cols-2 seg-track text-xs font-semibold" data-seg-input="cmContract">
+                  <div class="grid grid-cols-3 seg-track text-xs font-semibold" data-seg-input="cmContract">
                     <button type="button" data-seg-val="active" class="seg-active py-1.5 rounded-full transition cursor-pointer">진행중</button>
                     <button type="button" data-seg-val="paused" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">일시정지</button>
+                    <button type="button" data-seg-val="transferred" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">피이관</button>
                   </div>
                 </div>
               </div>
@@ -1654,9 +1659,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           <div>
             <span class="block text-xs font-medium text-ink-600 mb-1">운영 상태</span>
             <input type="hidden" id="newClientContract" value="active" />
-            <div class="grid grid-cols-2 seg-track text-xs font-semibold" data-seg-input="newClientContract">
+            <div class="grid grid-cols-3 seg-track text-xs font-semibold" data-seg-input="newClientContract">
               <button type="button" data-seg-val="active" class="seg-active py-1.5 rounded-full transition cursor-pointer">진행중</button>
               <button type="button" data-seg-val="paused" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">일시정지</button>
+              <button type="button" data-seg-val="transferred" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">피이관</button>
             </div>
           </div>
         </div>
@@ -1740,9 +1746,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           <div>
             <span class="block text-xs font-medium text-ink-600 mb-1">운영 상태</span>
             <input type="hidden" id="editClientContract" value="active" />
-            <div class="grid grid-cols-2 seg-track text-xs font-semibold" data-seg-input="editClientContract">
+            <div class="grid grid-cols-3 seg-track text-xs font-semibold" data-seg-input="editClientContract">
               <button type="button" data-seg-val="active" class="seg-active py-1.5 rounded-full transition cursor-pointer">진행중</button>
               <button type="button" data-seg-val="paused" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">일시정지</button>
+              <button type="button" data-seg-val="transferred" class="seg-inactive py-1.5 rounded-full transition cursor-pointer">피이관</button>
             </div>
           </div>
         </div>
@@ -2437,9 +2444,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const daysSince = hasReport ? Math.max(0, getDaysBetween(c.lastReportDate, TODAY_STR)) : null;
         const nextReportDate = hasReport ? addDaysStr(c.lastReportDate, c.cycleDays) : '';
         const isPaused = c.contractStatus === 'paused';
-        const overdueDays = isPaused ? -999 : (hasReport ? (daysSince - c.cycleDays) : -500);
+        const isTransferred = c.contractStatus === 'transferred';
+        const isInactive = isPaused || isTransferred;
+        const overdueDays = isInactive ? -999 : (hasReport ? (daysSince - c.cycleDays) : -500);
         let status = 'normal';
-        if (isPaused) status = 'paused';
+        if (isTransferred) status = 'transferred';
+        else if (isPaused) status = 'paused';
         else if (!hasReport) status = 'unreported';
         else if (daysSince > c.cycleDays) status = 'overdue';
         else if (daysSince >= Math.max(1, c.cycleDays - 2)) status = 'warning';
@@ -2455,7 +2465,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         if (!lastCallDate && c.reportType === '02_call' && hasReport) lastCallDate = c.lastReportDate;
         if (!lastMidDate && c.reportType === '03_mid' && hasReport) lastMidDate = c.lastReportDate;
 
-        return { ...c, hasReport, daysSince, nextReportDate, overdueDays, status, isLongOverdue: !isPaused && hasReport && overdueDays >= 7, isPaused, lastCallDate, lastMidDate };
+        return { ...c, hasReport, daysSince, nextReportDate, overdueDays, status, isLongOverdue: !isInactive && hasReport && overdueDays >= 7, isPaused, isTransferred, isInactive, lastCallDate, lastMidDate };
       }
 
       function matchesAdTypeTab(c, tab) {
@@ -2874,7 +2884,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
       function renderKPIs(visible) {
         const scoped = (isAdmin() && state.memberFilter !== 'all') ? visible.filter(c => c.ownerId === state.memberFilter) : visible;
-        const activeList = scoped.filter(c => !c.isPaused);
+        const activeList = scoped.filter(c => !c.isInactive);
         const normal = scoped.filter(c => c.status === 'normal').length;
         const warning = scoped.filter(c => c.status === 'warning').length;
         const overdue = scoped.filter(c => c.status === 'overdue').length;
@@ -3031,11 +3041,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           { key: 'warning', label: '보고 임박', pillCls: 'bg-dv-50 text-dv-600', dotCls: 'bg-dv-500' },
           { key: 'normal', label: '보고 안정적', pillCls: 'bg-emerald-50 text-emerald-700', dotCls: 'bg-apple-green' },
           { key: 'unreported', label: '미보고', pillCls: 'bg-ink-100 text-ink-600', dotCls: 'bg-ink-400' },
-          { key: 'paused', label: '일시정지', pillCls: 'bg-ink-100 text-ink-600', dotCls: 'bg-ink-400' }
+          { key: 'paused', label: '일시정지', pillCls: 'bg-ink-100 text-ink-600', dotCls: 'bg-ink-400' },
+          { key: 'transferred', label: '피이관', pillCls: 'bg-violet-50 text-violet-700', dotCls: 'bg-violet-500' }
         ];
 
         const activeGroups = state.statusFilter === 'all'
-          ? GROUPS.filter(g => (g.key !== 'paused' && g.key !== 'unreported') || filtered.some(c => c.status === g.key))
+          ? GROUPS.filter(g => (g.key !== 'paused' && g.key !== 'transferred' && g.key !== 'unreported') || filtered.some(c => c.status === g.key))
           : GROUPS.filter(g => g.key === state.statusFilter);
 
         const rtPillMap = {
@@ -3056,7 +3067,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             const recency = !c.hasReport ? '미기록' : (c.daysSince === 0 ? '오늘' : `${c.daysSince}일 전`);
 
             let badgeText = '안정적';
-            if (c.isPaused) badgeText = '일시정지';
+            if (c.isTransferred) badgeText = '피이관';
+            else if (c.isPaused) badgeText = '일시정지';
             else if (c.status === 'unreported') badgeText = '미보고';
             else if (c.isLongOverdue) badgeText = `장기 +${c.overdueDays}일`;
             else if (c.status === 'overdue') badgeText = `초과 +${c.overdueDays}일`;
@@ -3068,7 +3080,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             const shortD = d => d ? d.slice(5).replace('-', '.') : '-';
             const isSel = state.selectedClientIds.has(c.id);
             return `
-              <div data-row-id="${c.id}" class="group flex flex-col md:flex-row md:items-center justify-between gap-2 lg:gap-3 px-3 py-3 md:py-2.5 rounded-2xl md:rounded-xl border border-black/[0.04] md:border-0 mb-1.5 md:mb-0 ${isSel ? 'bg-dv-50/70 ring-1 ring-dv-500/25' : 'bg-ink-50/35 md:bg-transparent hover:bg-ink-50/90'} transition-colors cursor-pointer ${c.isPaused ? 'opacity-55' : ''}">
+              <div data-row-id="${c.id}" class="group flex flex-col md:flex-row md:items-center justify-between gap-2 lg:gap-3 px-3 py-3 md:py-2.5 rounded-2xl md:rounded-xl border border-black/[0.04] md:border-0 mb-1.5 md:mb-0 ${isSel ? 'bg-dv-50/70 ring-1 ring-dv-500/25' : 'bg-ink-50/35 md:bg-transparent hover:bg-ink-50/90'} transition-colors cursor-pointer ${c.isInactive ? 'opacity-55' : ''}">
                 <!-- Top (Mobile) / Left (Desktop): Checkbox + Client Title + Mobile Status Pill -->
                 <div class="min-w-0 flex-1 flex items-start md:items-center justify-between gap-2">
                   <div class="min-w-0 flex-1 flex items-start md:items-center gap-2.5">
@@ -3154,7 +3166,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
       function buildMonthlyUnsentMessage() {
         const ym = state.selectedMonth;
-        const active = getTabVisibleClients().filter(c => !c.isPaused);
+        const active = getTabVisibleClients().filter(c => !c.isInactive);
         const scoped = (isAdmin() && state.memberFilter !== 'all') ? active.filter(c => c.ownerId === state.memberFilter) : active;
         const unsent = scoped.filter(c => getMonthlyEntry(ym, c.id).status !== 'sent');
         if (unsent.length === 0) return `✅ [DV 광고 2팀 | ${formatMonthLabel(ym)}] 모든 업체의 정기 리포트 전송이 완료되었습니다.`;
@@ -3170,7 +3182,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const defDateEl = document.getElementById('monthlyDefaultSentDate');
         if (defDateEl && !defDateEl.value) defDateEl.value = TODAY_STR;
 
-        const base = getTabVisibleClients().filter(c => !c.isPaused);
+        const base = getTabVisibleClients().filter(c => !c.isInactive);
         const scoped = (isAdmin() && state.memberFilter !== 'all') ? base.filter(c => c.ownerId === state.memberFilter) : base;
 
         // Admin owner pill bar
@@ -3360,7 +3372,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           }
 
           // 2. Next scheduled / overdue due date (active clients only)
-          if (state.calLayers.due && !c.isPaused && c.nextReportDate) {
+          if (state.calLayers.due && !c.isInactive && c.nextReportDate) {
             const isOverdue = c.status === 'overdue';
             pushEv(c.nextReportDate, {
               type: 'due',
@@ -3555,7 +3567,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         document.getElementById('cmEditorTitle').textContent = c.name;
 
         const badgeEl = document.getElementById('cmEditorStatusBadge');
-        if (c.isPaused) {
+        if (c.isTransferred) {
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700';
+          badgeEl.textContent = '피이관';
+        } else if (c.isPaused) {
           badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ink-100 text-ink-600';
           badgeEl.textContent = '일시정지';
         } else if (c.status === 'unreported') {
@@ -3600,7 +3615,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
 
         document.getElementById('cmLastDate').value = c.lastReportDate || '';
-        setSegmentedValue('cmContract', c.contractStatus === 'paused' ? 'paused' : 'active');
+        setSegmentedValue('cmContract', c.contractStatus === 'transferred' ? 'transferred' : (c.contractStatus === 'paused' ? 'paused' : 'active'));
         document.getElementById('cmNote').value = c.lastNote || '';
 
         const hist = Array.isArray(c.history) && c.history.length > 0 ? c.history.slice(0, 3) : (c.lastReportDate ? [{ date: c.lastReportDate, reportType: c.reportType, note: c.lastNote || '기록 없음' }] : []);
@@ -3633,8 +3648,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const base = getTabVisibleClients();
         let list = (isAdmin() && state.memberFilter !== 'all') ? base.filter(c => c.ownerId === state.memberFilter) : [...base];
 
-        if (state.cmStatusFilter === 'active') list = list.filter(c => !c.isPaused);
+        if (state.cmStatusFilter === 'active') list = list.filter(c => !c.isInactive);
         else if (state.cmStatusFilter === 'paused') list = list.filter(c => c.isPaused);
+        else if (state.cmStatusFilter === 'transferred') list = list.filter(c => c.isTransferred);
 
         if (state.cmSearchQuery.trim()) {
           const q = state.cmSearchQuery.trim().toLowerCase();
@@ -3681,7 +3697,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           listEl.innerHTML = list.map(c => {
             const selected = c.id === state.cmSelectedId;
             const isChecked = state.selectedClientIds.has(c.id);
-            const dotCls = (c.isPaused || c.status === 'unreported') ? 'bg-ink-400' : c.status === 'overdue' ? 'bg-apple-red' : c.status === 'warning' ? 'bg-dv-500' : 'bg-apple-green';
+            const dotCls = c.isTransferred ? 'bg-violet-500' : (c.isPaused || c.status === 'unreported') ? 'bg-ink-400' : c.status === 'overdue' ? 'bg-apple-red' : c.status === 'warning' ? 'bg-dv-500' : 'bg-apple-green';
             return `
               <div data-cm-select="${c.id}" class="w-full text-left px-3 py-2.5 rounded-2xl transition cursor-pointer flex items-center justify-between gap-2.5 ${selected ? 'bg-dv-50/90 ring-1 ring-dv-500/35' : isChecked ? 'bg-dv-50/40' : 'hover:bg-ink-50/90'}">
                 <input type="checkbox" data-cm-check="${c.id}" ${isChecked ? 'checked' : ''} aria-label="${escapeHtml(c.name)} 선택" class="w-3.5 h-3.5 rounded border-ink-300 accent-dv-500 cursor-pointer shrink-0" />
@@ -3689,6 +3705,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                   <div class="flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}"></span>
                     <span class="text-xs font-semibold text-ink-900 truncate">${escapeHtml(c.name)}</span>
+                    ${c.isTransferred ? '<span class="px-1.5 py-0.5 rounded bg-violet-50 text-[10px] font-semibold text-violet-700 shrink-0">피이관</span>' : ''}
                   </div>
                   <div class="text-[11px] text-ink-400 mt-0.5 truncate pl-3">${escapeHtml(getOwnerName(c.ownerId))}${c.accountId ? ` · ${escapeHtml(c.accountId)}` : ''}</div>
                 </div>
@@ -3923,7 +3940,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           cCustom.value = String(c.cycleDays);
         }
         document.getElementById('editClientLastDate').value = c.lastReportDate;
-        setSegmentedValue('editClientContract', c.contractStatus === 'paused' ? 'paused' : 'active');
+        setSegmentedValue('editClientContract', c.contractStatus === 'transferred' ? 'transferred' : (c.contractStatus === 'paused' ? 'paused' : 'active'));
         document.getElementById('editClientNote').value = c.lastNote || '';
         openModal('editClientModal');
         if (window.lucide) lucide.createIcons();
@@ -3938,7 +3955,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const spendText = (c.monthlySpend !== undefined && c.monthlySpend !== null) ? `${c.spendMonth || '최근'} 광고비 ${formatSpendFull(c.monthlySpend)}` : null;
         document.getElementById('detailClientMeta').textContent = [c.accountId ? `ID: ${c.accountId}` : null, getOwnerName(c.ownerId), spendText, c.contact || null].filter(Boolean).join(' · ');
         const banner = document.getElementById('detailStatusBanner');
-        if (c.isPaused) { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-ink-50 text-ink-600'; banner.textContent = `일시정지 상태 · 마지막 보고 ${c.lastReportDate || '미기록'}`; }
+        if (c.isTransferred) { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-violet-50 text-violet-700'; banner.textContent = `피이관 상태 · 마지막 보고 ${c.lastReportDate || '미기록'}`; }
+        else if (c.isPaused) { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-ink-50 text-ink-600'; banner.textContent = `일시정지 상태 · 마지막 보고 ${c.lastReportDate || '미기록'}`; }
         else if (c.status === 'unreported') { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-ink-50 text-ink-600'; banner.textContent = '아직 보고 이력이 없습니다 · 보고 완료 버튼으로 첫 보고일을 기록해 주세요'; }
         else if (c.status === 'overdue') { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-rose-50 text-apple-red'; banner.textContent = `보고 주기(${c.cycleDays}일)를 ${c.overdueDays}일 초과했습니다 · 예정일 ${c.nextReportDate}`; }
         else if (c.status === 'warning') { banner.className = 'rounded-2xl p-4 text-xs font-medium bg-dv-50 text-dv-600'; banner.textContent = `곧 마감입니다 · 다음 예정일 ${c.nextReportDate}`; }
@@ -4172,7 +4190,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                   <div class="col-span-4 min-w-0">
                     <div class="flex items-center gap-2">
                       <span class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</span>
-                      ${r.c.contractStatus === 'paused' ? '<span class="px-1.5 py-0.5 rounded bg-ink-100 text-[10px] font-medium text-ink-500 shrink-0">중지</span>' : ''}
+                      ${r.c.contractStatus === 'transferred' ? '<span class="px-1.5 py-0.5 rounded bg-violet-50 text-[10px] font-semibold text-violet-700 shrink-0">피이관</span>' : (r.c.contractStatus === 'paused' ? '<span class="px-1.5 py-0.5 rounded bg-ink-100 text-[10px] font-medium text-ink-500 shrink-0">중지</span>' : '')}
                     </div>
                     <div class="flex items-center gap-2 mt-1">
                       <div class="w-24 h-1.5 rounded-full bg-ink-100 overflow-hidden shrink-0">
@@ -4452,7 +4470,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             requestDeleteClients(ids);
             return;
           }
-          if (action === 'active' || action === 'paused') {
+          if (action === 'active' || action === 'paused' || action === 'transferred') {
             let changed = 0;
             ids.forEach(id => {
               const target = state.clients.find(x => x.id === id);
@@ -4465,7 +4483,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               state.selectedClientIds.clear();
               saveState();
               renderAll();
-              showToast(`${changed}개 업체를 ${action === 'paused' ? '일시정지' : '진행중'}으로 변경했습니다`);
+              const labelMap = { active: '진행중', paused: '일시정지', transferred: '피이관' };
+              showToast(`${changed}개 업체를 ${labelMap[action]}으로 변경했습니다`);
             }
           }
         }
@@ -4881,7 +4900,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         document.getElementById('monthlyBulkDateBtn').addEventListener('click', () => {
           const targetDate = document.getElementById('monthlyDefaultSentDate')?.value || TODAY_STR;
           const ym = state.selectedMonth;
-          const activeList = getTabVisibleClients().filter(c => !c.isPaused);
+          const activeList = getTabVisibleClients().filter(c => !c.isInactive);
           const scoped = (isAdmin() && state.memberFilter !== 'all') ? activeList.filter(c => c.ownerId === state.memberFilter) : activeList;
           let cnt = 0;
           scoped.forEach(c => {
