@@ -1784,6 +1784,103 @@
           </div>
         </div>
 
+        <!-- Center-Right: Moved Briefing Live Stats, Clock & Weather (Global Header Green Space) -->
+        <div class="hidden lg:flex items-center justify-end gap-2 flex-1 min-w-0 pr-1">
+            <!-- Right: Mini Briefing Metrics + Report Alert Pills + Calendar Jump -->
+            <div class="hidden xl:flex items-center gap-1.5 shrink-0">
+              <div class="briefing-stat-chip rounded-full px-3 py-1 flex items-center gap-2.5 text-[11px]">
+                <button type="button" data-agenda-jump-today="1" title="오늘 전체 일정 탭 열기" class="flex items-center gap-1.5 hover:opacity-75 transition cursor-pointer">
+                  <span class="text-ink-400 font-medium">오늘</span>
+                  <span id="briefingStatToday" class="font-bold text-ink-900 tabular-nums">0건</span>
+                </button>
+                <span class="w-px h-3 bg-black/[0.08]"></span>
+                <button type="button" data-agenda-jump-upcoming="1" title="예정 일정 탭 열기" class="flex items-center gap-1.5 hover:opacity-75 transition cursor-pointer">
+                  <span class="text-ink-400 font-medium">예정</span>
+                  <span id="briefingStatUpcoming" class="font-bold text-violet-700 tabular-nums">0건</span>
+                </button>
+                <span class="w-px h-3 bg-black/[0.08]"></span>
+                <button type="button" id="briefingProgressWrap" data-agenda-jump-today="1" title="오늘 전체 할 일 진행률" class="flex items-center gap-1.5 hover:opacity-80 transition cursor-pointer">
+                  <span class="text-ink-400 font-medium">진행</span>
+                  <div class="w-12 h-1.5 rounded-full bg-ink-100 overflow-hidden">
+                    <div id="briefingProgressBar" class="h-full rounded-full bg-dv-500 transition-all duration-300" style="width:0%"></div>
+                  </div>
+                  <span id="briefingProgressPct" class="font-bold text-dv-600 tabular-nums text-[10.5px]">-</span>
+                </button>
+              </div>
+              <div id="overviewTodayReportPills" class="flex items-center gap-1.5"></div>
+              <button type="button" id="overviewOpenCalendarBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-ink-50 border border-black/[0.08] text-[11px] font-semibold text-ink-800 shadow-2xs transition cursor-pointer whitespace-nowrap">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-dv-500"></i>캘린더
+              </button>
+            </div>
+            <!-- Ambient Live Clock & Weather Capsule -->
+            <div class="relative shrink-0 hidden lg:block" id="briefingAmbientWrap">
+              <div class="briefing-ambient-pill inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px]">
+                <!-- Live Clock -->
+                <div class="inline-flex items-center gap-1.5 select-none" title="실시간 현재 시각">
+                  <span id="ambientTimeIcon" class="w-2 h-2 rounded-full bg-dv-500 shadow-[0_0_8px_rgba(245,130,32,0.65)]"></span>
+                  <span id="ambientTimeAmPm" class="text-[10px] font-bold text-ink-400 tracking-tight">오후</span>
+                  <span class="font-extrabold text-ink-900 tabular-nums tracking-tight text-[12.5px] inline-flex items-baseline">
+                    <span id="ambientTimeHour">--</span><span class="ambient-colon mx-[0.5px]">:</span><span id="ambientTimeMin">--</span><span id="ambientTimeSec" class="text-[10px] font-semibold text-ink-400 ml-0.5">00</span>
+                  </span>
+                </div>
+                <span class="w-px h-3.5 bg-black/[0.09] dark:bg-white/[0.12]"></span>
+                <!-- Live Weather Trigger -->
+                <button type="button" id="ambientWeatherBtn" class="inline-flex items-center gap-1.5 hover:opacity-80 transition cursor-pointer group" title="날씨 상세 및 지역 변경">
+                  <span id="ambientWeatherIcon" class="inline-flex items-center justify-center text-amber-500">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                  </span>
+                  <span id="ambientWeatherTemp" class="font-extrabold text-ink-900 tabular-nums text-[12.5px]">--°</span>
+                  <span id="ambientWeatherDesc" class="text-[11px] font-semibold text-ink-500 hidden sm:inline">불러오는 중</span>
+                  <span id="ambientWeatherCity" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-black/[0.04] text-ink-500 group-hover:bg-dv-50 group-hover:text-dv-600 transition">부산</span>
+                </button>
+              </div>
+
+              <!-- Weather Detail & City Switcher Popover -->
+              <div id="briefingWeatherPopover" class="hidden briefing-weather-pop absolute right-0 top-full mt-2 w-[264px] rounded-2xl p-3.5 z-50">
+                <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-black/[0.06]">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span id="weatherPopCity" class="text-[13px] font-extrabold text-ink-900">부산</span>
+                      <span id="weatherPopCond" class="text-[11px] font-semibold text-ink-500">날씨 확인 중</span>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                      <span id="weatherPopTemp" class="text-[26px] font-extrabold text-ink-900 tabular-nums leading-none tracking-tight">--°</span>
+                      <span id="weatherPopRange" class="text-[11px] font-medium text-ink-400 tabular-nums">최저 --° / 최고 --°</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span id="weatherPopBigIcon" class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center"></span>
+                    <button type="button" id="weatherPopRefreshBtn" class="w-7 h-7 rounded-lg hover:bg-ink-100 text-ink-400 hover:text-ink-700 flex items-center justify-center transition cursor-pointer" title="날씨 새로고침">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 py-2.5 text-center border-b border-black/[0.06]">
+                  <div class="rounded-xl bg-black/[0.025] py-1.5 px-1">
+                    <div class="text-[9.5px] font-semibold text-ink-400">체감</div>
+                    <div id="weatherPopFeels" class="text-[12px] font-bold text-ink-800 tabular-nums mt-0.5">--°</div>
+                  </div>
+                  <div class="rounded-xl bg-black/[0.025] py-1.5 px-1">
+                    <div class="text-[9.5px] font-semibold text-ink-400">습도</div>
+                    <div id="weatherPopHum" class="text-[12px] font-bold text-ink-800 tabular-nums mt-0.5">--%</div>
+                  </div>
+                  <div class="rounded-xl bg-black/[0.025] py-1.5 px-1">
+                    <div class="text-[9.5px] font-semibold text-ink-400">바람</div>
+                    <div id="weatherPopWind" class="text-[12px] font-bold text-ink-800 tabular-nums mt-0.5">--m/s</div>
+                  </div>
+                </div>
+                <div class="pt-2.5">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[10px] font-bold text-ink-400">지역 선택</span>
+                    <button type="button" id="weatherUseGeoBtn" class="text-[10px] font-semibold text-dv-600 hover:underline cursor-pointer">내 위치</button>
+                  </div>
+                  <div id="weatherCityPills" class="flex flex-wrap gap-1"></div>
+                  <div id="weatherPopUpdated" class="text-[9.5px] text-ink-400 mt-2 text-right tabular-nums"></div>
+                </div>
+              </div>
+            </div>
+        </div>
+
         <!-- Right Minimal Controls -->
         <div class="flex items-center gap-1 sm:gap-2 shrink-0">
           <button type="button" data-tab="integration" title="자동 연동 설정" aria-label="자동 연동 설정" class="nav-tab nav-pill-inactive p-1.5 sm:p-2 rounded-full transition cursor-pointer">
@@ -2104,7 +2201,7 @@
       <!-- Daily Briefing & Scheduled Adjustments Hero Card (Synced with Calendar) -->
       <div id="overviewTodayTodoCard" class="briefing-hero-card rounded-3xl overflow-visible">
         <!-- Executive Briefing Header -->
-        <div class="briefing-header-wash rounded-t-3xl px-5 sm:px-6 pt-4 pb-4 space-y-3.5">
+        <div class="briefing-header-wash rounded-t-3xl px-5 sm:px-6 pt-3.5 pb-3.5 space-y-2.5">
           <!-- Top Eyebrow Row: Briefing Badge + Date (Left) & Ambient Live Clock + Weather Capsule (Right) -->
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2">
@@ -2115,73 +2212,7 @@
               <span id="overviewTodayCountBadge" class="px-2 py-0.5 rounded-full bg-dv-50 text-dv-600 text-[10.5px] font-bold tabular-nums">0건</span>
             </div>
 
-            <!-- Ambient Live Clock & Weather Capsule -->
-            <div class="relative shrink-0" id="briefingAmbientWrap">
-              <div class="briefing-ambient-pill inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[11.5px]">
-                <!-- Live Clock -->
-                <div class="inline-flex items-center gap-1.5 select-none" title="실시간 현재 시각">
-                  <span id="ambientTimeIcon" class="w-2 h-2 rounded-full bg-dv-500 shadow-[0_0_8px_rgba(245,130,32,0.65)]"></span>
-                  <span id="ambientTimeAmPm" class="text-[10px] font-bold text-ink-400 tracking-tight">오후</span>
-                  <span class="font-extrabold text-ink-900 tabular-nums tracking-tight text-[12.5px] inline-flex items-baseline">
-                    <span id="ambientTimeHour">--</span><span class="ambient-colon mx-[0.5px]">:</span><span id="ambientTimeMin">--</span><span id="ambientTimeSec" class="text-[10px] font-semibold text-ink-400 ml-0.5">00</span>
-                  </span>
-                </div>
-                <span class="w-px h-3.5 bg-black/[0.09] dark:bg-white/[0.12]"></span>
-                <!-- Live Weather Trigger -->
-                <button type="button" id="ambientWeatherBtn" class="inline-flex items-center gap-1.5 hover:opacity-80 transition cursor-pointer group" title="날씨 상세 및 지역 변경">
-                  <span id="ambientWeatherIcon" class="inline-flex items-center justify-center text-amber-500">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-                  </span>
-                  <span id="ambientWeatherTemp" class="font-extrabold text-ink-900 tabular-nums text-[12.5px]">--°</span>
-                  <span id="ambientWeatherDesc" class="text-[11px] font-semibold text-ink-500 hidden sm:inline">불러오는 중</span>
-                  <span id="ambientWeatherCity" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-black/[0.04] text-ink-500 group-hover:bg-dv-50 group-hover:text-dv-600 transition">부산</span>
-                </button>
-              </div>
 
-              <!-- Weather Detail & City Switcher Popover -->
-              <div id="briefingWeatherPopover" class="hidden briefing-weather-pop absolute right-0 top-full mt-2 w-[264px] rounded-2xl p-3.5 z-50">
-                <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-black/[0.06]">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span id="weatherPopCity" class="text-[13px] font-extrabold text-ink-900">부산</span>
-                      <span id="weatherPopCond" class="text-[11px] font-semibold text-ink-500">날씨 확인 중</span>
-                    </div>
-                    <div class="flex items-baseline gap-2 mt-0.5">
-                      <span id="weatherPopTemp" class="text-[26px] font-extrabold text-ink-900 tabular-nums leading-none tracking-tight">--°</span>
-                      <span id="weatherPopRange" class="text-[11px] font-medium text-ink-400 tabular-nums">최저 --° / 최고 --°</span>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <span id="weatherPopBigIcon" class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center"></span>
-                    <button type="button" id="weatherPopRefreshBtn" class="w-7 h-7 rounded-lg hover:bg-ink-100 text-ink-400 hover:text-ink-700 flex items-center justify-center transition cursor-pointer" title="날씨 새로고침">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-                    </button>
-                  </div>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5 py-2.5 text-center border-b border-black/[0.06]">
-                  <div class="rounded-xl bg-black/[0.025] py-1.5 px-1">
-                    <div class="text-[9.5px] font-semibold text-ink-400">체감</div>
-                    <div id="weatherPopFeels" class="text-[12px] font-bold text-ink-800 tabular-nums mt-0.5">--°</div>
-                  </div>
-                  <div class="rounded-xl bg-black/[0.025] py-1.5 px-1">
-                    <div class="text-[9.5px] font-semibold text-ink-400">습도</div>
-                    <div id="weatherPopHum" class="text-[12px] font-bold text-ink-800 tabular-nums mt-0.5">--%</div>
-                  </div>
-                  <div class="rounded-xl bg-black/[0.025] py-1.5 px-1">
-                    <div class="text-[9.5px] font-semibold text-ink-400">바람</div>
-                    <div id="weatherPopWind" class="text-[12px] font-bold text-ink-800 tabular-nums mt-0.5">--m/s</div>
-                  </div>
-                </div>
-                <div class="pt-2.5">
-                  <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[10px] font-bold text-ink-400">지역 선택</span>
-                    <button type="button" id="weatherUseGeoBtn" class="text-[10px] font-semibold text-dv-600 hover:underline cursor-pointer">내 위치</button>
-                  </div>
-                  <div id="weatherCityPills" class="flex flex-wrap gap-1"></div>
-                  <div id="weatherPopUpdated" class="text-[9.5px] text-ink-400 mt-2 text-right tabular-nums"></div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -2190,32 +2221,7 @@
               <h3 id="overviewBriefingHeadline" class="text-[15.5px] sm:text-[17px] font-bold text-ink-900 tracking-tight leading-snug">오늘 일정을 불러오는 중입니다...</h3>
             </div>
 
-            <!-- Right: Mini Briefing Metrics + Report Alert Pills + Calendar Jump -->
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <div class="briefing-stat-chip rounded-2xl px-3 py-1.5 flex items-center gap-3 text-[11px]">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-ink-400 font-medium">오늘</span>
-                  <span id="briefingStatToday" class="font-bold text-ink-900 tabular-nums">0건</span>
-                </div>
-                <span class="w-px h-3 bg-black/[0.08]"></span>
-                <button type="button" data-agenda-jump-upcoming="1" class="flex items-center gap-1.5 hover:opacity-80 transition cursor-pointer">
-                  <span class="text-ink-400 font-medium">예정</span>
-                  <span id="briefingStatUpcoming" class="font-bold text-violet-700 tabular-nums">0건</span>
-                </button>
-                <span class="w-px h-3 bg-black/[0.08]"></span>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-ink-400 font-medium">진행</span>
-                  <div class="w-12 h-1.5 rounded-full bg-ink-100 overflow-hidden">
-                    <div id="briefingProgressBar" class="h-full rounded-full bg-dv-500 transition-all duration-300" style="width:0%"></div>
-                  </div>
-                  <span id="briefingProgressPct" class="font-bold text-dv-600 tabular-nums text-[10.5px]">0%</span>
-                </div>
-              </div>
-              <div id="overviewTodayReportPills" class="flex items-center gap-1.5"></div>
-              <button type="button" id="overviewOpenCalendarBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-ink-50 border border-black/[0.08] text-[11.5px] font-semibold text-ink-800 shadow-2xs transition cursor-pointer">
-                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-dv-500"></i>캘린더
-              </button>
-            </div>
+
           </div>
 
           <!-- Filter Tabs Row -->
@@ -2782,8 +2788,7 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="inline-flex seg-track text-[11px] font-medium">
-                <button type="button" data-cm-status="all" class="cm-status-pill seg-active px-2.5 py-1 rounded-full cursor-pointer transition">전체</button>
-                <button type="button" data-cm-status="active" class="cm-status-pill seg-inactive px-2.5 py-1 rounded-full cursor-pointer transition">진행중</button>
+                <button type="button" data-cm-status="active" class="cm-status-pill seg-active px-2.5 py-1 rounded-full cursor-pointer transition">진행중</button>
                 <button type="button" data-cm-status="paused" class="cm-status-pill seg-inactive px-2.5 py-1 rounded-full cursor-pointer transition">일시정지</button>
                 <button type="button" data-cm-status="transferred" class="cm-status-pill seg-inactive px-2.5 py-1 rounded-full cursor-pointer transition">피이관</button>
               </div>
@@ -3504,12 +3509,6 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           <div><label for="newClientAccountId" class="block text-xs font-medium text-ink-600 mb-1">네이버 ID</label><input id="newClientAccountId" type="text" placeholder="naver_id" class="w-full px-3.5 py-2 text-sm font-mono bg-ink-50 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" /></div>
         </div>
 
-
-        <div class="grid grid-cols-2 gap-3">
-          <div><label for="newClientProductDetail" class="block text-xs font-medium text-ink-600 mb-1">세부 상품</label><input id="newClientProductDetail" type="text" placeholder="파워링크, 쇼핑검색" class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
-          <div><label for="newClientCategory" class="block text-xs font-medium text-ink-600 mb-1">업종 *</label><input id="newClientCategory" type="text" required placeholder="뷰티/커머스" class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
-        </div>
-
         <div class="grid grid-cols-2 gap-3">
           <!-- Custom Apple Select: Owner (Admins + Members) -->
           <div>
@@ -3524,34 +3523,19 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             </div>
           </div>
 
-          <!-- Custom Apple Select: Default Report Type -->
-          <div>
-            <span class="block text-xs font-medium text-ink-600 mb-1">기본 보고 유형</span>
-            <input type="hidden" id="newClientReportType" value="02_call" />
-            <div class="apple-select-wrap" data-select-target="newClientReportType" data-select-align="right">
-              <button type="button" class="apple-select-trigger w-full px-3 py-2 text-xs font-medium bg-ink-50 hover:bg-ink-100/80 border border-black/[0.05] rounded-xl flex items-center justify-between gap-2 cursor-pointer" aria-expanded="false">
-                <span class="cs-label truncate">01. 전화/간단 소통</span>
-                <i data-lucide="chevron-down" class="apple-select-chevron w-3.5 h-3.5 text-ink-400 transition-transform duration-200 shrink-0"></i>
-              </button>
-              <div class="apple-select-menu align-right hidden"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
+          <!-- Custom Apple Select: Cycle -->
           <div>
             <span class="block text-xs font-medium text-ink-600 mb-1">보고 주기</span>
             <input type="hidden" id="newClientCycle" value="14" />
-            <div class="apple-select-wrap" data-select-target="newClientCycle">
+            <div class="apple-select-wrap" data-select-target="newClientCycle" data-select-align="right">
               <button type="button" class="apple-select-trigger w-full px-3 py-2 text-xs font-medium bg-ink-50 hover:bg-ink-100/80 border border-black/[0.05] rounded-xl flex items-center justify-between gap-2 cursor-pointer" aria-expanded="false">
                 <span class="cs-label truncate">정기 2주 (14일)</span>
                 <i data-lucide="chevron-down" class="apple-select-chevron w-3.5 h-3.5 text-ink-400 transition-transform duration-200 shrink-0"></i>
               </button>
-              <div class="apple-select-menu open-up hidden"></div>
+              <div class="apple-select-menu align-right hidden"></div>
             </div>
             <input id="newClientCycleCustom" type="number" min="1" max="365" placeholder="직접 입력 (일수)" class="hidden mt-1.5 w-full px-3 py-1.5 text-xs bg-ink-50 rounded-lg focus:bg-white focus:outline-none" />
           </div>
-          <div><label for="newClientLastDate" class="block text-xs font-medium text-ink-600 mb-1">마지막 보고일</label><input id="newClientLastDate" type="date" class="w-full px-3 py-2 text-xs bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -3673,6 +3657,49 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
   </div>
 
   <!-- ==================== MODAL: PROFILE ICON & CHANGE PIN ==================== -->
+  <!-- Dedicated Quick Popup Modal: 오늘 · 예정 일정 (Opens over any active tab) -->
+  <div id="agendaQuickModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[84vh]">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 id="agendaQuickTitle" class="font-bold text-ink-900 text-base">오늘 · 예정 일정</h3>
+            <span id="agendaQuickScopeBadge" class="px-2 py-0.5 rounded-full bg-ink-100 text-ink-600 text-[10.5px] font-semibold"></span>
+          </div>
+          <p id="agendaQuickSubtitle" class="text-[11.5px] text-ink-400 mt-0.5 tabular-nums"></p>
+        </div>
+        <button type="button" data-close-modal="agendaQuickModal" class="p-1.5 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-100 transition cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Modal Progress Strip + Tab Switcher -->
+      <div class="px-6 py-3 bg-ink-50/60 border-b border-black/[0.05] flex flex-wrap items-center justify-between gap-2.5">
+        <div class="inline-flex items-center p-1 rounded-full bg-white border border-black/[0.06] text-xs font-semibold gap-0.5 shadow-2xs">
+          <button type="button" data-aq-tab="today" class="aq-tab-btn seg-active px-3 py-1 rounded-full transition cursor-pointer whitespace-nowrap">오늘 일정 <span id="aqCntToday" class="ml-0.5 tabular-nums opacity-80">0</span></button>
+          <button type="button" data-aq-tab="upcoming" class="aq-tab-btn seg-inactive px-3 py-1 rounded-full transition cursor-pointer whitespace-nowrap">예정 일정 <span id="aqCntUpcoming" class="ml-0.5 tabular-nums opacity-80">0</span></button>
+          <button type="button" data-aq-tab="done" class="aq-tab-btn seg-inactive px-3 py-1 rounded-full transition cursor-pointer whitespace-nowrap">오늘 완료 <span id="aqCntDone" class="ml-0.5 tabular-nums opacity-80">0</span></button>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] font-semibold">
+          <span class="text-ink-400">오늘 진행률</span>
+          <div class="w-20 h-2 rounded-full bg-ink-200/80 overflow-hidden">
+            <div id="aqProgressBar" class="h-full rounded-full bg-dv-500 transition-all duration-300" style="width:0%"></div>
+          </div>
+          <span id="aqProgressText" class="text-ink-700 tabular-nums">0/0</span>
+        </div>
+      </div>
+
+      <!-- Modal Body List -->
+      <div id="agendaQuickBody" class="p-5 overflow-y-auto space-y-2.5 flex-1 min-h-[180px]"></div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3 border-t border-black/[0.06] bg-ink-50/40 flex items-center justify-between gap-2">
+        <button type="button" id="aqOpenCalendarBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-ink-100 border border-black/[0.08] text-xs font-semibold text-ink-700 transition cursor-pointer">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-dv-500"></i>캘린더 탭 열기
+        </button>
+        <button type="button" data-close-modal="agendaQuickModal" class="px-4 py-1.5 rounded-full bg-ink-900 hover:bg-black text-white text-xs font-semibold transition cursor-pointer">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
@@ -4112,7 +4139,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         calLayers: { done: true, due: true, regular: true, notes: true },
         cmSelectedId: null,
         cmSearchQuery: '',
-        cmStatusFilter: 'all',
+        cmStatusFilter: 'active',
         cmSortBy: 'spendDesc',
         selectedClientIds: new Set(),
         activeDetailId: null,
@@ -4538,7 +4565,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
       function getFilteredClients() {
         let list = getTabVisibleClients();
-        if (state.statusFilter !== 'all') list = list.filter(c => c.status === state.statusFilter);
+        if (state.statusFilter === 'all') list = list.filter(c => !c.isInactive);
+        else list = list.filter(c => c.status === state.statusFilter);
         if (state.reportTypeFilter !== 'all') list = list.filter(c => c.reportType === state.reportTypeFilter);
         if (isAdmin() && state.memberFilter !== 'all') list = list.filter(c => c.ownerId === state.memberFilter);
         if (state.searchQuery.trim()) {
@@ -4871,7 +4899,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
 
       function syncAllCustomSelects() {
-        ['loginAccountSelect', 'reportTypeFilterSelect', 'sortSelect', 'monthlySortSelect', 'cmSortSelect', 'spendBaseMonthSelect', 'spendCompareMonthSelect', 'spendSortSelect', 'newClientOwner', 'editClientOwner', 'cmOwner', 'newClientReportType', 'editClientReportType', 'cmReportType', 'newClientCycle', 'editClientCycle', 'cmCycle'].forEach(syncCustomSelect);
+        ['loginAccountSelect', 'reportTypeFilterSelect', 'sortSelect', 'monthlySortSelect', 'cmSortSelect', 'spendBaseMonthSelect', 'spendCompareMonthSelect', 'spendSortSelect', 'newClientOwner', 'editClientOwner', 'cmOwner', 'editClientReportType', 'cmReportType', 'newClientCycle', 'editClientCycle', 'cmCycle'].forEach(syncCustomSelect);
       }
 
       function setSegmentedValue(inputId, value) {
@@ -5623,6 +5651,76 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         `;
       }
 
+      let agendaQuickTab = 'today'; // 'today' | 'upcoming' | 'done'
+      function renderAgendaQuickModal() {
+        const modal = document.getElementById('agendaQuickModal');
+        if (!modal) return;
+        const allScoped = getScopedCalNotes();
+        const isTeamScope = isAdmin() && state.memberFilter === 'all';
+        const scopeBadge = document.getElementById('agendaQuickScopeBadge');
+        if (scopeBadge) scopeBadge.textContent = isTeamScope ? '팀 전체' : (isAdmin() ? getOwnerName(state.memberFilter) : '내 일정');
+
+        const todayPending = allScoped
+          .filter(n => !n.done && n.date <= TODAY_STR)
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const todayDone = allScoped
+          .filter(n => n.done && n.date === TODAY_STR)
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const upcomingList = allScoped
+          .filter(n => !n.done && n.date > TODAY_STR)
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+        const totalToday = todayPending.length + todayDone.length;
+        const pctToday = totalToday > 0 ? Math.round((todayDone.length / totalToday) * 100) : 0;
+
+        document.getElementById('aqCntToday').textContent = todayPending.length;
+        document.getElementById('aqCntUpcoming').textContent = upcomingList.length;
+        document.getElementById('aqCntDone').textContent = todayDone.length;
+
+        const sub = document.getElementById('agendaQuickSubtitle');
+        if (sub) {
+          sub.textContent = totalToday > 0
+            ? `${TODAY_STR} 기준 · 오늘 전체 할 일 ${totalToday}건 중 ${todayDone.length}건 완료 (${pctToday}%) · 예정 ${upcomingList.length}건`
+            : `${TODAY_STR} 기준 · 오늘 등록된 할 일 없음 · 예정 ${upcomingList.length}건`;
+        }
+        const bar = document.getElementById('aqProgressBar');
+        const txt = document.getElementById('aqProgressText');
+        if (bar) {
+          bar.style.width = totalToday > 0 ? `${pctToday}%` : '0%';
+          bar.className = totalToday === 0
+            ? 'h-full rounded-full bg-ink-300 transition-all duration-300'
+            : (pctToday === 100 ? 'h-full rounded-full bg-emerald-500 transition-all duration-300' : 'h-full rounded-full bg-dv-500 transition-all duration-300');
+        }
+        if (txt) {
+          txt.textContent = totalToday > 0 ? `${pctToday}% (${todayDone.length}/${totalToday})` : '0/0';
+          txt.className = totalToday > 0 && pctToday === 100 ? 'text-emerald-600 font-bold tabular-nums' : 'text-ink-700 tabular-nums';
+        }
+
+        document.querySelectorAll('#agendaQuickModal [data-aq-tab]').forEach(btn => {
+          const active = btn.dataset.aqTab === agendaQuickTab;
+          btn.classList.toggle('seg-active', active);
+          btn.classList.toggle('seg-inactive', !active);
+        });
+
+        const list = agendaQuickTab === 'upcoming' ? upcomingList : (agendaQuickTab === 'done' ? todayDone : todayPending);
+        const body = document.getElementById('agendaQuickBody');
+        if (!body) return;
+        if (list.length === 0) {
+          const emptyMsg = agendaQuickTab === 'upcoming'
+            ? '앞으로 예정된 일정이 없습니다.'
+            : (agendaQuickTab === 'done' ? '오늘 완료 처리된 일정이 아직 없습니다.' : '오늘 남은 일정이나 밀린 업무가 없습니다.');
+          body.innerHTML = `<div class="py-12 text-center text-xs text-ink-400 font-medium">${emptyMsg}</div>`;
+        } else {
+          body.innerHTML = list.map(n => renderAgendaItemCard(n, true, !isTeamScope)).join('');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+      function openAgendaQuickModal(tab = 'today') {
+        agendaQuickTab = tab;
+        renderAgendaQuickModal();
+        openModal('agendaQuickModal');
+      }
+
       function renderOverviewTodayTodo(visible = getTabVisibleClients()) {
         const listEl = document.getElementById('overviewTodayTodoList');
         const dateEl = document.getElementById('overviewTodayDateBadge');
@@ -5848,15 +5946,31 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           stToday.className = remainToday > 0 ? (isTeamAllMode ? 'font-bold text-indigo-600 tabular-nums' : 'font-bold text-dv-600 tabular-nums') : 'font-bold text-emerald-600 tabular-nums';
         }
         if (stUp) stUp.textContent = `${upcomingAll.length}건`;
-        if (pBar) {
-          pBar.style.width = `${pctToday}%`;
-          pBar.className = pctToday === 100
-            ? 'h-full rounded-full bg-emerald-500 transition-all duration-300'
-            : (isTeamAllMode ? 'h-full rounded-full bg-indigo-500 transition-all duration-300' : 'h-full rounded-full bg-dv-500 transition-all duration-300');
+        const pWrap = document.getElementById('briefingProgressWrap');
+        if (pWrap) {
+          pWrap.title = totalToday > 0
+            ? `오늘 전체 할 일 진행률: ${doneToday} / ${totalToday}건 완료 (${pctToday}%)`
+            : '오늘 등록된 할 일이 없습니다';
         }
+        if (pBar) {
+          pBar.style.width = totalToday > 0 ? `${pctToday}%` : '0%';
+          pBar.className = totalToday === 0
+            ? 'h-full rounded-full bg-ink-300 transition-all duration-300'
+            : (pctToday === 100
+              ? 'h-full rounded-full bg-emerald-500 transition-all duration-300'
+              : (isTeamAllMode ? 'h-full rounded-full bg-indigo-500 transition-all duration-300' : 'h-full rounded-full bg-dv-500 transition-all duration-300'));
+        }
+        if (!document.getElementById('agendaQuickModal')?.classList.contains('hidden')) renderAgendaQuickModal();
         if (pPct) {
-          pPct.textContent = `${pctToday}%`;
-          pPct.className = pctToday === 100 ? 'font-bold text-emerald-600 tabular-nums text-[10.5px]' : (isTeamAllMode ? 'font-bold text-indigo-600 tabular-nums text-[10.5px]' : 'font-bold text-dv-600 tabular-nums text-[10.5px]');
+          if (totalToday === 0) {
+            pPct.textContent = '0/0';
+            pPct.className = 'font-semibold text-ink-400 tabular-nums text-[10.5px]';
+          } else {
+            pPct.textContent = `${pctToday}% (${doneToday}/${totalToday})`;
+            pPct.className = pctToday === 100
+              ? 'font-bold text-emerald-600 tabular-nums text-[10.5px]'
+              : (isTeamAllMode ? 'font-bold text-indigo-600 tabular-nums text-[10.5px]' : 'font-bold text-dv-600 tabular-nums text-[10.5px]');
+          }
         }
 
         let displayItems = [];
@@ -7020,7 +7134,17 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const base = getTabVisibleClients();
         let list = (isAdmin() && state.memberFilter !== 'all') ? base.filter(c => c.ownerId === state.memberFilter) : [...base];
 
-        if (state.cmStatusFilter === 'active') list = list.filter(c => !c.isInactive);
+        const cmPausedCnt = list.filter(c => c.isPaused).length;
+        const cmTransCnt = list.filter(c => c.isTransferred).length;
+        const cmActiveCnt = list.filter(c => !c.isInactive).length;
+        document.querySelectorAll('.cm-status-pill').forEach(b => {
+          const st = b.dataset.cmStatus;
+          if (st === 'active') b.textContent = `진행중 ${cmActiveCnt}`;
+          else if (st === 'paused') b.textContent = `일시정지 ${cmPausedCnt}`;
+          else if (st === 'transferred') b.textContent = `피이관 ${cmTransCnt}`;
+        });
+
+        if (state.cmStatusFilter === 'all' || state.cmStatusFilter === 'active') list = list.filter(c => !c.isInactive);
         else if (state.cmStatusFilter === 'paused') list = list.filter(c => c.isPaused);
         else if (state.cmStatusFilter === 'transferred') list = list.filter(c => c.isTransferred);
 
@@ -8247,7 +8371,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         document.getElementById('cmSelectAllCb').addEventListener('change', e => {
           let list = getRoleClients();
-          if (state.cmStatusFilter !== 'all') list = list.filter(c => c.status === state.cmStatusFilter);
+          if (state.cmStatusFilter === 'all' || state.cmStatusFilter === 'active') list = list.filter(c => !c.isInactive);
+          else if (state.cmStatusFilter === 'paused') list = list.filter(c => c.isPaused);
+          else if (state.cmStatusFilter === 'transferred') list = list.filter(c => c.isTransferred);
           if (state.cmSearchQuery.trim()) {
             const q = state.cmSearchQuery.trim().toLowerCase();
             list = list.filter(c => c.name.toLowerCase().includes(q) || (c.accountId && c.accountId.toLowerCase().includes(q)) || (c.category && c.category.toLowerCase().includes(q)) || (c.contact && c.contact.toLowerCase().includes(q)) || getOwnerName(c.ownerId).toLowerCase().includes(q));
@@ -8401,9 +8527,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         });
 
         document.getElementById('openAddModalBtn').addEventListener('click', () => {
-          document.getElementById('newClientLastDate').value = TODAY_STR;
           setSegmentedValue('newClientContract', 'active');
-          setCustomSelectValue('newClientReportType', '02_call', false);
           setCustomSelectValue('newClientCycle', '14', false);
           document.getElementById('newClientCycleCustom').classList.add('hidden');
           const defaultOwner = !isAdmin()
@@ -8419,18 +8543,18 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const name = document.getElementById('newClientName').value.trim();
           const cv = document.getElementById('newClientCycle').value;
           const cycleDays = cv === 'custom' ? (parseInt(document.getElementById('newClientCycleCustom').value, 10) || 14) : (parseInt(cv, 10) || 14);
-          const lastReportDate = document.getElementById('newClientLastDate').value;
-          const reportType = document.getElementById('newClientReportType').value;
+          const lastReportDate = '';
+          const reportType = '02_call';
           const rawSpend = document.getElementById('newClientMonthlySpend').value.trim();
           const parsedSpend = rawSpend !== '' && !isNaN(Number(rawSpend)) ? Math.round(Number(rawSpend)) : undefined;
           state.clients.unshift({
             id: 'c_' + Date.now(), accountId: document.getElementById('newClientAccountId').value.trim(), name,
-            adType: 'NAVER', productDetail: document.getElementById('newClientProductDetail').value.trim() || '네이버',
-            category: document.getElementById('newClientCategory').value.trim(), contact: document.getElementById('newClientContact').value.trim(),
+            adType: 'NAVER', productDetail: '네이버',
+            category: '', contact: document.getElementById('newClientContact').value.trim(),
             ownerId: isAdmin() ? document.getElementById('newClientOwner').value : state.currentUser,
             cycleDays, lastReportDate, reportType, contractStatus: document.getElementById('newClientContract').value,
             monthlySpend: parsedSpend, spendMonth: parsedSpend !== undefined ? getSpendMonthLabel(state.clients) : undefined,
-            lastNote: '신규 업체 등록', history: lastReportDate ? [{ date: lastReportDate, reportType, note: '신규 업체 등록' }] : []
+            lastNote: '신규 업체 등록', history: []
           });
           saveState(); closeModal('addClientModal'); e.target.reset(); document.getElementById('newClientCycleCustom').classList.add('hidden');
           renderAll(); showToast(`${name} 등록 완료`);
@@ -8523,10 +8647,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         // Client Management (업체관리) Tab Events
         document.getElementById('cmAddClientBtn').addEventListener('click', () => {
-          document.getElementById('newClientLastDate').value = TODAY_STR;
           setCustomSelectValue('newClientOwner', isAdmin() ? (state.memberFilter !== 'all' ? state.memberFilter : state.currentUser) : state.currentUser, false);
           setCustomSelectDisabled('newClientOwner', !isAdmin());
-          setCustomSelectValue('newClientReportType', '02_call', false);
           setCustomSelectValue('newClientCycle', '14', false);
           document.getElementById('newClientCycleCustom').classList.add('hidden');
           setSegmentedValue('newClientContract', 'active');
@@ -9544,10 +9666,23 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           }
         });
         document.addEventListener('click', e => {
+          if (e.target.closest('[data-agenda-jump-today]')) {
+            openAgendaQuickModal('today');
+            return;
+          }
           if (e.target.closest('[data-agenda-jump-upcoming]')) {
-            overviewAgendaTab = 'upcoming';
-            renderOverviewTodayTodo(getTabVisibleClients());
-            lucide.createIcons();
+            openAgendaQuickModal('upcoming');
+            return;
+          }
+          const aqTabBtn = e.target.closest('[data-aq-tab]');
+          if (aqTabBtn) {
+            agendaQuickTab = aqTabBtn.dataset.aqTab || 'today';
+            renderAgendaQuickModal();
+            return;
+          }
+          if (e.target.closest('#aqOpenCalendarBtn')) {
+            closeModal('agendaQuickModal');
+            switchNavTab('calendar');
             return;
           }
           const jumpBtn = e.target.closest('[data-jump-cal-date]');
