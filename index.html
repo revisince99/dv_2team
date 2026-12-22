@@ -19,54 +19,74 @@
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '"SUIT Variable"', '"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', 'sans-serif'],
+            mono: ['"Pretendard Variable"', 'Pretendard', '"SUIT Variable"', 'ui-sans-serif', 'sans-serif']
+          },
           colors: {
             ink: {
-              900: '#1D1D1F',
-              600: '#6E6E73',
-              400: '#86868B',
-              200: '#D2D2D7',
-              100: '#E8E8ED',
-              50: '#F5F5F7'
+              900: '#111827',
+              800: '#1F2937',
+              700: '#374151',
+              600: '#4B5563',
+              500: '#6B7280',
+              400: '#8B95A1',
+              300: '#B0B8C1',
+              200: '#D1D6DB',
+              100: '#EAECEF',
+              50: '#F4F6F8'
             },
             dv: {
-              50: '#FEF7F0',
-              100: '#FCEAD7',
-              500: '#E0872F',
-              600: '#C8711D'
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              400: '#F59E0B',
+              500: '#E07A1F',
+              600: '#C46414',
+              700: '#9A4A0E'
             },
             apple: {
-              green: '#34C759',
-              orange: '#FF9500',
-              red: '#FF3B30',
-              blue: '#0071E3'
+              green: '#16A34A',
+              orange: '#EA580C',
+              red: '#E11D48',
+              blue: '#2563EB'
             }
           }
         }
       }
     };
   </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" />
   <style>
-    * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    * {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
     :root {
-      --canvas: #F5F5F7;
+      --canvas: #F6F7F9;
       --surface: #FFFFFF;
-      --surface-subtle: #F3F3F6;
+      --surface-subtle: #F2F4F6;
       --hairline: rgba(15, 23, 42, 0.065);
-      --ink-primary: #1D1D1F;
-      --ink-secondary: #6E6E73;
-      --ink-muted: #86868B;
+      --ink-primary: #111827;
+      --ink-secondary: #4B5563;
+      --ink-muted: #8B95A1;
     }
     body {
-      font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Apple SD Gothic Neo', sans-serif;
+      font-family: 'Pretendard Variable', 'Pretendard', 'SUIT Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      font-feature-settings: "tnum" 1, "ss01" 1;
       background-color: var(--canvas);
       background-image:
-        radial-gradient(ellipse 75% 42% at 50% -12%, rgba(224, 135, 47, 0.085), transparent 65%),
-        radial-gradient(ellipse 50% 35% at 88% 4%, rgba(0, 113, 227, 0.045), transparent 60%);
+        radial-gradient(ellipse 70% 38% at 50% -14%, rgba(224, 122, 31, 0.075), transparent 65%),
+        radial-gradient(ellipse 46% 32% at 90% 2%, rgba(37, 99, 235, 0.04), transparent 60%);
       background-attachment: fixed;
       color: var(--ink-primary);
-      letter-spacing: -0.016em;
+      letter-spacing: -0.015em;
+      line-height: 1.5;
     }
+    h1, h2, h3, .font-bold { letter-spacing: -0.022em; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     button:active { transform: scale(0.982); }
 
@@ -233,39 +253,99 @@
     }
 
     /* ==================== TESLA OBSIDIAN DARK MODE ==================== */
+    html.dark { color-scheme: dark; }
     html.dark body {
-      background-color: #0B0B0D;
+      background-color: #0A0A0D;
       background-image:
-        radial-gradient(ellipse 75% 42% at 50% -15%, rgba(224, 135, 47, 0.14), transparent 62%),
-        radial-gradient(ellipse 50% 35% at 88% 4%, rgba(0, 113, 227, 0.09), transparent 58%);
+        radial-gradient(ellipse 75% 42% at 50% -15%, rgba(224, 122, 31, 0.13), transparent 62%),
+        radial-gradient(ellipse 50% 35% at 88% 4%, rgba(37, 99, 235, 0.08), transparent 58%);
       color: #F5F5F7;
     }
     html.dark .glass-header {
-      background: rgba(18, 18, 21, 0.80);
+      background: rgba(14, 14, 18, 0.82);
       border-color: rgba(255, 255, 255, 0.08);
       box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
     }
+    /* Elevation Tier 2: Cards */
     html.dark .surface-card,
     html.dark .bento-kpi {
-      background: rgba(24, 24, 28, 0.90);
-      border-color: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      background: rgba(20, 20, 25, 0.92);
+      border-color: rgba(255, 255, 255, 0.075);
+      box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.055);
     }
     html.dark .bento-kpi:hover {
       border-color: rgba(255, 255, 255, 0.18);
       box-shadow: 0 22px 44px -14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    html.dark .bg-white { background-color: #18181C !important; }
-    html.dark .bg-ink-50, html.dark .bg-ink-50\/60, html.dark .bg-ink-50\/80, html.dark .bg-ink-50\/50, html.dark .bg-ink-50\/30, html.dark .bg-ink-50\/70 {
-      background-color: rgba(255, 255, 255, 0.055) !important;
+    html.dark .bg-white, html.dark .bg-white\/90, html.dark .bg-white\/80 { background-color: #18181C !important; }
+    html.dark .bg-ink-50,
+    html.dark .bg-ink-50\/30,
+    html.dark .bg-ink-50\/35,
+    html.dark .bg-ink-50\/40,
+    html.dark .bg-ink-50\/50,
+    html.dark .bg-ink-50\/55,
+    html.dark .bg-ink-50\/60,
+    html.dark .bg-ink-50\/70,
+    html.dark .bg-ink-50\/80,
+    html.dark .bg-ink-50\/85,
+    html.dark .bg-ink-50\/90 {
+      background-color: rgba(255, 255, 255, 0.05) !important;
     }
-    html.dark .bg-ink-100 { background-color: rgba(255, 255, 255, 0.10) !important; }
-    html.dark .text-ink-900 { color: #F5F5F7 !important; }
+    html.dark .bg-ink-100, html.dark .bg-ink-100\/80 { background-color: rgba(255, 255, 255, 0.09) !important; }
+    html.dark .hover\:bg-ink-50:hover,
+    html.dark .hover\:bg-ink-50\/70:hover,
+    html.dark .hover\:bg-ink-50\/80:hover,
+    html.dark .hover\:bg-ink-50\/85:hover,
+    html.dark .hover\:bg-ink-50\/90:hover,
+    html.dark .hover\:bg-ink-100:hover,
+    html.dark .hover\:bg-white:hover,
+    html.dark .hover\:bg-white\/80:hover {
+      background-color: rgba(255, 255, 255, 0.085) !important;
+    }
+    html.dark .text-ink-900 { color: #F8FAFC !important; }
+    html.dark .text-ink-800 { color: #E5E7EB !important; }
+    html.dark .text-ink-700 { color: #D1D5DB !important; }
     html.dark .text-ink-600 { color: #A1A1AA !important; }
-    html.dark .text-ink-400 { color: #71717A !important; }
+    html.dark .text-ink-500 { color: #9CA3AF !important; }
+    html.dark .text-ink-400 { color: #8A8A96 !important; }
+    html.dark .text-ink-300 { color: #52525B !important; }
+    html.dark .text-ink-200 { color: #3F3F46 !important; }
+    html.dark .hover\:text-ink-900:hover, html.dark .hover\:text-ink-700:hover { color: #FFFFFF !important; }
+
+    /* Dark Mode Brand & Semantic Tints */
+    html.dark .bg-dv-50, html.dark .bg-dv-50\/40, html.dark .bg-dv-50\/70, html.dark .bg-dv-50\/75, html.dark .bg-dv-50\/80, html.dark .bg-dv-50\/90 {
+      background-color: rgba(224, 122, 31, 0.16) !important;
+    }
+    html.dark .bg-dv-100, html.dark .hover\:bg-dv-100:hover {
+      background-color: rgba(224, 122, 31, 0.24) !important;
+    }
+    html.dark .border-dv-100, html.dark .border-dv-200\/70 { border-color: rgba(245, 158, 11, 0.30) !important; }
+    html.dark .text-dv-600, html.dark .text-dv-700 { color: #FDBA74 !important; }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.16) !important; }
+    html.dark .text-emerald-700 { color: #6EE7B7 !important; }
+    html.dark .text-emerald-600 { color: #34D399 !important; }
+    html.dark .bg-rose-50, html.dark .bg-red-50, html.dark .hover\:bg-rose-50:hover { background-color: rgba(244, 63, 94, 0.16) !important; }
+    html.dark .text-apple-red { color: #FB7185 !important; }
+    html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16) !important; }
+    html.dark .text-amber-700 { color: #FCD34D !important; }
+    html.dark .bg-teal-50 { background-color: rgba(20, 184, 166, 0.16) !important; }
+    html.dark .text-teal-700 { color: #5EEAD4 !important; }
+    html.dark .bg-violet-50, html.dark .hover\:bg-violet-50:hover { background-color: rgba(139, 92, 246, 0.18) !important; }
+    html.dark .text-violet-700 { color: #C4B5FD !important; }
+    html.dark .border-violet-200\/80 { border-color: rgba(167, 139, 250, 0.32) !important; }
+    html.dark .bg-sky-50, html.dark .bg-sky-50\/70 { background-color: rgba(14, 165, 233, 0.16) !important; }
+    html.dark .text-sky-700, html.dark .text-sky-600 { color: #7DD3FC !important; }
+
+    /* Dark Mode Borders & Dividers */
     html.dark .border-black\/\[0\.06\], html.dark .border-black\/\[0\.05\], html.dark .border-black\/\[0\.04\], html.dark .border-black\/\[0\.07\], html.dark .border-black\/\[0\.08\] {
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
+    html.dark .divide-black\/\[0\.04\] > :not([hidden]) ~ :not([hidden]),
+    html.dark .md\:divide-black\/\[0\.035\] > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(255, 255, 255, 0.065) !important;
+    }
+    html.dark .bg-black\/\[0\.06\] { background-color: rgba(255, 255, 255, 0.10) !important; }
+    html.dark .ring-white { --tw-ring-color: #18181C !important; }
     html.dark .seg-track { background: rgba(255, 255, 255, 0.07); }
     html.dark .seg-active { background: #2C2C32; color: #FFFFFF; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
     html.dark .seg-inactive { color: #8E8E93; }
@@ -288,10 +368,83 @@
     html.dark .rt-card { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08); }
     html.dark .rt-card.is-selected { background: rgba(255, 255, 255, 0.10); border-color: #FFFFFF; }
     html.dark .login-card { background: rgba(24, 24, 28, 0.96); box-shadow: 0 32px 70px -16px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.12); }
-    html.dark .bg-ink-900 { background-color: #F5F5F7 !important; color: #111113 !important; }
+    html.dark .bg-ink-900 { background-color: #F4F4F6 !important; color: #111113 !important; }
     html.dark .bg-ink-900.text-white { color: #111113 !important; }
+    html.dark .bg-ink-900.hover\:bg-black:hover { background-color: #E2E4E9 !important; color: #0B0B0D !important; }
+    /* Calm dark-mode row report button (avoid glaring white pills on every row) */
+    html.dark button[data-action="report"] {
+      background-color: #2A2A33 !important;
+      color: #F4F4F6 !important;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    html.dark button[data-action="report"]:hover {
+      background-color: #E07A1F !important;
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FFFFFF !important;
+    }
     html.dark pre.bg-ink-900 { background-color: #111114 !important; color: #E4E4E7 !important; }
+    /* Elevation Tier 3: Modals & Drawers */
+    html.dark [id$="Modal"] > div.bg-white,
+    html.dark #drilldownDrawer .drawer-panel {
+      background-color: #1C1C23 !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+    }
+    /* Inputs, Focus Glow, Checkboxes & Dark Scrollbars */
     html.dark input, html.dark textarea { color: #F5F5F7; }
+    html.dark input:not([type="checkbox"]):focus,
+    html.dark textarea:focus,
+    html.dark .focus\:bg-white:focus {
+      background-color: #25252E !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 0 0 3px rgba(224, 122, 31, 0.20) !important;
+    }
+    html.dark input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 5px;
+      display: inline-grid;
+      place-content: center;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    html.dark input[type="checkbox"]:hover {
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+    html.dark input[type="checkbox"]:checked,
+    html.dark input[type="checkbox"]:indeterminate {
+      background-color: #E07A1F;
+      border-color: #E07A1F;
+    }
+    html.dark input[type="checkbox"]:checked::before {
+      content: "";
+      width: 7px;
+      height: 4px;
+      border-left: 1.8px solid #FFFFFF;
+      border-bottom: 1.8px solid #FFFFFF;
+      transform: rotate(-45deg) translateY(-0.5px);
+    }
+    html.dark input[type="checkbox"]:indeterminate::before {
+      content: "";
+      width: 7px;
+      height: 1.8px;
+      background-color: #FFFFFF;
+      border-radius: 1px;
+    }
+    html.dark ::-webkit-scrollbar { width: 8px; height: 8px; }
+    html.dark ::-webkit-scrollbar-track { background: transparent; }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    html.dark ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.26);
+      background-clip: content-box;
+    }
 
     /* Animations */
     .drawer-panel { animation: slideInRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -576,8 +729,8 @@
       </div>
 
       <!-- Instagram Story-Style Admin Strip (Includes "내 업체" + All Admins + All Members) -->
-      <div id="adminMemberSection" class="surface-card rounded-3xl px-5 py-4 flex items-center justify-between gap-4">
-        <div id="memberStoryStrip" class="flex items-center gap-4 overflow-x-auto no-scrollbar py-0.5"></div>
+      <div id="adminMemberSection" class="surface-card rounded-3xl px-4 sm:px-5 py-3 flex items-center justify-between gap-4">
+        <div id="memberStoryStrip" class="flex items-center gap-4 overflow-x-auto no-scrollbar px-2 py-2"></div>
         <button type="button" id="copyTeamAlertBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink-50 hover:bg-ink-100 border border-black/[0.04] text-xs font-semibold text-ink-900 transition cursor-pointer shrink-0">
           <i data-lucide="bell" class="w-3.5 h-3.5 text-apple-red"></i>
           지연 요약 복사
@@ -648,12 +801,17 @@
         </div>
 
         <!-- Clickable Column Sort Header (Tablet & PC >= 768px) -->
-        <div id="overviewColHeader" class="hidden md:flex items-center justify-between gap-2 lg:gap-3 px-7 lg:px-9 py-2 border-b border-black/[0.04] bg-ink-50/40 text-[11px] font-semibold text-ink-400 select-none">
-          <div class="flex-1 min-w-0 flex items-center gap-2.5">
-            <input id="overviewSelectAllCb" type="checkbox" aria-label="현재 목록 전체 선택" class="w-3.5 h-3.5 rounded border-ink-300 accent-dv-500 cursor-pointer shrink-0" />
-            <button type="button" data-col-sort="name" class="col-sort-btn inline-flex items-center gap-1 hover:text-ink-900 transition cursor-pointer">
-              <span>업체</span><span class="col-sort-arrow text-[10px] opacity-40">⇅</span>
-            </button>
+        <div id="overviewColHeader" class="hidden md:flex items-center justify-between gap-3 px-6 lg:px-8 py-2.5 border-b border-black/[0.05] bg-ink-50/55 text-[11px] font-semibold text-ink-400 tracking-tight select-none">
+          <div class="flex-1 min-w-0 flex items-center gap-3">
+            <div class="w-[190px] lg:w-[230px] xl:w-[270px] shrink-0 flex items-center gap-2.5">
+              <input id="overviewSelectAllCb" type="checkbox" aria-label="현재 목록 전체 선택" class="w-3.5 h-3.5 rounded-[5px] border-ink-300 accent-dv-500 cursor-pointer shrink-0" />
+              <button type="button" data-col-sort="name" class="col-sort-btn inline-flex items-center gap-1 hover:text-ink-900 transition cursor-pointer">
+                <span>업체</span><span class="col-sort-arrow text-[10px] opacity-40">⇅</span>
+              </button>
+            </div>
+            <div class="hidden lg:flex flex-1 min-w-0 items-center text-ink-400">
+              <span>메모</span>
+            </div>
           </div>
           <div class="flex items-center gap-1.5 lg:gap-2 shrink-0">
             <button type="button" data-col-sort="reportDate" class="col-sort-btn w-[64px] lg:w-[88px] xl:w-[104px] inline-flex items-center justify-center gap-0.5 hover:text-ink-900 transition cursor-pointer whitespace-nowrap">
@@ -3079,34 +3237,48 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
             const shortD = d => d ? d.slice(5).replace('-', '.') : '-';
             const isSel = state.selectedClientIds.has(c.id);
+            const rawNote = (c.lastNote || '').trim();
+            const isAutoExcelNote = /^\d+월\s*광고비\s*(엑셀|파일)\s*(자동\s*)?등록/.test(rawNote);
+            const noteText = isAutoExcelNote ? '' : rawNote;
             return `
-              <div data-row-id="${c.id}" class="group flex flex-col md:flex-row md:items-center justify-between gap-2 lg:gap-3 px-3 py-3 md:py-2.5 rounded-2xl md:rounded-xl border border-black/[0.04] md:border-0 mb-1.5 md:mb-0 ${isSel ? 'bg-dv-50/70 ring-1 ring-dv-500/25' : 'bg-ink-50/35 md:bg-transparent hover:bg-ink-50/90'} transition-colors cursor-pointer ${c.isInactive ? 'opacity-55' : ''}">
-                <!-- Top (Mobile) / Left (Desktop): Checkbox + Client Title + Mobile Status Pill -->
-                <div class="min-w-0 flex-1 flex items-start md:items-center justify-between gap-2">
-                  <div class="min-w-0 flex-1 flex items-start md:items-center gap-2.5">
-                    <input type="checkbox" data-select-client="${c.id}" ${isSel ? 'checked' : ''} aria-label="${escapeHtml(c.name)} 선택" class="w-3.5 h-3.5 mt-0.5 md:mt-0 rounded border-ink-300 accent-dv-500 cursor-pointer shrink-0" />
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="font-semibold text-[13.5px] text-ink-900 group-hover:text-dv-600 transition-colors truncate">${escapeHtml(c.name)}</span>
-                        ${c.accountId ? `<button type="button" data-copy-id="${escapeHtml(c.accountId)}" class="hidden xl:inline-block text-[11px] font-mono text-ink-400 hover:text-ink-900 transition cursor-pointer shrink-0" title="네이버 ID 복사">${escapeHtml(c.accountId)}</button>` : ''}
-                      </div>
-                      <div class="md:hidden flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1 text-[10.5px] text-ink-400 tabular-nums">
-                        <span>보고 <strong class="text-ink-600 font-semibold">${shortD(c.lastReportDate)}</strong></span>
-                        <span>소통 <strong class="${c.lastCallDate ? 'text-amber-700 font-semibold' : 'text-ink-400'}">${shortD(c.lastCallDate)}</strong></span>
-                        <span>중간 <strong class="${c.lastMidDate ? 'text-teal-700 font-semibold' : 'text-ink-400'}">${shortD(c.lastMidDate)}</strong></span>
-                        <span class="text-ink-300">·</span>
-                        <span class="text-ink-500">${escapeHtml(ownerName)}</span>
+              <div data-row-id="${c.id}" class="group flex flex-col md:flex-row md:items-center justify-between gap-2 lg:gap-3 px-3 py-3 md:py-2.5 rounded-2xl md:rounded-xl border border-black/[0.04] md:border-0 mb-1.5 md:mb-0 ${isSel ? 'bg-dv-50/75 ring-1 ring-dv-500/25' : 'bg-ink-50/40 md:bg-transparent hover:bg-ink-50/85'} transition-colors cursor-pointer ${c.isInactive ? 'opacity-55' : ''}">
+                <!-- Top (Mobile) / Left (Desktop): Aligned Client + Dedicated Memo Column -->
+                <div class="min-w-0 flex-1 flex items-start md:items-center justify-between gap-2 lg:gap-3">
+                  <div class="min-w-0 flex-1 flex items-start md:items-center gap-3">
+                    <!-- Client Lockup (Fixed aligned width on md+) -->
+                    <div class="min-w-0 flex-1 md:flex-none md:w-[190px] lg:w-[230px] xl:w-[270px] flex items-start md:items-center gap-2.5">
+                      <input type="checkbox" data-select-client="${c.id}" ${isSel ? 'checked' : ''} aria-label="${escapeHtml(c.name)} 선택" class="w-3.5 h-3.5 mt-0.5 md:mt-0 rounded-[5px] border-ink-300 accent-dv-500 cursor-pointer shrink-0" />
+                      <div class="min-w-0 flex-1">
+                        <div class="font-semibold text-[13.5px] leading-snug text-ink-900 group-hover:text-dv-600 transition-colors truncate tracking-[-0.018em]">${escapeHtml(c.name)}</div>
+                        ${c.accountId ? `<button type="button" data-copy-id="${escapeHtml(c.accountId)}" class="hidden md:block text-[11px] text-ink-400 hover:text-ink-700 transition cursor-pointer truncate max-w-full text-left leading-tight mt-0.5" title="네이버 ID 복사: ${escapeHtml(c.accountId)}">${escapeHtml(c.accountId)}</button>` : ''}
+                        <div class="md:hidden flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1 text-[10.5px] text-ink-400 tabular-nums">
+                          <span>보고 <strong class="text-ink-700 font-semibold">${shortD(c.lastReportDate)}</strong></span>
+                          <span>소통 <strong class="${c.lastCallDate ? 'text-amber-700 font-semibold' : 'text-ink-400'}">${shortD(c.lastCallDate)}</strong></span>
+                          <span>중간 <strong class="${c.lastMidDate ? 'text-teal-700 font-semibold' : 'text-ink-400'}">${shortD(c.lastMidDate)}</strong></span>
+                          <span class="text-ink-300">·</span>
+                          <span class="text-ink-500">${escapeHtml(ownerName)}</span>
+                        </div>
+                        ${noteText ? `<div class="md:hidden mt-1.5 flex items-center gap-1.5 text-[11.5px] text-ink-600 min-w-0" title="${escapeHtml(noteText)}"><span class="w-1.5 h-1.5 rounded-full bg-dv-500 shrink-0"></span><span class="truncate">${escapeHtml(noteText)}</span></div>` : ''}
                       </div>
                     </div>
+
+                    <!-- Dedicated Aligned Memo Column (Desktop >= lg) -->
+                    <div class="hidden lg:flex flex-1 min-w-0 items-center pr-2">
+                      ${noteText
+                        ? `<button type="button" data-action="edit" data-id="${c.id}" class="inline-flex items-center gap-2 max-w-full px-2.5 py-1 rounded-lg text-left text-[12px] text-ink-700 hover:bg-white hover:shadow-2xs hover:ring-1 hover:ring-black/[0.06] transition cursor-pointer" title="${escapeHtml(noteText)}"><span class="w-1.5 h-1.5 rounded-full bg-dv-500/85 shrink-0"></span><span class="truncate">${escapeHtml(noteText)}</span></button>`
+                        : `<button type="button" data-action="edit" data-id="${c.id}" class="opacity-0 group-hover:opacity-100 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] text-ink-400 hover:text-ink-700 hover:bg-white/80 transition cursor-pointer">+ 메모</button>`
+                      }
+                    </div>
                   </div>
+
                   <span class="md:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap shrink-0 ${g.pillCls}">
                     <span class="w-1.5 h-1.5 rounded-full ${g.dotCls}"></span>${badgeText}
                   </span>
                 </div>
 
                 <!-- Center: 3 Aligned Date Columns (Tablet & PC >= 768px) -->
-                <div class="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0 text-[11px] lg:text-[11.5px] tabular-nums">
-                  <span class="w-[64px] lg:w-[88px] xl:w-[104px] text-center ${c.lastReportDate ? 'font-medium text-ink-900' : 'text-ink-200'}" title="최근 보고일: ${c.lastReportDate || '-'} (${recency})"><span class="lg:hidden">${shortD(c.lastReportDate)}</span><span class="hidden lg:inline">${c.lastReportDate || '-'}</span></span>
+                <div class="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0 text-[11.5px] tabular-nums">
+                  <span class="w-[64px] lg:w-[88px] xl:w-[104px] text-center ${c.lastReportDate ? 'font-medium text-ink-800' : 'text-ink-200'}" title="최근 보고일: ${c.lastReportDate || '-'} (${recency})"><span class="lg:hidden">${shortD(c.lastReportDate)}</span><span class="hidden lg:inline">${c.lastReportDate || '-'}</span></span>
                   <span class="w-[64px] lg:w-[88px] xl:w-[104px] text-center ${c.lastCallDate ? 'text-amber-700 font-medium' : 'text-ink-200'}" title="최근 소통일: ${c.lastCallDate || '-'}"><span class="lg:hidden">${shortD(c.lastCallDate)}</span><span class="hidden lg:inline">${c.lastCallDate || '-'}</span></span>
                   <span class="w-[72px] lg:w-[94px] xl:w-[110px] text-center ${c.lastMidDate ? 'text-teal-700 font-medium' : 'text-ink-200'}" title="최근 중간보고일: ${c.lastMidDate || '-'}"><span class="lg:hidden">${shortD(c.lastMidDate)}</span><span class="hidden lg:inline">${c.lastMidDate || '-'}</span></span>
                 </div>
@@ -3114,18 +3286,18 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 <!-- Bottom (Mobile) / Right (Desktop): Spend + Owner + Status + Actions -->
                 <div class="flex items-center justify-between md:justify-end gap-2 lg:gap-2.5 w-full md:w-auto pl-6 md:pl-0 pt-1.5 md:pt-0 border-t border-black/[0.04] md:border-0 shrink-0">
                   <div class="md:w-[78px] lg:w-[92px] xl:w-[104px] flex justify-start md:justify-end">${renderSpendBadge(c)}</div>
-                  <span class="hidden lg:inline-flex lg:w-[64px] xl:w-[76px] items-center justify-center gap-1 text-xs ${ownerIsAdmin ? 'text-ink-900 font-medium' : 'text-ink-600'} whitespace-nowrap truncate">
+                  <span class="hidden lg:inline-flex lg:w-[64px] xl:w-[76px] items-center justify-center gap-1 text-[12px] ${ownerIsAdmin ? 'text-ink-900 font-medium' : 'text-ink-600'} whitespace-nowrap truncate">
                     ${ownerIsAdmin ? '<span class="w-1.5 h-1.5 rounded-full bg-dv-500 shrink-0"></span>' : ''}<span class="truncate">${escapeHtml(ownerName)}</span>
                   </span>
                   <div class="hidden md:flex md:w-[74px] lg:w-[82px] justify-center">
-                    <span class="inline-flex items-center gap-1 px-2 lg:px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${g.pillCls}">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${g.pillCls}">
                       <span class="w-1.5 h-1.5 rounded-full ${g.dotCls}"></span>${badgeText}
                     </span>
                   </div>
                   <div class="inline-flex items-center justify-end gap-1 md:w-[118px] lg:w-[126px]">
-                    <button type="button" data-action="report" data-id="${c.id}" class="px-2.5 py-1 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">보고 완료</button>
-                    <button type="button" data-action="edit" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-100 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                    <button type="button" data-action="delete" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-action="report" data-id="${c.id}" class="px-2.5 py-1 rounded-full bg-ink-900 hover:bg-dv-600 text-white text-[11px] font-semibold transition cursor-pointer whitespace-nowrap shadow-2xs">보고 완료</button>
+                    <button type="button" data-action="edit" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 md:opacity-45 md:group-hover:opacity-100 hover:text-ink-900 hover:bg-ink-100 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-action="delete" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 md:opacity-45 md:group-hover:opacity-100 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                   </div>
                 </div>
               </div>
@@ -3150,7 +3322,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                   </button>
                 </div>
               </div>
-              <div class="${collapsed ? 'hidden' : 'space-y-0.5 border-t border-black/[0.04] pt-1.5'}">
+              <div class="${collapsed ? 'hidden' : 'border-t border-black/[0.05] pt-1 md:divide-y md:divide-black/[0.035]'}">
                 ${rowsHtml}
                 <button type="button" data-group-add="${g.key}" class="w-full flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs text-ink-400 hover:text-ink-900 hover:bg-ink-50/80 transition cursor-pointer">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -3326,7 +3498,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 </button>
                 <span class="text-xs font-medium text-ink-400 tabular-nums">${items.length}${sumSpend(items) > 0 ? ` · ${formatSpendCompact(sumSpend(items))}` : ''}</span>
               </div>
-              <div class="${collapsed ? 'hidden' : 'space-y-0.5 border-t border-black/[0.04] pt-1.5'}">
+              <div class="${collapsed ? 'hidden' : 'border-t border-black/[0.05] pt-1 md:divide-y md:divide-black/[0.035]'}">
                 ${rowsHtml}
               </div>
             </div>
@@ -5367,7 +5539,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 monthlySpend: Math.round(a.spend),
                 prevMonthlySpend: Math.round(a.prevSpend),
                 spendMonth: excelParsedPlan.spendMonthLabel,
-                lastNote: `${excelParsedPlan.spendMonthLabel} 광고비 파일 등록 (${formatSpendFull(a.spend)})`,
+                lastNote: '',
                 history: []
               };
               recordClientSpend(newClient, excelParsedPlan.spendMonthLabel, a.spend, a.prevSpend, excelParsedPlan.prevSpendMonthLabel);
@@ -5542,7 +5714,22 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           try { localStorage.setItem('dv_pwa_banner_dismissed', '1'); } catch (e) {}
         });
       }
-      const savedDark = (() => { try { return localStorage.getItem('dv_ad_team2_theme') === 'dark'; } catch (e) { return false; } })();
+      const themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      const savedDark = (() => {
+        try {
+          const saved = localStorage.getItem('dv_ad_team2_theme');
+          if (saved === 'dark') return true;
+          if (saved === 'light') return false;
+        } catch (e) {}
+        return Boolean(themeMedia && themeMedia.matches);
+      })();
+      if (themeMedia && themeMedia.addEventListener) {
+        themeMedia.addEventListener('change', e => {
+          try {
+            if (!localStorage.getItem('dv_ad_team2_theme')) applyTheme(e.matches);
+          } catch (err) {}
+        });
+      }
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         const next = !document.documentElement.classList.contains('dark');
         try { localStorage.setItem('dv_ad_team2_theme', next ? 'dark' : 'light'); } catch (e) {}
