@@ -401,10 +401,7 @@
           계속하기
         </button>
 
-        <div class="pt-4 border-t border-black/[0.06]">
-          <p class="text-[11px] text-ink-400 text-center mb-2.5">빠른 계정 선택</p>
-          <div id="demoAccountChips" class="grid grid-cols-3 gap-2 text-[11px]"></div>
-        </div>
+        <p class="text-[11px] text-ink-400 text-center pt-1">최초 로그인 초기 비밀번호는 0000입니다 · 로그인 후 상단 이름에서 변경 가능</p>
       </form>
     </div>
   </div>
@@ -641,6 +638,34 @@
             <span class="hidden sm:inline text-ink-400">정기 리포트는 별도 탭에서 관리</span>
           </div>
           <span id="filteredCountBadge" class="font-medium text-ink-600 tabular-nums shrink-0">0곳 표시</span>
+        </div>
+
+        <!-- Clickable Column Sort Header (Tablet & PC >= 768px) -->
+        <div id="overviewColHeader" class="hidden md:flex items-center justify-between gap-2 lg:gap-3 px-7 lg:px-9 py-2 border-b border-black/[0.04] bg-ink-50/40 text-[11px] font-semibold text-ink-400 select-none">
+          <div class="flex-1 min-w-0">
+            <button type="button" data-col-sort="name" class="col-sort-btn inline-flex items-center gap-1 hover:text-ink-900 transition cursor-pointer">
+              <span>업체</span><span class="col-sort-arrow text-[10px] opacity-40">⇅</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 lg:gap-2 shrink-0">
+            <button type="button" data-col-sort="reportDate" class="col-sort-btn w-[64px] lg:w-[86px] inline-flex items-center justify-center gap-0.5 hover:text-ink-900 transition cursor-pointer whitespace-nowrap">
+              <span>보고일</span><span class="col-sort-arrow text-[10px] opacity-40">⇅</span>
+            </button>
+            <button type="button" data-col-sort="callDate" class="col-sort-btn w-[64px] lg:w-[86px] inline-flex items-center justify-center gap-0.5 hover:text-ink-900 transition cursor-pointer whitespace-nowrap">
+              <span>소통일</span><span class="col-sort-arrow text-[10px] opacity-40">⇅</span>
+            </button>
+            <button type="button" data-col-sort="midDate" class="col-sort-btn w-[72px] lg:w-[92px] inline-flex items-center justify-center gap-0.5 hover:text-ink-900 transition cursor-pointer whitespace-nowrap">
+              <span>중간보고</span><span class="col-sort-arrow text-[10px] opacity-40">⇅</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 lg:gap-2.5 shrink-0">
+            <button type="button" data-col-sort="spend" class="col-sort-btn w-[78px] lg:w-[88px] inline-flex items-center justify-end gap-0.5 hover:text-ink-900 transition cursor-pointer whitespace-nowrap">
+              <span>광고비</span><span class="col-sort-arrow text-[10px] opacity-40">⇅</span>
+            </button>
+            <span class="hidden lg:inline-block w-[60px] text-center">담당</span>
+            <span class="w-[74px] lg:w-[82px] text-center">상태</span>
+            <span class="w-[118px] lg:w-[126px] text-right pr-1">액션</span>
+          </div>
         </div>
 
         <!-- Notion-Style Collapsible Grouped List (초과 / 임박 / 안정적 / 일시정지) -->
@@ -975,7 +1000,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label for="cmMonthlySpend" class="block text-xs font-medium text-ink-600 mb-1">전월 광고비 (원)</label>
-                  <input id="cmMonthlySpend" type="number" min="0" step="10000" placeholder="0" class="w-full px-3.5 py-2 text-xs font-mono bg-ink-50 rounded-xl text-ink-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/10" />
+                  <input id="cmMonthlySpend" type="number" min="0" step="1" placeholder="0" class="w-full px-3.5 py-2 text-xs font-mono bg-ink-50 rounded-xl text-ink-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/10" />
                 </div>
                 <div>
                   <label for="cmSpendMonth" class="block text-xs font-medium text-ink-600 mb-1">기준 월</label>
@@ -983,7 +1008,7 @@
                 </div>
                 <div>
                   <label for="cmPrevSpend" class="block text-xs font-medium text-ink-600 mb-1">이전 월 광고비 (원)</label>
-                  <input id="cmPrevSpend" type="number" min="0" step="10000" placeholder="선택 입력" class="w-full px-3.5 py-2 text-xs font-mono bg-ink-50 rounded-xl text-ink-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/10" />
+                  <input id="cmPrevSpend" type="number" min="0" step="1" placeholder="선택 입력" class="w-full px-3.5 py-2 text-xs font-mono bg-ink-50 rounded-xl text-ink-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/10" />
                 </div>
               </div>
             </div>
@@ -1158,6 +1183,9 @@ create policy "dv_team_state_all"
   for all
   using (true)
   with check (true);
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.dv_team_state to anon, authenticated;
 
 alter publication supabase_realtime add table public.dv_team_state;</pre>
 
@@ -1425,7 +1453,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div><label for="newClientMonthlySpend" class="block text-xs font-medium text-ink-600 mb-1">전월 광고비 (원)</label><input id="newClientMonthlySpend" type="number" min="0" step="10000" placeholder="예: 5000000" class="w-full px-3.5 py-2 text-xs font-mono bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+          <div><label for="newClientMonthlySpend" class="block text-xs font-medium text-ink-600 mb-1">전월 광고비 (원)</label><input id="newClientMonthlySpend" type="number" min="0" step="1" placeholder="예: 5000000" class="w-full px-3.5 py-2 text-xs font-mono bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
           <div><label for="newClientContact" class="block text-xs font-medium text-ink-600 mb-1">광고주 연락처</label><input id="newClientContact" type="text" placeholder="010-0000-0000" class="w-full px-3.5 py-2 text-xs bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
         </div>
 
@@ -1511,7 +1539,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div><label for="editClientMonthlySpend" class="block text-xs font-medium text-ink-600 mb-1">전월 광고비 (원)</label><input id="editClientMonthlySpend" type="number" min="0" step="10000" placeholder="예: 5000000" class="w-full px-3.5 py-2 text-xs font-mono bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
+          <div><label for="editClientMonthlySpend" class="block text-xs font-medium text-ink-600 mb-1">전월 광고비 (원)</label><input id="editClientMonthlySpend" type="number" min="0" step="1" placeholder="예: 5000000" class="w-full px-3.5 py-2 text-xs font-mono bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
           <div><label for="editClientContact" class="block text-xs font-medium text-ink-600 mb-1">광고주 연락처</label><input id="editClientContact" type="text" class="w-full px-3.5 py-2 text-xs bg-ink-50 rounded-xl focus:bg-white focus:outline-none" /></div>
         </div>
 
@@ -1527,9 +1555,14 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         </div>
 
         <div><label for="editClientNote" class="block text-xs font-medium text-ink-600 mb-1">최근 메모</label><textarea id="editClientNote" rows="2" class="w-full px-3.5 py-2 text-sm bg-ink-50 rounded-xl focus:bg-white focus:outline-none"></textarea></div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" data-close-modal="editClientModal" class="px-4 py-2 text-xs font-semibold text-ink-600 hover:bg-ink-50 rounded-full cursor-pointer">취소</button>
-          <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-ink-900 hover:bg-black rounded-full cursor-pointer">저장</button>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="editModalDeleteBtn" class="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold text-apple-red bg-rose-50 hover:bg-rose-100 rounded-full transition cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>업체 삭제
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" data-close-modal="editClientModal" class="px-4 py-2 text-xs font-semibold text-ink-600 hover:bg-ink-50 rounded-full cursor-pointer">취소</button>
+            <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-ink-900 hover:bg-black rounded-full cursor-pointer">저장</button>
+          </div>
         </div>
       </form>
     </div>
@@ -1732,6 +1765,27 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
     </div>
   </div>
 
+  <!-- ==================== MODAL: CONFIRM CLIENT DELETE ==================== -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="p-6 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-50 text-apple-red flex items-center justify-center shrink-0">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-ink-900">업체 삭제 확인</h3>
+            <p id="confirmDeleteDesc" class="text-xs text-ink-600 mt-1 leading-relaxed">선택한 업체를 삭제할까요?</p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="confirmDeleteModal" class="px-4 py-2 rounded-full bg-ink-50 hover:bg-ink-100 text-xs font-semibold text-ink-600 cursor-pointer transition">취소</button>
+          <button type="button" id="confirmDeleteExecuteBtn" class="px-5 py-2 rounded-full bg-apple-red hover:opacity-90 text-white text-xs font-semibold cursor-pointer transition">삭제하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 space-y-2 pointer-events-none"></div>
 
@@ -1768,10 +1822,15 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       const SORT_OPTIONS = [
         { value: 'spendDesc', label: '광고비 높은순' },
         { value: 'spendAsc', label: '광고비 낮은순' },
+        { value: 'reportDateDesc', label: '보고 날짜 최신순' },
+        { value: 'reportDateAsc', label: '보고 날짜 오래된순' },
+        { value: 'callDateDesc', label: '소통 날짜 최신순' },
+        { value: 'callDateAsc', label: '소통 날짜 오래된순' },
+        { value: 'midDateDesc', label: '중간보고 최신순' },
+        { value: 'midDateAsc', label: '중간보고 오래된순' },
         { value: 'overdueDesc', label: '지연순' },
-        { value: 'oldestFirst', label: '오래된순' },
-        { value: 'newestFirst', label: '최신순' },
-        { value: 'nameAsc', label: '이름순' }
+        { value: 'nameAsc', label: '이름 오름차순' },
+        { value: 'nameDesc', label: '이름 내림차순' }
       ];
 
       const MONTHLY_SORT_OPTIONS = [
@@ -1824,15 +1883,15 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       };
 
       const DEFAULT_ADMINS = {
-        lead: { id: 'lead', name: '팀장', role: '관리자', pin: '1234' },
-        senior: { id: 'senior', name: '주임', role: '관리자', pin: '1234' }
+        lead: { id: 'lead', name: '팀장', role: '관리자', pin: '0000' },
+        senior: { id: 'senior', name: '주임', role: '관리자', pin: '0000' }
       };
 
       const DEFAULT_MEMBERS = {
-        m1: { id: 'm1', name: '담당자 A', role: '팀원', pin: '1111' },
-        m2: { id: 'm2', name: '담당자 B', role: '팀원', pin: '2222' },
-        m3: { id: 'm3', name: '담당자 C', role: '팀원', pin: '3333' },
-        m4: { id: 'm4', name: '담당자 D', role: '팀원', pin: '4444' }
+        m1: { id: 'm1', name: '담당자 A', role: '팀원', pin: '0000' },
+        m2: { id: 'm2', name: '담당자 B', role: '팀원', pin: '0000' },
+        m3: { id: 'm3', name: '담당자 C', role: '팀원', pin: '0000' },
+        m4: { id: 'm4', name: '담당자 D', role: '팀원', pin: '0000' }
       };
 
       const DEFAULT_CLIENTS = [
@@ -2146,7 +2205,19 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         if (isPaused) status = 'paused';
         else if (daysSince > c.cycleDays) status = 'overdue';
         else if (daysSince >= Math.max(1, c.cycleDays - 2)) status = 'warning';
-        return { ...c, daysSince, nextReportDate, overdueDays, status, isLongOverdue: !isPaused && overdueDays >= 7, isPaused };
+
+        const hist = Array.isArray(c.history) ? c.history : [];
+        let lastCallDate = '';
+        let lastMidDate = '';
+        hist.forEach(h => {
+          if (!h || !h.date) return;
+          if (h.reportType === '02_call' && (!lastCallDate || h.date > lastCallDate)) lastCallDate = h.date;
+          if (h.reportType === '03_mid' && (!lastMidDate || h.date > lastMidDate)) lastMidDate = h.date;
+        });
+        if (!lastCallDate && c.reportType === '02_call' && c.lastReportDate) lastCallDate = c.lastReportDate;
+        if (!lastMidDate && c.reportType === '03_mid' && c.lastReportDate) lastMidDate = c.lastReportDate;
+
+        return { ...c, daysSince, nextReportDate, overdueDays, status, isLongOverdue: !isPaused && overdueDays >= 7, isPaused, lastCallDate, lastMidDate };
       }
 
       function matchesAdTypeTab(c, tab) {
@@ -2177,12 +2248,33 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             getOwnerName(c.ownerId).toLowerCase().includes(q)
           );
         }
+        const cmpDate = (da, db, dir) => {
+          const aEmpty = !da;
+          const bEmpty = !db;
+          if (aEmpty && bEmpty) return 0;
+          if (dir === 'desc') {
+            if (aEmpty) return 1;
+            if (bEmpty) return -1;
+            return db.localeCompare(da);
+          } else {
+            if (aEmpty) return -1;
+            if (bEmpty) return 1;
+            return da.localeCompare(db);
+          }
+        };
         list.sort((a, b) => {
           if (state.sortBy === 'spendDesc') return (Number(b.monthlySpend) || 0) - (Number(a.monthlySpend) || 0) || b.overdueDays - a.overdueDays;
           if (state.sortBy === 'spendAsc') return (Number(a.monthlySpend) || 0) - (Number(b.monthlySpend) || 0) || b.overdueDays - a.overdueDays;
+          if (state.sortBy === 'reportDateDesc') return cmpDate(a.lastReportDate, b.lastReportDate, 'desc') || a.name.localeCompare(b.name, 'ko');
+          if (state.sortBy === 'reportDateAsc') return cmpDate(a.lastReportDate, b.lastReportDate, 'asc') || a.name.localeCompare(b.name, 'ko');
+          if (state.sortBy === 'callDateDesc') return cmpDate(a.lastCallDate, b.lastCallDate, 'desc') || a.name.localeCompare(b.name, 'ko');
+          if (state.sortBy === 'callDateAsc') return cmpDate(a.lastCallDate, b.lastCallDate, 'asc') || a.name.localeCompare(b.name, 'ko');
+          if (state.sortBy === 'midDateDesc') return cmpDate(a.lastMidDate, b.lastMidDate, 'desc') || a.name.localeCompare(b.name, 'ko');
+          if (state.sortBy === 'midDateAsc') return cmpDate(a.lastMidDate, b.lastMidDate, 'asc') || a.name.localeCompare(b.name, 'ko');
           if (state.sortBy === 'overdueDesc') return b.overdueDays - a.overdueDays || b.daysSince - a.daysSince;
           if (state.sortBy === 'oldestFirst') return b.daysSince - a.daysSince;
           if (state.sortBy === 'newestFirst') return a.daysSince - b.daysSince;
+          if (state.sortBy === 'nameDesc') return b.name.localeCompare(a.name, 'ko');
           return a.name.localeCompare(b.name, 'ko');
         });
         return list;
@@ -2411,19 +2503,6 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
       function renderLoginUI() {
         syncCustomSelect('loginAccountSelect');
-        const selectedId = document.getElementById('loginAccountSelect').value;
-        const chips = document.getElementById('demoAccountChips');
-        if (chips) {
-          chips.innerHTML = getAllOwners().map(acc => {
-            const active = acc.id === selectedId;
-            return `
-              <button type="button" data-quick-login="${acc.id}" class="px-2 py-2 rounded-2xl border transition cursor-pointer text-center ${active ? 'bg-ink-900 text-white border-ink-900 shadow-xs' : 'bg-ink-50 hover:bg-ink-100 text-ink-900 border-black/[0.04]'}">
-                <div class="font-semibold truncate">${escapeHtml(acc.name)}</div>
-                <div class="text-[10px] tabular-nums ${active ? 'text-white/70' : 'text-ink-400'}">${escapeHtml(acc.pin)}</div>
-              </button>
-            `;
-          }).join('');
-        }
       }
 
       function renderHeaderAndAuth() {
@@ -2542,7 +2621,33 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         strip.innerHTML = html;
       }
 
+      function syncOverviewColHeaderArrows() {
+        const colMap = {
+          name: ['nameAsc', 'nameDesc'],
+          reportDate: ['reportDateAsc', 'reportDateDesc'],
+          callDate: ['callDateAsc', 'callDateDesc'],
+          midDate: ['midDateAsc', 'midDateDesc'],
+          spend: ['spendAsc', 'spendDesc']
+        };
+        document.querySelectorAll('#overviewColHeader .col-sort-btn').forEach(btn => {
+          const key = btn.dataset.colSort;
+          const [ascVal, descVal] = colMap[key] || [];
+          const arrow = btn.querySelector('.col-sort-arrow');
+          if (state.sortBy === descVal) {
+            btn.classList.add('text-ink-900', 'font-bold');
+            if (arrow) { arrow.textContent = '↓'; arrow.classList.remove('opacity-40'); arrow.classList.add('text-dv-600'); }
+          } else if (state.sortBy === ascVal) {
+            btn.classList.add('text-ink-900', 'font-bold');
+            if (arrow) { arrow.textContent = '↑'; arrow.classList.remove('opacity-40'); arrow.classList.add('text-dv-600'); }
+          } else {
+            btn.classList.remove('text-ink-900', 'font-bold');
+            if (arrow) { arrow.textContent = '⇅'; arrow.classList.add('opacity-40'); arrow.classList.remove('text-dv-600'); }
+          }
+        });
+      }
+
       function renderTable(filtered) {
+        syncOverviewColHeaderArrows();
         const container = document.getElementById('clientTableBody');
         const empty = document.getElementById('emptyTableState');
         document.getElementById('filteredCountBadge').textContent = `${filtered.length}곳 표시`;
@@ -2590,29 +2695,44 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               badgeText = left === 0 ? '오늘 마감' : `임박 D-${left}`;
             }
 
+            const shortD = d => d ? d.slice(5).replace('-', '.') : '-';
             return `
-              <div data-row-id="${c.id}" class="group flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-ink-50/90 transition-colors cursor-pointer ${c.isPaused ? 'opacity-55' : ''}">
-                <!-- Left: Client Title + AdType + Naver ID -->
-                <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span class="font-semibold text-[13.5px] text-ink-900 group-hover:text-dv-600 transition-colors truncate">${escapeHtml(c.name)}</span>
-                  
-                  ${c.accountId ? `<button type="button" data-copy-id="${escapeHtml(c.accountId)}" class="hidden md:inline-block text-[11px] font-mono text-ink-400 hover:text-ink-900 transition cursor-pointer shrink-0" title="네이버 ID 복사">${escapeHtml(c.accountId)}</button>` : ''}
+              <div data-row-id="${c.id}" class="group flex flex-wrap md:flex-nowrap items-center justify-between gap-2 lg:gap-3 px-3 py-2.5 rounded-xl hover:bg-ink-50/90 transition-colors cursor-pointer ${c.isPaused ? 'opacity-55' : ''}">
+                <!-- Left: Client Title + Naver ID + Mobile-only Compact Dates -->
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-semibold text-[13.5px] text-ink-900 group-hover:text-dv-600 transition-colors truncate">${escapeHtml(c.name)}</span>
+                    ${c.accountId ? `<button type="button" data-copy-id="${escapeHtml(c.accountId)}" class="hidden xl:inline-block text-[11px] font-mono text-ink-400 hover:text-ink-900 transition cursor-pointer shrink-0" title="네이버 ID 복사">${escapeHtml(c.accountId)}</button>` : ''}
+                  </div>
+                  <div class="md:hidden flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1 text-[10.5px] text-ink-400 tabular-nums">
+                    <span>보고 <strong class="text-ink-600 font-semibold">${shortD(c.lastReportDate)}</strong></span>
+                    <span>소통 <strong class="${c.lastCallDate ? 'text-amber-700 font-semibold' : 'text-ink-400'}">${shortD(c.lastCallDate)}</strong></span>
+                    <span>중간 <strong class="${c.lastMidDate ? 'text-teal-700 font-semibold' : 'text-ink-400'}">${shortD(c.lastMidDate)}</strong></span>
+                  </div>
                 </div>
 
-                <!-- Right: Notion-Style Property Strip -->
-                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0 ml-auto">
-                  ${renderSpendBadge(c)}
-                  <span class="hidden sm:inline-flex items-center gap-1 text-xs ${ownerIsAdmin ? 'text-ink-900 font-medium' : 'text-ink-600'} whitespace-nowrap">
-                    ${ownerIsAdmin ? '<span class="w-1.5 h-1.5 rounded-full bg-dv-500"></span>' : ''}${escapeHtml(ownerName)}
+                <!-- Center: 3 Aligned Date Columns (Tablet & PC >= 768px) -->
+                <div class="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0 text-[11px] lg:text-[11.5px] tabular-nums">
+                  <span class="w-[64px] lg:w-[86px] text-center font-medium text-ink-900" title="최근 보고일: ${c.lastReportDate || '-'} (${recency})"><span class="lg:hidden">${shortD(c.lastReportDate)}</span><span class="hidden lg:inline">${c.lastReportDate || '-'}</span></span>
+                  <span class="w-[64px] lg:w-[86px] text-center ${c.lastCallDate ? 'text-amber-700 font-medium' : 'text-ink-200'}" title="최근 소통일: ${c.lastCallDate || '-'}"><span class="lg:hidden">${shortD(c.lastCallDate)}</span><span class="hidden lg:inline">${c.lastCallDate || '-'}</span></span>
+                  <span class="w-[72px] lg:w-[92px] text-center ${c.lastMidDate ? 'text-teal-700 font-medium' : 'text-ink-200'}" title="최근 중간보고일: ${c.lastMidDate || '-'}"><span class="lg:hidden">${shortD(c.lastMidDate)}</span><span class="hidden lg:inline">${c.lastMidDate || '-'}</span></span>
+                </div>
+
+                <!-- Right: Spend + Owner + Status + Actions -->
+                <div class="flex items-center gap-2 lg:gap-2.5 shrink-0 ml-auto md:ml-0">
+                  <div class="md:w-[78px] lg:w-[88px] flex justify-end">${renderSpendBadge(c)}</div>
+                  <span class="hidden lg:inline-flex lg:w-[60px] items-center justify-center gap-1 text-xs ${ownerIsAdmin ? 'text-ink-900 font-medium' : 'text-ink-600'} whitespace-nowrap truncate">
+                    ${ownerIsAdmin ? '<span class="w-1.5 h-1.5 rounded-full bg-dv-500 shrink-0"></span>' : ''}<span class="truncate">${escapeHtml(ownerName)}</span>
                   </span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap ${rtPillCls}">${rt.compact}</span>
-                  <span class="text-xs text-ink-600 tabular-nums whitespace-nowrap" title="${c.lastReportDate} · 주기 ${c.cycleDays}일">${recency}</span>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${g.pillCls}">
-                    <span class="w-1.5 h-1.5 rounded-full ${g.dotCls}"></span>${badgeText}
-                  </span>
-                  <div class="inline-flex items-center gap-1 pl-1">
-                    <button type="button" data-action="report" data-id="${c.id}" class="px-3 py-1 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">보고 완료</button>
+                  <div class="md:w-[74px] lg:w-[82px] flex justify-center">
+                    <span class="inline-flex items-center gap-1 px-2 lg:px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${g.pillCls}">
+                      <span class="w-1.5 h-1.5 rounded-full ${g.dotCls}"></span>${badgeText}
+                    </span>
+                  </div>
+                  <div class="inline-flex items-center justify-end gap-1 md:w-[118px] lg:w-[126px]">
+                    <button type="button" data-action="report" data-id="${c.id}" class="px-2.5 py-1 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">보고 완료</button>
                     <button type="button" data-action="edit" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-100 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-action="delete" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                   </div>
                 </div>
               </div>
@@ -3187,12 +3307,15 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const owned = state.clients.filter(c => c.ownerId === a.id);
           const cnt = owned.length;
           const spendStr = sumSpend(owned) > 0 ? ` · ${formatSpendCompact(sumSpend(owned))}` : '';
-          const canDel = isAdmin() && !isSelf && adminCount > 1;
+          const canChange = isAdmin() && !isSelf && adminCount > 1;
           return `
             <div class="bg-ink-50 rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between text-[11px] text-ink-400">
-                <span class="tabular-nums">${escapeHtml(a.id)} · ${cnt}곳${spendStr} ${isSelf ? '· 현재' : ''}</span>
-                ${canDel ? `<button type="button" data-delete-admin="${a.id}" class="text-apple-red font-semibold cursor-pointer">삭제</button>` : ''}
+              <div class="flex items-center justify-between gap-2 text-[11px] text-ink-400">
+                <span class="tabular-nums truncate">${escapeHtml(a.id)} · ${cnt}곳${spendStr} ${isSelf ? '· 현재' : ''}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${canChange ? `<button type="button" data-demote-admin="${a.id}" class="px-2 py-0.5 rounded-full bg-white hover:bg-ink-100 text-ink-600 border border-black/[0.06] text-[10px] font-semibold transition cursor-pointer" title="담당자로 등급 변경">담당자로 ↓</button>` : ''}
+                  ${canChange ? `<button type="button" data-delete-admin="${a.id}" class="text-apple-red font-semibold cursor-pointer">삭제</button>` : ''}
+                </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <input data-admin-id="${a.id}" type="text" value="${escapeHtml(a.name)}" class="admin-rename-input px-3 py-1.5 text-xs bg-white rounded-xl focus:outline-none" />
@@ -3202,16 +3325,22 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           `;
         }).join('');
 
-        document.getElementById('memberRenameGrid').innerHTML = Object.values(state.members).map(m => {
+        const memberList = Object.values(state.members);
+        document.getElementById('memberRenameGrid').innerHTML = memberList.length === 0
+          ? `<div class="col-span-full py-6 text-center text-xs text-ink-400 bg-ink-50/60 rounded-2xl">등록된 담당자가 없습니다.</div>`
+          : memberList.map(m => {
           const owned = state.clients.filter(c => c.ownerId === m.id);
           const cnt = owned.length;
           const spendStr = sumSpend(owned) > 0 ? ` · ${formatSpendCompact(sumSpend(owned))}` : '';
-          const canDel = isAdmin() && memberCount > 1;
+          const canDel = isAdmin();
           return `
             <div class="bg-ink-50 rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between text-[11px] text-ink-400">
-                <span class="tabular-nums">${escapeHtml(m.id)} · ${cnt}곳${spendStr}</span>
-                ${canDel ? `<button type="button" data-delete-member="${m.id}" class="text-apple-red font-semibold cursor-pointer">삭제</button>` : ''}
+              <div class="flex items-center justify-between gap-2 text-[11px] text-ink-400">
+                <span class="tabular-nums truncate">${escapeHtml(m.id)} · ${cnt}곳${spendStr}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${isAdmin() ? `<button type="button" data-promote-member="${m.id}" class="px-2 py-0.5 rounded-full bg-dv-50 hover:bg-dv-100 text-dv-600 border border-dv-100 text-[10px] font-semibold transition cursor-pointer" title="관리자로 등급 승격">관리자로 ↑</button>` : ''}
+                  ${canDel ? `<button type="button" data-delete-member="${m.id}" class="text-apple-red font-semibold cursor-pointer">삭제</button>` : ''}
+                </div>
               </div>
               <input data-member-id="${m.id}" type="text" value="${escapeHtml(m.name)}" class="member-rename-input w-full px-3 py-1.5 text-xs bg-white rounded-xl focus:outline-none" />
               <input data-member-pin-id="${m.id}" type="text" inputmode="numeric" value="${escapeHtml(m.pin)}" class="member-pin-input w-full px-3 py-1.5 text-xs font-mono bg-white rounded-xl focus:outline-none" />
@@ -3446,16 +3575,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           showToast(`${acc.name}님 환영합니다`);
         });
 
-        document.getElementById('demoAccountChips').addEventListener('click', e => {
-          const btn = e.target.closest('[data-quick-login]');
-          if (!btn) return;
-          const acc = getAccount(btn.dataset.quickLogin);
-          if (!acc) return;
-          setCustomSelectValue('loginAccountSelect', acc.id, false);
-          document.getElementById('loginPinInput').value = acc.pin;
-          document.getElementById('loginErrorMsg').classList.add('hidden');
-          renderLoginUI();
-        });
+
 
         document.getElementById('logoutBtn').addEventListener('click', () => { state.isLoggedIn = false; renderAll(); showToast('로그아웃되었습니다'); });
 
@@ -3503,6 +3623,23 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         document.getElementById('reportTypeFilterSelect').addEventListener('change', e => { state.reportTypeFilter = e.target.value; renderTable(getFilteredClients()); });
         document.getElementById('searchInput').addEventListener('input', e => { state.searchQuery = e.target.value; renderTable(getFilteredClients()); });
         document.getElementById('sortSelect').addEventListener('change', e => { state.sortBy = e.target.value; renderTable(getFilteredClients()); });
+        document.getElementById('overviewColHeader').addEventListener('click', e => {
+          const btn = e.target.closest('[data-col-sort]');
+          if (!btn) return;
+          const col = btn.dataset.colSort;
+          const toggleMap = {
+            name: ['nameAsc', 'nameDesc'],
+            reportDate: ['reportDateDesc', 'reportDateAsc'],
+            callDate: ['callDateDesc', 'callDateAsc'],
+            midDate: ['midDateDesc', 'midDateAsc'],
+            spend: ['spendDesc', 'spendAsc']
+          };
+          const pair = toggleMap[col];
+          if (!pair) return;
+          state.sortBy = (state.sortBy === pair[0]) ? pair[1] : pair[0];
+          setCustomSelectValue('sortSelect', state.sortBy, false);
+          renderTable(getFilteredClients());
+        });
 
         document.getElementById('newClientCycle').addEventListener('change', e => document.getElementById('newClientCycleCustom').classList.toggle('hidden', e.target.value !== 'custom'));
         document.getElementById('editClientCycle').addEventListener('change', e => document.getElementById('editClientCycleCustom').classList.toggle('hidden', e.target.value !== 'custom'));
@@ -3527,6 +3664,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             e.stopPropagation();
             if (actBtn.dataset.action === 'report') openReportModal(actBtn.dataset.id);
             if (actBtn.dataset.action === 'edit') openEditModal(actBtn.dataset.id);
+          if (actBtn.dataset.action === 'delete') requestDeleteClient(actBtn.dataset.id);
             return;
           }
           const row = e.target.closest('[data-row-id]');
@@ -3638,12 +3776,42 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         document.getElementById('detailEditBtn').addEventListener('click', () => { const id = state.activeDetailId; closeModal('detailModal'); if (id) openEditModal(id); });
         document.getElementById('detailQuickReportBtn').addEventListener('click', () => { const id = state.activeDetailId; closeModal('detailModal'); if (id) openReportModal(id); });
-        document.getElementById('deleteClientBtn').addEventListener('click', () => {
-          const id = state.activeDetailId;
+        let pendingDeleteClientId = null;
+        function requestDeleteClient(id) {
           const target = state.clients.find(x => x.id === id);
-          if (!target || !canModifyClient(target)) return;
-          state.clients = state.clients.filter(x => x.id !== id);
-          saveState(); closeModal('detailModal'); renderAll(); showToast('삭제되었습니다');
+          if (!target || !canModifyClient(target)) { showToast('삭제 권한이 없습니다.', 'error'); return; }
+          pendingDeleteClientId = id;
+          document.getElementById('confirmDeleteDesc').textContent = `"${target.name}" 업체를 삭제할까요? 보고 이력과 정기 리포트 기록도 함께 제거됩니다.`;
+          openModal('confirmDeleteModal');
+        }
+        window.requestDeleteClient = requestDeleteClient;
+
+        document.getElementById('confirmDeleteExecuteBtn').addEventListener('click', () => {
+          if (!pendingDeleteClientId) return;
+          const target = state.clients.find(x => x.id === pendingDeleteClientId);
+          if (!target || !canModifyClient(target)) { closeModal('confirmDeleteModal'); return; }
+          state.clients = state.clients.filter(x => x.id !== pendingDeleteClientId);
+          if (state.cmSelectedId === pendingDeleteClientId) state.cmSelectedId = null;
+          if (state.activeDetailId === pendingDeleteClientId) state.activeDetailId = null;
+          Object.keys(state.monthlyReports || {}).forEach(ym => {
+            if (state.monthlyReports[ym]) delete state.monthlyReports[ym][pendingDeleteClientId];
+          });
+          pendingDeleteClientId = null;
+          saveState();
+          closeModal('confirmDeleteModal');
+          closeModal('detailModal');
+          closeModal('editClientModal');
+          renderAll();
+          showToast(`${target.name} 삭제되었습니다`);
+        });
+
+        document.getElementById('deleteClientBtn').addEventListener('click', () => {
+          if (state.activeDetailId) requestDeleteClient(state.activeDetailId);
+        });
+
+        document.getElementById('editModalDeleteBtn').addEventListener('click', () => {
+          const id = document.getElementById('editClientId').value;
+          if (id) requestDeleteClient(id);
         });
 
         // Client Management (업체관리) Tab Events
@@ -3715,14 +3883,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         });
 
         document.getElementById('cmDeleteBtn').addEventListener('click', () => {
-          const id = state.cmSelectedId;
-          const target = state.clients.find(x => x.id === id);
-          if (!target || !canModifyClient(target)) { showToast('삭제 권한이 없습니다.', 'error'); return; }
-          state.clients = state.clients.filter(x => x.id !== id);
-          state.cmSelectedId = null;
-          saveState();
-          renderAll();
-          showToast(`${target.name} 삭제되었습니다`);
+          if (state.cmSelectedId) requestDeleteClient(state.cmSelectedId);
         });
 
         document.getElementById('cmEditForm').addEventListener('submit', e => {
@@ -3912,8 +4073,20 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           saveState(); renderAll(); showToast(`${name} 담당자 추가됨`);
         });
         document.getElementById('adminRenameGrid').addEventListener('click', e => {
+          if (!isAdmin()) return;
+          const demoteBtn = e.target.closest('[data-demote-admin]');
+          if (demoteBtn) {
+            const id = demoteBtn.dataset.demoteAdmin;
+            if (id === state.currentUser || Object.keys(state.admins).length <= 1) return;
+            const acc = state.admins[id];
+            if (!acc) return;
+            state.members[id] = { id: acc.id, name: acc.name, role: '팀원', pin: acc.pin };
+            delete state.admins[id];
+            saveState(); renderAll(); showToast(`${acc.name}님이 담당자로 변경되었습니다`);
+            return;
+          }
           const btn = e.target.closest('[data-delete-admin]');
-          if (!btn || !isAdmin()) return;
+          if (!btn) return;
           const id = btn.dataset.deleteAdmin;
           if (id === state.currentUser || Object.keys(state.admins).length <= 1) return;
           let moved = 0;
@@ -3923,13 +4096,24 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           saveState(); renderAll(); showToast(moved > 0 ? `관리자 삭제 · 업체 ${moved}건 이관` : '관리자 삭제됨');
         });
         document.getElementById('memberRenameGrid').addEventListener('click', e => {
+          if (!isAdmin()) return;
+          const promoteBtn = e.target.closest('[data-promote-member]');
+          if (promoteBtn) {
+            const id = promoteBtn.dataset.promoteMember;
+            const acc = state.members[id];
+            if (!acc) return;
+            state.admins[id] = { id: acc.id, name: acc.name, role: '관리자', pin: acc.pin };
+            delete state.members[id];
+            saveState(); renderAll(); showToast(`${acc.name}님이 관리자로 승격되었습니다`);
+            return;
+          }
           const btn = e.target.closest('[data-delete-member]');
-          if (!btn || !isAdmin()) return;
+          if (!btn) return;
           const id = btn.dataset.deleteMember;
           const rem = Object.keys(state.members).filter(k => k !== id);
-          if (rem.length === 0) return;
+          const fallbackOwner = rem.length > 0 ? rem[0] : state.currentUser;
           let moved = 0;
-          state.clients.forEach(c => { if (c.ownerId === id) { c.ownerId = rem[0]; moved++; } });
+          state.clients.forEach(c => { if (c.ownerId === id) { c.ownerId = fallbackOwner; moved++; } });
           delete state.members[id];
           if (state.memberFilter === id) state.memberFilter = 'all';
           saveState(); renderAll(); showToast(moved > 0 ? `삭제됨 · 업체 ${moved}건 이관` : '담당자 삭제됨');
