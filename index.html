@@ -4210,6 +4210,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       function isAdminId(id) { return Boolean(state.admins[id]); }
       function isAdmin() { return isAdminId(state.currentUser); }
       function canModifyClient(c) { return Boolean(c && (isAdmin() || c.ownerId === state.currentUser)); }
+      function isOwnClient(c) { return Boolean(c && c.ownerId === state.currentUser); }
+      function isOwnNote(n) { return Boolean(n && n.ownerId === state.currentUser); }
 
       function sanitizeClientRecord(c) {
         const rawHist = Array.isArray(c.history) ? c.history : [];
@@ -5229,7 +5231,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                     </span>
                   </div>
                   <div class="inline-flex items-center justify-end gap-1 md:w-[118px] lg:w-[126px]">
-                    <button type="button" data-action="report" data-id="${c.id}" class="px-2.5 py-1 rounded-full bg-ink-900 hover:bg-dv-600 text-white text-[11px] font-semibold transition cursor-pointer whitespace-nowrap shadow-2xs">보고 완료</button>
+                    ${isOwnClient(c) ? `<button type="button" data-action="report" data-id="${c.id}" class="px-2.5 py-1 rounded-full bg-ink-900 hover:bg-dv-600 text-white text-[11px] font-semibold transition cursor-pointer whitespace-nowrap shadow-2xs">보고 완료</button>` : `<span class="px-2 py-0.5 rounded-full bg-ink-100/80 text-ink-400 text-[10.5px] font-medium whitespace-nowrap" title="담당자 본인만 보고 완료 가능">열람 전용</span>`}
                     <button type="button" data-action="edit" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 md:opacity-45 md:group-hover:opacity-100 hover:text-ink-900 hover:bg-ink-100 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                     <button type="button" data-action="delete" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 md:opacity-45 md:group-hover:opacity-100 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                   </div>
@@ -5386,9 +5388,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             const entry = getMonthlyEntry(ym, c.id);
             const ownerName = getOwnerName(c.ownerId);
             const ownerIsAdmin = isAdminId(c.ownerId);
+            const ownMonthly = isOwnClient(c);
             const dateLabel = entry.status === 'sent' && entry.sentDate ? `${entry.sentDate} 전송` : entry.status === 'drafting' ? '작성 중' : '미전송';
             const sentDateControl = entry.status === 'sent'
-              ? `<input type="date" data-monthly-date="${c.id}" value="${escapeHtml(entry.sentDate || TODAY_STR)}" title="리포트 전송일 변경" class="px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold tabular-nums cursor-pointer focus:outline-none" />`
+              ? (ownMonthly
+                  ? `<input type="date" data-monthly-date="${c.id}" value="${escapeHtml(entry.sentDate || TODAY_STR)}" title="리포트 전송일 변경" class="px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold tabular-nums cursor-pointer focus:outline-none" />`
+                  : `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold tabular-nums whitespace-nowrap" title="담당자 본인만 변경 가능">${escapeHtml(entry.sentDate || TODAY_STR)} 전송</span>`)
               : `<span class="text-[11px] tabular-nums whitespace-nowrap text-ink-400">${dateLabel}</span>`;
 
             return `
@@ -5410,10 +5415,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                     ${ownerIsAdmin ? '<span class="w-1.5 h-1.5 rounded-full bg-dv-500"></span>' : ''}${escapeHtml(ownerName)}
                   </span>
                   <div class="hidden sm:flex items-center">${sentDateControl}</div>
-                  <div class="grid grid-cols-3 sm:inline-flex w-full sm:w-auto seg-track text-[11px] font-semibold">
-                    <button type="button" data-monthly-set="${c.id}:none" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full transition cursor-pointer whitespace-nowrap ${entry.status === 'none' ? 'seg-active text-apple-red' : 'seg-inactive'}">미작성</button>
-                    <button type="button" data-monthly-set="${c.id}:drafting" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full transition cursor-pointer whitespace-nowrap ${entry.status === 'drafting' ? 'seg-active text-dv-600' : 'seg-inactive'}">작성 중</button>
-                    <button type="button" data-monthly-set="${c.id}:sent" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full transition cursor-pointer whitespace-nowrap ${entry.status === 'sent' ? 'seg-active text-emerald-700' : 'seg-inactive'}">전송 완료</button>
+                  <div class="grid grid-cols-3 sm:inline-flex w-full sm:w-auto seg-track text-[11px] font-semibold ${ownMonthly ? '' : 'opacity-75'}" ${ownMonthly ? '' : 'title="담당자 본인만 변경 가능"'}>
+                    <button type="button" ${ownMonthly ? `data-monthly-set="${c.id}:none"` : 'disabled'} class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full transition ${ownMonthly ? 'cursor-pointer' : 'cursor-not-allowed'} whitespace-nowrap ${entry.status === 'none' ? 'seg-active text-apple-red' : 'seg-inactive'}">미작성</button>
+                    <button type="button" ${ownMonthly ? `data-monthly-set="${c.id}:drafting"` : 'disabled'} class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full transition ${ownMonthly ? 'cursor-pointer' : 'cursor-not-allowed'} whitespace-nowrap ${entry.status === 'drafting' ? 'seg-active text-dv-600' : 'seg-inactive'}">작성 중</button>
+                    <button type="button" ${ownMonthly ? `data-monthly-set="${c.id}:sent"` : 'disabled'} class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full transition ${ownMonthly ? 'cursor-pointer' : 'cursor-not-allowed'} whitespace-nowrap ${entry.status === 'sent' ? 'seg-active text-emerald-700' : 'seg-inactive'}">전송 완료</button>
                   </div>
                 </div>
               </div>
@@ -5468,7 +5473,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       function addCalNote({ date, title, clientName = '', category = 'adjust' }) {
         const cleanTitle = String(title || '').trim();
         if (!cleanTitle || !date) return;
-        const targetOwner = (isAdmin() && state.memberFilter !== 'all') ? state.memberFilter : ((isAdmin() && briefingTeamOwnerFilter !== 'all') ? briefingTeamOwnerFilter : state.currentUser);
+        const targetOwner = state.currentUser;
         const next = [
           {
             id: 'cn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -5485,17 +5490,23 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         setCalNotes(next);
       }
       function toggleCalNoteDone(noteId) {
+        const target = getCalNotes().find(n => n.id === noteId);
+        if (!isOwnNote(target)) { showToast('본인 일정만 완료 처리할 수 있습니다.', 'error'); return; }
         const next = getCalNotes().map(n => n.id === noteId ? { ...n, done: !n.done } : n);
         setCalNotes(next);
         renderAll();
       }
       function deleteCalNote(noteId) {
+        const target = getCalNotes().find(n => n.id === noteId);
+        if (!isOwnNote(target)) { showToast('본인 일정만 삭제할 수 있습니다.', 'error'); return; }
         const next = getCalNotes().filter(n => n.id !== noteId);
         setCalNotes(next);
         renderAll();
         showToast('일정이 삭제되었습니다');
       }
       function postponeCalNote(noteId, days = 1) {
+        const target = getCalNotes().find(n => n.id === noteId);
+        if (!isOwnNote(target)) { showToast('본인 일정만 미룰 수 있습니다.', 'error'); return; }
         let movedTo = '';
         let isToTomorrow = false;
         const next = getCalNotes().map(n => {
@@ -5512,6 +5523,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
       function rescheduleCalNote(noteId, newDate) {
         if (!newDate || !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return;
+        const target = getCalNotes().find(n => n.id === noteId);
+        if (!isOwnNote(target)) { showToast('본인 일정만 변경할 수 있습니다.', 'error'); return; }
         let found = false;
         const next = getCalNotes().map(n => {
           if (n.id !== noteId) return n;
@@ -5543,6 +5556,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       let editingCalNoteId = null;
       function updateCalNote(noteId, patch) {
         const list = getCalNotes();
+        const target = list.find(item => item.id === noteId);
+        if (!isOwnNote(target)) { editingCalNoteId = null; showToast('본인 일정만 수정할 수 있습니다.', 'error'); return; }
         const next = list.map(item => item.id === noteId ? { ...item, ...patch } : item);
         setCalNotes(next);
         editingCalNoteId = null;
@@ -5564,7 +5579,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           : (isFuture
             ? `<button type="button" data-jump-cal-date="${escapeHtml(n.date)}" class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10.5px] font-semibold tabular-nums shrink-0 hover:opacity-80 transition cursor-pointer" title="캘린더에서 보기">${daysAhead === 1 ? '내일' : `D-${daysAhead}`} · ${n.date.slice(5)}</button>`
             : `<button type="button" data-jump-cal-date="${escapeHtml(n.date)}" class="px-2 py-0.5 rounded-full bg-ink-100/80 text-ink-600 text-[10.5px] font-semibold tabular-nums shrink-0 hover:opacity-80 transition cursor-pointer" title="캘린더에서 보기">오늘</button>`);
-        if (editingCalNoteId === n.id) {
+        const ownNote = isOwnNote(n);
+        if (editingCalNoteId === n.id && ownNote) {
           return `
             <form data-edit-cal-note-form="${escapeHtml(n.id)}" class="agenda-item-row ${fullWidth ? 'lg:col-span-2' : ''} flex flex-wrap items-center gap-2 py-2" style="--agenda-accent:${accent}">
               <select name="category" class="px-2 py-1.5 rounded-lg bg-white border border-black/[0.1] text-[11.5px] font-semibold text-ink-800 outline-none focus:border-dv-500">
@@ -5584,7 +5600,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         return `
           <div class="agenda-item-row ${n.done ? 'is-done' : ''} ${fullWidth ? 'lg:col-span-2' : ''} group flex items-center justify-between gap-3" style="--agenda-accent:${accent}">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <input type="checkbox" data-toggle-cal-note="${escapeHtml(n.id)}" ${n.done ? 'checked' : ''} aria-label="완료 표시" class="w-4 h-4 rounded-[5px] border-ink-300 accent-dv-500 cursor-pointer shrink-0" />
+              <input type="checkbox" ${ownNote ? `data-toggle-cal-note="${escapeHtml(n.id)}"` : 'disabled'} ${n.done ? 'checked' : ''} aria-label="완료 표시" title="${ownNote ? '완료 표시' : '본인 일정만 완료 체크 가능'}" class="w-4 h-4 rounded-[5px] border-ink-300 accent-dv-500 ${ownNote ? 'cursor-pointer' : 'cursor-not-allowed opacity-55'} shrink-0" />
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${cat.chipCls}">
                 <span class="w-1.5 h-1.5 rounded-full ${cat.dotCls}"></span>${cat.label}
               </span>
@@ -5594,11 +5610,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${(isAdmin() && !hideOwnerLabel) ? `<span class="hidden sm:inline text-[11px] font-medium text-ink-400 mr-1">${escapeHtml(getOwnerName(n.ownerId))}</span>` : ''}
-              ${!n.done ? `<button type="button" data-postpone-cal-note="${escapeHtml(n.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ink-50 hover:bg-dv-50 border border-black/[0.06] text-[11px] font-semibold text-ink-600 hover:text-dv-600 transition cursor-pointer" title="${isFuture ? '하루 뒤로 미루기' : '내일로 미루기'}">${isFuture ? '+1일' : '내일로'}</button><button type="button" data-reschedule-cal-note="${escapeHtml(n.id)}" data-reschedule-date="${escapeHtml(n.date)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ink-50 hover:bg-violet-50 border border-black/[0.06] text-[11px] font-semibold text-ink-600 hover:text-violet-700 transition cursor-pointer" title="다른 날짜로 일정 변경">일정 변경</button>` : ''}
+              ${ownNote ? `${!n.done ? `<button type="button" data-postpone-cal-note="${escapeHtml(n.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ink-50 hover:bg-dv-50 border border-black/[0.06] text-[11px] font-semibold text-ink-600 hover:text-dv-600 transition cursor-pointer" title="${isFuture ? '하루 뒤로 미루기' : '내일로 미루기'}">${isFuture ? '+1일' : '내일로'}</button><button type="button" data-reschedule-cal-note="${escapeHtml(n.id)}" data-reschedule-date="${escapeHtml(n.date)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ink-50 hover:bg-violet-50 border border-black/[0.06] text-[11px] font-semibold text-ink-600 hover:text-violet-700 transition cursor-pointer" title="다른 날짜로 일정 변경">일정 변경</button>` : ''}
               <button type="button" data-edit-cal-note="${escapeHtml(n.id)}" class="p-1 rounded-full text-ink-400 hover:text-dv-600 hover:bg-dv-50 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
               <button type="button" data-delete-cal-note="${escapeHtml(n.id)}" class="p-1.5 rounded-full text-ink-400 sm:opacity-50 sm:group-hover:opacity-100 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
+              </button>` : `<span class="px-2 py-0.5 rounded-full bg-ink-100/80 text-ink-400 text-[10px] font-medium" title="작성자 본인만 수정 가능">열람 전용</span>`}
             </div>
           </div>
         `;
@@ -6650,6 +6666,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               type: 'due',
               clientId: c.id,
               clientName: c.name,
+              ownerId: c.ownerId,
               ownerName,
               monthlySpend: c.monthlySpend,
               prevMonthlySpend: c.prevMonthlySpend,
@@ -6692,6 +6709,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             pushEv(n.date, {
               type: 'note',
               noteId: n.id,
+              ownerId: n.ownerId,
               done: Boolean(n.done),
               clientName: n.clientName || n.title,
               title: n.title,
@@ -6819,11 +6837,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         } else {
           panel.innerHTML = dayEvs.map(ev => {
             if (ev.type === 'note') {
+              const ownCalNote = ev.ownerId === state.currentUser;
               return `
                 <div class="p-3.5 rounded-2xl bg-ink-50/85 border border-black/[0.05] space-y-1.5 ${ev.done ? 'opacity-60' : ''}">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                      <input type="checkbox" data-toggle-cal-note="${escapeHtml(ev.noteId)}" ${ev.done ? 'checked' : ''} aria-label="완료 표시" class="w-3.5 h-3.5 mt-0.5 rounded-[5px] border-ink-300 accent-dv-500 cursor-pointer shrink-0" />
+                      <input type="checkbox" ${ownCalNote ? `data-toggle-cal-note="${escapeHtml(ev.noteId)}"` : 'disabled'} ${ev.done ? 'checked' : ''} aria-label="완료 표시" title="${ownCalNote ? '완료 표시' : '본인 일정만 완료 체크 가능'}" class="w-3.5 h-3.5 mt-0.5 rounded-[5px] border-ink-300 accent-dv-500 ${ownCalNote ? 'cursor-pointer' : 'cursor-not-allowed opacity-55'} shrink-0" />
                       <div class="min-w-0 flex-1">
                         <div class="flex items-center flex-wrap gap-1.5">
                           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${ev.chipCls}">
@@ -6836,10 +6855,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                       </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                      ${!ev.done ? `<button type="button" data-postpone-cal-note="${escapeHtml(ev.noteId)}" class="px-2 py-0.5 rounded-full bg-white hover:bg-dv-50 border border-black/[0.07] text-[10px] font-semibold text-ink-600 hover:text-dv-600 transition cursor-pointer" title="${selDate <= TODAY_STR ? '내일로 미루기' : '하루 뒤로 미루기'}">${selDate <= TODAY_STR ? '내일로' : '+1일'}</button><button type="button" data-reschedule-cal-note="${escapeHtml(ev.noteId)}" data-reschedule-date="${escapeHtml(selDate)}" class="px-2 py-0.5 rounded-full bg-white hover:bg-violet-50 border border-black/[0.07] text-[10px] font-semibold text-ink-600 hover:text-violet-700 transition cursor-pointer" title="다른 날짜로 일정 변경">일정 변경</button>` : ''}
+                      ${ownCalNote ? `${!ev.done ? `<button type="button" data-postpone-cal-note="${escapeHtml(ev.noteId)}" class="px-2 py-0.5 rounded-full bg-white hover:bg-dv-50 border border-black/[0.07] text-[10px] font-semibold text-ink-600 hover:text-dv-600 transition cursor-pointer" title="${selDate <= TODAY_STR ? '내일로 미루기' : '하루 뒤로 미루기'}">${selDate <= TODAY_STR ? '내일로' : '+1일'}</button><button type="button" data-reschedule-cal-note="${escapeHtml(ev.noteId)}" data-reschedule-date="${escapeHtml(selDate)}" class="px-2 py-0.5 rounded-full bg-white hover:bg-violet-50 border border-black/[0.07] text-[10px] font-semibold text-ink-600 hover:text-violet-700 transition cursor-pointer" title="다른 날짜로 일정 변경">일정 변경</button>` : ''}
                       <button type="button" data-delete-cal-note="${escapeHtml(ev.noteId)}" class="p-1 rounded-full text-ink-400 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      </button>
+                      </button>` : `<span class="px-2 py-0.5 rounded-full bg-ink-100/80 text-ink-400 text-[10px] font-medium">열람 전용</span>`}
                     </div>
                   </div>
                 </div>
@@ -6860,7 +6879,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-cal-detail="${ev.clientId}" class="px-2.5 py-1 rounded-full bg-white border border-black/[0.07] hover:bg-ink-100 text-[10px] font-semibold text-ink-900 cursor-pointer">상세</button>
-                    ${ev.type === 'due' ? `<button type="button" data-cal-report="${ev.clientId}" class="px-2.5 py-1 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[10px] font-semibold cursor-pointer">보고 완료</button>` : ''}
+                    ${(ev.type === 'due' && ev.ownerId === state.currentUser) ? `<button type="button" data-cal-report="${ev.clientId}" class="px-2.5 py-1 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[10px] font-semibold cursor-pointer">보고 완료</button>` : ''}
                   </div>
                 </div>
                 <p class="text-[11px] text-ink-600 leading-relaxed">${escapeHtml(ev.note)}</p>
@@ -6953,9 +6972,21 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           cCustom.value = String(c.cycleDays);
         }
 
-        document.getElementById('cmLastDate').value = c.lastReportDate || '';
+        const ownCm = isOwnClient(raw);
+        const cmQrBtn = document.getElementById('cmQuickReportBtn');
+        if (cmQrBtn) cmQrBtn.classList.toggle('hidden', !ownCm);
+        const cmDateEl = document.getElementById('cmLastDate');
+        const cmNoteEl = document.getElementById('cmNote');
+        cmDateEl.value = c.lastReportDate || '';
+        cmDateEl.disabled = !ownCm;
+        cmDateEl.classList.toggle('opacity-60', !ownCm);
+        cmDateEl.classList.toggle('cursor-not-allowed', !ownCm);
+        cmDateEl.title = ownCm ? '' : '담당자 본인만 최근 보고일을 변경할 수 있습니다';
         setSegmentedValue('cmContract', c.contractStatus === 'transferred' ? 'transferred' : (c.contractStatus === 'paused' ? 'paused' : 'active'));
-        document.getElementById('cmNote').value = c.lastNote || '';
+        cmNoteEl.value = c.lastNote || '';
+        cmNoteEl.disabled = !ownCm;
+        cmNoteEl.classList.toggle('opacity-60', !ownCm);
+        cmNoteEl.title = ownCm ? '' : '담당자 본인만 소통 메모를 수정할 수 있습니다';
 
         const hist = Array.isArray(c.history) && c.history.length > 0 ? c.history.slice(0, 3) : (c.lastReportDate ? [{ date: c.lastReportDate, reportType: c.reportType, note: c.lastNote || '기록 없음' }] : []);
         document.getElementById('cmHistoryPreview').innerHTML = hist.length > 0 ? hist.map(h => `
@@ -7250,7 +7281,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                     </span>
                   </div>
                 </div>
-                <button type="button" data-drawer-action="report" data-id="${c.id}" class="px-3 py-1.5 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[11px] font-semibold transition cursor-pointer shrink-0">보고 완료</button>
+                ${isOwnClient(c) ? `<button type="button" data-drawer-action="report" data-id="${c.id}" class="px-3 py-1.5 rounded-full bg-ink-900 hover:bg-dv-500 text-white text-[11px] font-semibold transition cursor-pointer shrink-0">보고 완료</button>` : `<span class="px-2.5 py-1 rounded-full bg-ink-100 text-ink-400 text-[10.5px] font-medium shrink-0">열람 전용</span>`}
               </div>
               <p class="text-xs text-ink-600 bg-ink-50 rounded-xl px-3 py-2">${escapeHtml(c.lastNote || '메모 없음')}</p>
             </div>
@@ -7273,6 +7304,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       function openReportModal(id) {
         const c = state.clients.find(x => x.id === id);
         if (!c) return;
+        if (!isOwnClient(c)) { showToast('담당자 본인만 보고 완료 처리할 수 있습니다.', 'error'); return; }
         document.getElementById('reportClientId').value = c.id;
         document.getElementById('reportClientTitle').textContent = c.name;
         setReportCardValue(c.reportType || '02_call');
@@ -7305,9 +7337,19 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           cCustom.classList.remove('hidden');
           cCustom.value = String(c.cycleDays);
         }
-        document.getElementById('editClientLastDate').value = c.lastReportDate;
+        const ownEdit = isOwnClient(c);
+        const editDateEl = document.getElementById('editClientLastDate');
+        const editNoteEl = document.getElementById('editClientNote');
+        editDateEl.value = c.lastReportDate;
+        editDateEl.disabled = !ownEdit;
+        editDateEl.classList.toggle('opacity-60', !ownEdit);
+        editDateEl.classList.toggle('cursor-not-allowed', !ownEdit);
+        editDateEl.title = ownEdit ? '' : '담당자 본인만 최근 보고일을 변경할 수 있습니다';
         setSegmentedValue('editClientContract', c.contractStatus === 'transferred' ? 'transferred' : (c.contractStatus === 'paused' ? 'paused' : 'active'));
-        document.getElementById('editClientNote').value = c.lastNote || '';
+        editNoteEl.value = c.lastNote || '';
+        editNoteEl.disabled = !ownEdit;
+        editNoteEl.classList.toggle('opacity-60', !ownEdit);
+        editNoteEl.title = ownEdit ? '' : '담당자 본인만 소통 메모를 수정할 수 있습니다';
         openModal('editClientModal');
         if (window.lucide) lucide.createIcons();
       }
@@ -7335,6 +7377,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             <p class="text-ink-600 leading-relaxed">${escapeHtml(h.note)}</p>
           </div>
         `).join('') : '<div class="p-4 rounded-2xl bg-ink-50 text-xs text-ink-400 text-center">아직 보고 기록이 없습니다.</div>';
+        const dqrBtn = document.getElementById('detailQuickReportBtn');
+        if (dqrBtn) dqrBtn.classList.toggle('hidden', !isOwnClient(raw));
         openModal('detailModal');
       }
 
@@ -8343,7 +8387,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         document.getElementById('reportForm').addEventListener('submit', e => {
           e.preventDefault();
           const c = state.clients.find(x => x.id === document.getElementById('reportClientId').value);
-          if (!c) return;
+          if (!c || !isOwnClient(c)) { showToast('담당자 본인만 보고 완료 처리할 수 있습니다.', 'error'); return; }
           const date = document.getElementById('reportDateInput').value;
           const reportType = document.getElementById('reportTypeInput').value;
           const note = document.getElementById('reportNoteInput').value.trim();
@@ -8410,9 +8454,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           c.reportType = document.getElementById('editClientReportType').value;
           const cv = document.getElementById('editClientCycle').value;
           c.cycleDays = cv === 'custom' ? (parseInt(document.getElementById('editClientCycleCustom').value, 10) || 14) : (parseInt(cv, 10) || 14);
-          c.lastReportDate = document.getElementById('editClientLastDate').value;
+          if (isOwnClient(c)) {
+            c.lastReportDate = document.getElementById('editClientLastDate').value;
+            c.lastNote = document.getElementById('editClientNote').value.trim();
+          }
           c.contractStatus = document.getElementById('editClientContract').value;
-          c.lastNote = document.getElementById('editClientNote').value.trim();
           saveState(); closeModal('editClientModal'); renderAll(); showToast('수정되었습니다');
         });
 
@@ -8590,9 +8636,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           c.reportType = document.getElementById('cmReportType').value;
           const cv = document.getElementById('cmCycle').value;
           c.cycleDays = cv === 'custom' ? (parseInt(document.getElementById('cmCycleCustom').value, 10) || 14) : (parseInt(cv, 10) || 14);
-          c.lastReportDate = document.getElementById('cmLastDate').value;
+          if (isOwnClient(c)) {
+            c.lastReportDate = document.getElementById('cmLastDate').value;
+            c.lastNote = document.getElementById('cmNote').value.trim();
+          }
           c.contractStatus = document.getElementById('cmContract').value;
-          c.lastNote = document.getElementById('cmNote').value.trim();
 
           saveState();
           renderAll();
@@ -8633,6 +8681,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const setBtn = e.target.closest('[data-monthly-set]');
           if (setBtn) {
             const [cid, status] = setBtn.dataset.monthlySet.split(':');
+            const targetClient = state.clients.find(x => x.id === cid);
+            if (!isOwnClient(targetClient)) { showToast('담당자 본인만 정기 리포트 발송 상태를 변경할 수 있습니다.', 'error'); return; }
             const entry = getMonthlyEntry(state.selectedMonth, cid);
             const targetDate = document.getElementById('monthlyDefaultSentDate')?.value || TODAY_STR;
             entry.status = status;
@@ -8648,6 +8698,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const dtInput = e.target.closest('[data-monthly-date]');
           if (!dtInput) return;
           const cid = dtInput.dataset.monthlyDate;
+          const targetClient = state.clients.find(x => x.id === cid);
+          if (!isOwnClient(targetClient)) { showToast('담당자 본인만 전송일을 변경할 수 있습니다.', 'error'); renderMonthlyTab(); return; }
           const newDate = dtInput.value;
           if (!newDate) return;
           const entry = getMonthlyEntry(state.selectedMonth, cid);
@@ -8661,7 +8713,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const targetDate = document.getElementById('monthlyDefaultSentDate')?.value || TODAY_STR;
           const ym = state.selectedMonth;
           const activeList = getTabVisibleClients().filter(c => !c.isInactive);
-          const scoped = (isAdmin() && state.memberFilter !== 'all') ? activeList.filter(c => c.ownerId === state.memberFilter) : activeList;
+          const scoped = activeList.filter(c => isOwnClient(c));
           let cnt = 0;
           scoped.forEach(c => {
             const entry = getMonthlyEntry(ym, c.id);
