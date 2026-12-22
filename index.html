@@ -1229,6 +1229,502 @@
       background: rgba(226, 232, 240, 0.16);
     }
 
+
+    /* ==================== MIDNIGHT SLATE EXECUTIVE DARK MODE (UNIFIED OVERHAUL) ==================== */
+    /* 4-Tier Depth: #161B24 Canvas -> #1E2431 Card -> #262E3E Elevated/Row/Input -> #313B4F Active */
+    html.dark {
+      color-scheme: dark;
+      --canvas: #161B24;
+      --surface: #1E2431;
+      --surface-subtle: #262E3E;
+      --hairline: rgba(148, 163, 184, 0.14);
+      --ink-primary: #F8FAFC;
+      --ink-secondary: #CBD5E1;
+      --ink-muted: #94A3B8;
+    }
+
+    html.dark body {
+      background-color: #161B24 !important;
+      background-image:
+        radial-gradient(ellipse 68% 36% at 18% -8%, rgba(245, 130, 32, 0.085), transparent 62%),
+        radial-gradient(ellipse 56% 34% at 84% -6%, rgba(99, 102, 241, 0.10), transparent 60%),
+        radial-gradient(ellipse 46% 28% at 50% 102%, rgba(56, 189, 248, 0.05), transparent 62%) !important;
+      color: #F1F5F9 !important;
+    }
+
+    /* Tier 1: Frosted Glass Header, Primary Cards & Bento KPIs */
+    html.dark .glass-header {
+      background: rgba(22, 27, 36, 0.86) !important;
+      border-bottom-color: rgba(148, 163, 184, 0.14) !important;
+      box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.03) !important;
+    }
+    html.dark .mobile-bottom-nav {
+      background: rgba(24, 30, 41, 0.92) !important;
+      border-top-color: rgba(148, 163, 184, 0.16) !important;
+      box-shadow: 0 -10px 28px -12px rgba(0, 0, 0, 0.65) !important;
+    }
+    html.dark .surface-card,
+    html.dark .briefing-hero-card {
+      background: #1E2431 !important;
+      border-color: rgba(148, 163, 184, 0.14) !important;
+      box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    }
+    html.dark .bento-kpi {
+      background: linear-gradient(180deg, #232A39 0%, #1D2330 100%) !important;
+      border-color: rgba(148, 163, 184, 0.15) !important;
+      box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.055) !important;
+    }
+    html.dark .bento-kpi:hover {
+      border-color: rgba(148, 163, 184, 0.28) !important;
+      box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Briefing Hero Wash — Both Daily Mode AND Team Mode (Fix Specificity!) */
+    html.dark .briefing-header-wash {
+      background: linear-gradient(125deg, rgba(245, 130, 32, 0.14) 0%, rgba(245, 130, 32, 0.04) 38%, rgba(30, 36, 49, 0.96) 72%, rgba(99, 102, 241, 0.10) 100%) !important;
+      border-bottom-color: rgba(148, 163, 184, 0.12) !important;
+    }
+    html.dark .briefing-hero-card.is-team-mode .briefing-header-wash,
+    html.dark .briefing-header-wash.is-team-mode {
+      background: linear-gradient(125deg, rgba(99, 102, 241, 0.18) 0%, rgba(99, 102, 241, 0.06) 38%, rgba(30, 36, 49, 0.96) 72%, rgba(245, 130, 32, 0.08) 100%) !important;
+      border-bottom-color: rgba(148, 163, 184, 0.12) !important;
+    }
+    html.dark .briefing-stat-chip,
+    html.dark .briefing-ambient-pill {
+      background: rgba(38, 46, 62, 0.88) !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+      color: #F1F5F9 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    }
+
+    /* Agenda Rows — Active & Completed (Fixes White-on-White .is-done Bug!) */
+    html.dark .agenda-item-row {
+      background: #252D3D !important;
+      border-color: rgba(148, 163, 184, 0.13) !important;
+    }
+    html.dark .agenda-item-row:hover {
+      background: #2C3548 !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+      box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55) !important;
+    }
+    html.dark .agenda-item-row.is-done {
+      background: rgba(30, 36, 49, 0.65) !important;
+      border-color: rgba(148, 163, 184, 0.09) !important;
+      opacity: 0.68 !important;
+    }
+
+    /* Top Bento Nav Tabs — Fixes Invisible Dark Title on Inactive Tabs! */
+    html.dark .nav-card-tab .nav-card-title {
+      color: #E2E8F0 !important;
+    }
+    html.dark .nav-card-tab .nav-card-metric {
+      color: #94A3B8 !important;
+    }
+    html.dark .nav-card-tab.nav-pill-inactive {
+      background: #1E2431 !important;
+      border-color: rgba(148, 163, 184, 0.14) !important;
+      color: #CBD5E1 !important;
+      box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    }
+    html.dark .nav-card-tab.nav-pill-inactive:hover {
+      background: #262E3E !important;
+      border-color: rgba(148, 163, 184, 0.28) !important;
+    }
+    html.dark .nav-card-tab.nav-pill-inactive:hover .nav-card-title {
+      color: #F8FAFC !important;
+    }
+    html.dark .nav-card-tab.nav-pill-active {
+      background: linear-gradient(180deg, #303B50 0%, #252E40 100%) !important;
+      border-color: rgba(148, 163, 184, 0.48) !important;
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+      color: #F8FAFC !important;
+    }
+    html.dark .nav-card-tab.nav-pill-active .nav-card-title { color: #FFFFFF !important; }
+    html.dark .nav-card-tab.nav-pill-active .nav-card-metric { color: #CBD5E1 !important; }
+    html.dark .nav-card-tab.nav-pill-active .nav-card-metric .text-apple-red { color: #FDA4AF !important; }
+    html.dark .nav-card-tab.nav-pill-active .nav-card-metric .text-dv-600 { color: #FDBA74 !important; }
+    html.dark .nav-card-tab.nav-pill-active .nav-card-icon {
+      background: linear-gradient(180deg, #526685 0%, #3E4F6B 100%) !important;
+      color: #FFFFFF !important;
+    }
+    html.dark .nav-card-tab.nav-pill-active::after {
+      background: linear-gradient(90deg, #94A3B8 0%, #E2E8F0 100%) !important;
+      box-shadow: 0 0 8px rgba(148, 163, 184, 0.38) !important;
+    }
+    /* Non-Card Active Nav Pills (Never Pure White!) */
+    html.dark .nav-pill-active:not(.nav-card-tab) {
+      background: linear-gradient(180deg, #435574 0%, #33425C 100%) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+      box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.50) !important;
+    }
+    html.dark .nav-pill-inactive:not(.nav-card-tab) {
+      color: #94A3B8 !important;
+    }
+    html.dark .nav-pill-inactive:not(.nav-card-tab):hover {
+      color: #F8FAFC !important;
+      background: rgba(148, 163, 184, 0.12) !important;
+    }
+
+    /* Sleek Primary Action Buttons (.bg-ink-900) — Kills Glaring White Brick Inversion! */
+    html.dark .bg-ink-900 {
+      background: linear-gradient(180deg, #425472 0%, #33425B 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+    html.dark .bg-ink-900 *,
+    html.dark .bg-ink-900.text-white {
+      color: #FFFFFF !important;
+    }
+    html.dark .bg-ink-900:hover,
+    html.dark .bg-ink-900.hover\:bg-black:hover,
+    html.dark .bg-ink-900.hover\:bg-ink-800:hover {
+      background: linear-gradient(180deg, #4D6285 0%, #3D4F6D 100%) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(148, 163, 184, 0.42) !important;
+    }
+    html.dark pre.bg-ink-900 {
+      background: #12161F !important;
+      color: #E2E8F0 !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      box-shadow: none !important;
+    }
+    html.dark pre.bg-ink-900 * { color: #E2E8F0 !important; }
+    html.dark button[data-action="report"] {
+      background: #2C3649 !important;
+      color: #F1F5F9 !important;
+      border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    }
+    html.dark button[data-action="report"]:hover {
+      background: #E07A1F !important;
+      border-color: rgba(251, 146, 60, 0.50) !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Elevated Popovers, Date Pickers, Dropdowns, Modals & Drawers */
+    html.dark .briefing-weather-pop,
+    html.dark #globalAppleDatePopover,
+    html.dark #noteReschedulePopover,
+    html.dark #overviewQuickDatePopover,
+    html.dark .apple-date-popover,
+    html.dark .apple-select-menu,
+    html.dark .cal-client-popover,
+    html.dark [id$="Modal"] > div,
+    html.dark [id$="Drawer"] > div,
+    html.dark #drilldownDrawer .drawer-panel {
+      background: #212837 !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+      color: #F1F5F9 !important;
+      box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+    html.dark .apple-select-trigger[aria-expanded="true"] {
+      background: #2C3548 !important;
+      border-color: rgba(148, 163, 184, 0.40) !important;
+      color: #F8FAFC !important;
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.16) !important;
+    }
+    html.dark .apple-select-option,
+    html.dark .cal-client-opt {
+      color: #E2E8F0 !important;
+    }
+    html.dark .apple-select-option:hover,
+    html.dark .cal-client-opt:hover,
+    html.dark .cal-client-opt.is-highlighted {
+      background: rgba(148, 163, 184, 0.14) !important;
+      color: #FFFFFF !important;
+    }
+    html.dark .apple-select-option.is-selected,
+    html.dark .cal-client-opt.is-selected {
+      background: rgba(245, 130, 32, 0.20) !important;
+      color: #FDBA74 !important;
+    }
+    html.dark .rt-card {
+      background: #262E3E !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      color: #E2E8F0 !important;
+    }
+    html.dark .rt-card:hover {
+      background: #2E384B !important;
+      border-color: rgba(148, 163, 184, 0.28) !important;
+    }
+    html.dark .rt-card.is-selected {
+      background: #313C52 !important;
+      border-color: rgba(148, 163, 184, 0.55) !important;
+      color: #FFFFFF !important;
+    }
+    html.dark .gdate-day-btn,
+    html.dark .apple-date-day {
+      color: #E2E8F0 !important;
+    }
+    html.dark .gdate-day-btn.is-other-month,
+    html.dark .apple-date-day.is-other-month {
+      color: #64748B !important;
+    }
+    html.dark .gdate-day-btn.is-sun,
+    html.dark .apple-date-day.is-sun { color: #FDA4AF !important; }
+    html.dark .gdate-day-btn.is-sat,
+    html.dark .apple-date-day.is-sat { color: #93C5FD !important; }
+    html.dark .gdate-day-btn.is-selected,
+    html.dark .apple-date-day.is-selected,
+    html.dark .mini-cal-day.is-selected,
+    html.dark .brand-pill-active {
+      background: linear-gradient(180deg, #526787 0%, #3E506C 100%) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+      box-shadow: 0 4px 14px -3px rgba(0, 0, 0, 0.55) !important;
+    }
+    html.dark .movers-owner-active {
+      background: linear-gradient(180deg, #313C52 0%, #273042 100%) !important;
+      border-color: rgba(148, 163, 184, 0.48) !important;
+      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(148, 163, 184, 0.20) !important;
+    }
+
+    /* Comprehensive Light/Pastel Background Overrides — ZERO Bright White Boxes in Dark Mode */
+    html.dark .bg-white,
+    html.dark .bg-white\/95,
+    html.dark .bg-white\/90,
+    html.dark .bg-white\/85,
+    html.dark .bg-white\/80,
+    html.dark .bg-white\/50 {
+      background-color: #252D3D !important;
+    }
+    html.dark .bg-ink-50,
+    html.dark .bg-ink-50\/90,
+    html.dark .bg-ink-50\/85,
+    html.dark .bg-ink-50\/80,
+    html.dark .bg-ink-50\/75,
+    html.dark .bg-ink-50\/70,
+    html.dark .bg-ink-50\/60,
+    html.dark .bg-ink-50\/55,
+    html.dark .bg-ink-50\/50,
+    html.dark .bg-ink-50\/45,
+    html.dark .bg-ink-50\/40,
+    html.dark .bg-ink-50\/35,
+    html.dark .bg-ink-50\/30 {
+      background-color: rgba(41, 50, 67, 0.72) !important;
+    }
+    html.dark .bg-ink-100,
+    html.dark .bg-ink-100\/90,
+    html.dark .bg-ink-100\/85,
+    html.dark .bg-ink-100\/80,
+    html.dark .bg-ink-100\/70,
+    html.dark .bg-slate-100 {
+      background-color: #2E384B !important;
+    }
+    html.dark .bg-ink-200,
+    html.dark .bg-ink-200\/80 {
+      background-color: #38445B !important;
+    }
+    html.dark .bg-black\/\[0\.025\],
+    html.dark .bg-black\/\[0\.03\],
+    html.dark .bg-black\/\[0\.04\],
+    html.dark .bg-black\/\[0\.06\],
+    html.dark .bg-black\/\[0\.08\],
+    html.dark .bg-black\/\[0\.09\] {
+      background-color: rgba(148, 163, 184, 0.12) !important;
+    }
+    html.dark .hover\:bg-white:hover,
+    html.dark .hover\:bg-white\/80:hover,
+    html.dark .hover\:bg-ink-50:hover,
+    html.dark .hover\:bg-ink-50\/40:hover,
+    html.dark .hover\:bg-ink-50\/60:hover,
+    html.dark .hover\:bg-ink-50\/70:hover,
+    html.dark .hover\:bg-ink-50\/80:hover,
+    html.dark .hover\:bg-ink-50\/85:hover,
+    html.dark .hover\:bg-ink-50\/90:hover,
+    html.dark .hover\:bg-ink-100:hover,
+    html.dark .hover\:bg-ink-100\/70:hover,
+    html.dark .hover\:bg-ink-100\/80:hover,
+    html.dark .hover\:bg-ink-100\/90:hover,
+    html.dark .hover\:bg-ink-200:hover,
+    html.dark .hover\:bg-black\/\[0\.08\]:hover {
+      background-color: #344056 !important;
+    }
+
+    /* Comprehensive Semantic Pastel Background Overrides */
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/70,
+    html.dark .bg-emerald-100\/80,
+    html.dark .hover\:bg-emerald-50:hover,
+    html.dark .hover\:bg-emerald-100\/80:hover {
+      background-color: rgba(16, 185, 129, 0.17) !important;
+      border-color: rgba(52, 211, 153, 0.28) !important;
+    }
+    html.dark .bg-rose-50,
+    html.dark .bg-rose-50\/70,
+    html.dark .bg-rose-100,
+    html.dark .bg-rose-200\/70,
+    html.dark .bg-red-50,
+    html.dark .hover\:bg-rose-50:hover,
+    html.dark .hover\:bg-rose-100:hover {
+      background-color: rgba(244, 63, 94, 0.17) !important;
+      border-color: rgba(251, 113, 133, 0.28) !important;
+    }
+    html.dark .bg-violet-50,
+    html.dark .bg-violet-50\/40,
+    html.dark .bg-violet-100,
+    html.dark .hover\:bg-violet-50:hover {
+      background-color: rgba(139, 92, 246, 0.19) !important;
+      border-color: rgba(167, 139, 250, 0.30) !important;
+    }
+    html.dark .bg-indigo-50 {
+      background-color: rgba(99, 102, 241, 0.18) !important;
+      border-color: rgba(129, 140, 248, 0.30) !important;
+    }
+    html.dark .bg-sky-50,
+    html.dark .bg-sky-50\/70,
+    html.dark .bg-cyan-50 {
+      background-color: rgba(14, 165, 233, 0.17) !important;
+      border-color: rgba(56, 189, 248, 0.28) !important;
+    }
+    html.dark .bg-teal-50 {
+      background-color: rgba(20, 184, 166, 0.17) !important;
+      border-color: rgba(45, 212, 191, 0.28) !important;
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.17) !important;
+      border-color: rgba(251, 191, 36, 0.28) !important;
+    }
+    html.dark .bg-dv-50,
+    html.dark .bg-dv-50\/40,
+    html.dark .bg-dv-50\/60,
+    html.dark .bg-dv-50\/70,
+    html.dark .bg-dv-50\/75,
+    html.dark .bg-dv-50\/80,
+    html.dark .bg-dv-50\/90,
+    html.dark .bg-dv-100,
+    html.dark .hover\:bg-dv-50:hover,
+    html.dark .hover\:bg-dv-50\/40:hover,
+    html.dark .hover\:bg-dv-100:hover {
+      background-color: rgba(245, 130, 32, 0.18) !important;
+      border-color: rgba(251, 146, 60, 0.30) !important;
+    }
+
+    /* Crisp Hairlines, Borders & Dividers */
+    html.dark .border-black\/\[0\.04\],
+    html.dark .border-black\/\[0\.045\],
+    html.dark .border-black\/\[0\.05\],
+    html.dark .border-black\/\[0\.055\],
+    html.dark .border-black\/\[0\.06\],
+    html.dark .border-black\/\[0\.07\],
+    html.dark .border-black\/\[0\.075\],
+    html.dark .border-black\/\[0\.08\],
+    html.dark .border-black\/\[0\.1\],
+    html.dark .border-black\/\[0\.14\],
+    html.dark .border-ink-200,
+    html.dark .border-ink-300 {
+      border-color: rgba(148, 163, 184, 0.15) !important;
+    }
+    html.dark .hover\:border-black\/\[0\.14\]:hover,
+    html.dark .hover\:border-black\/\[0\.16\]:hover {
+      border-color: rgba(148, 163, 184, 0.32) !important;
+    }
+    html.dark .border-emerald-200\/60,
+    html.dark .border-emerald-200\/70 { border-color: rgba(52, 211, 153, 0.28) !important; }
+    html.dark .border-rose-200\/60,
+    html.dark .border-rose-200\/80,
+    html.dark .border-red-200\/60 { border-color: rgba(251, 113, 133, 0.28) !important; }
+    html.dark .border-sky-200\/60,
+    html.dark .border-sky-200\/70 { border-color: rgba(56, 189, 248, 0.28) !important; }
+    html.dark .border-violet-200,
+    html.dark .border-violet-200\/80 { border-color: rgba(167, 139, 250, 0.30) !important; }
+    html.dark .border-dv-100,
+    html.dark .border-dv-200,
+    html.dark .border-dv-200\/70 { border-color: rgba(251, 146, 60, 0.30) !important; }
+    html.dark .divide-black\/\[0\.04\] > :not([hidden]) ~ :not([hidden]),
+    html.dark .divide-black\/\[0\.05\] > :not([hidden]) ~ :not([hidden]),
+    html.dark .md\:divide-black\/\[0\.035\] > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(148, 163, 184, 0.11) !important;
+    }
+    html.dark .ring-white { --tw-ring-color: #1E2431 !important; }
+
+    /* Universal High-Legibility Text Contrast (WCAG AA+ on Midnight Slate) */
+    html.dark .text-ink-900,
+    html.dark .text-slate-900 { color: #F8FAFC !important; }
+    html.dark .text-ink-800,
+    html.dark .text-slate-800 { color: #E2E8F0 !important; }
+    html.dark .text-ink-700,
+    html.dark .text-slate-700 { color: #CBD5E1 !important; }
+    html.dark .text-ink-600,
+    html.dark .text-slate-600 { color: #B6C2D4 !important; }
+    html.dark .text-ink-500,
+    html.dark .text-slate-500 { color: #9EACC0 !important; }
+    html.dark .text-ink-400,
+    html.dark .text-slate-400 { color: #94A3B8 !important; }
+    html.dark .text-ink-300 { color: #8595AB !important; }
+    html.dark .text-ink-200 { color: #78889F !important; }
+    html.dark .hover\:text-ink-900:hover,
+    html.dark .hover\:text-ink-700:hover,
+    html.dark .hover\:text-ink-600:hover { color: #FFFFFF !important; }
+
+    /* Luminous Semantic Text Colors */
+    html.dark .text-emerald-700, html.dark .text-emerald-600, html.dark .hover\:text-emerald-700:hover { color: #6EE7B7 !important; }
+    html.dark .text-teal-700 { color: #5EEAD4 !important; }
+    html.dark .text-rose-700, html.dark .text-rose-600, html.dark .text-rose-500, html.dark .text-rose-500\/80, html.dark .text-apple-red { color: #FDA4AF !important; }
+    html.dark .text-violet-700, html.dark .text-violet-600, html.dark .text-violet-500, html.dark .hover\:text-violet-600:hover, html.dark .hover\:text-violet-700:hover { color: #DDD6FE !important; }
+    html.dark .text-indigo-700, html.dark .text-indigo-600, html.dark .text-indigo-500, html.dark .hover\:text-indigo-600:hover { color: #C7D2FE !important; }
+    html.dark .text-sky-700, html.dark .text-sky-600, html.dark .text-sky-500, html.dark .text-blue-600, html.dark .text-blue-500, html.dark .text-blue-500\/80 { color: #7DD3FC !important; }
+    html.dark .text-amber-700, html.dark .text-amber-600, html.dark .text-amber-500 { color: #FCD34D !important; }
+    html.dark .text-dv-700, html.dark .text-dv-600, html.dark .text-dv-500, html.dark .hover\:text-dv-600:hover { color: #FDBA74 !important; }
+
+    /* Segmented Controls, Tables, Inputs & Login Screen */
+    html.dark .seg-track {
+      background: rgba(15, 20, 30, 0.58) !important;
+      border: 1px solid rgba(148, 163, 184, 0.12) !important;
+    }
+    html.dark .seg-active {
+      background: #334056 !important;
+      color: #F8FAFC !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    }
+    html.dark .seg-inactive { color: #94A3B8 !important; }
+    html.dark .seg-inactive:hover { color: #F8FAFC !important; }
+    html.dark table thead th {
+      color: #94A3B8 !important;
+    }
+    html.dark table tbody tr:hover {
+      background-color: rgba(148, 163, 184, 0.08) !important;
+    }
+    html.dark input[type="text"],
+    html.dark input[type="password"],
+    html.dark input[type="url"],
+    html.dark input[type="number"],
+    html.dark input[type="date"],
+    html.dark textarea,
+    html.dark select {
+      background-color: #283142 !important;
+      color: #F8FAFC !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+    }
+    html.dark input:not([type="checkbox"]):focus,
+    html.dark textarea:focus,
+    html.dark select:focus,
+    html.dark .focus\:bg-white:focus {
+      background-color: #2E384C !important;
+      border-color: rgba(148, 163, 184, 0.42) !important;
+      box-shadow: 0 0 0 3px rgba(245, 130, 32, 0.20) !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #8595AB !important;
+    }
+    html.dark #overviewQuickNoteForm {
+      background: #1A202C !important;
+      border-top-color: rgba(148, 163, 184, 0.12) !important;
+    }
+    html.dark #loginScreen {
+      background-color: #161B24 !important;
+      background-image:
+        radial-gradient(ellipse 60% 42% at 50% 18%, rgba(245, 130, 32, 0.10), transparent 65%),
+        radial-gradient(ellipse 46% 36% at 82% 84%, rgba(99, 102, 241, 0.10), transparent 60%) !important;
+    }
+    html.dark .login-card {
+      background: rgba(30, 36, 49, 0.96) !important;
+      border: 1px solid rgba(148, 163, 184, 0.18) !important;
+      box-shadow: 0 32px 70px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1290,10 +1786,6 @@
 
         <!-- Right Minimal Controls -->
         <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-          <button id="pwaInstallHeaderBtn" type="button" title="모바일·PC 앱으로 설치" class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-ink-50 hover:bg-ink-100 border border-black/[0.05] text-[11px] font-semibold text-ink-900 transition cursor-pointer">
-            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-dv-500"></i>
-            <span>앱 설치</span>
-          </button>
           <button type="button" data-tab="integration" title="자동 연동 설정" aria-label="자동 연동 설정" class="nav-tab nav-pill-inactive p-1.5 sm:p-2 rounded-full transition cursor-pointer">
             <i data-lucide="workflow" class="w-4 h-4"></i>
           </button>
