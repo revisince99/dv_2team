@@ -7547,6 +7547,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               <div class="flex items-center justify-between gap-2 text-[11px] text-ink-400">
                 <span class="tabular-nums truncate">${escapeHtml(m.id)} · ${cnt}곳${spendStr}</span>
                 <div class="flex items-center gap-1.5 shrink-0">
+                  ${(isAdmin() && m.id !== state.currentUser) ? `<button type="button" data-merge-member-to-me="${m.id}" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/70 text-[10px] font-semibold transition cursor-pointer" title="이 계정의 업체·광고비 이력을 내 계정으로 합치고 중복 계정을 삭제합니다">내 계정으로 합치기</button>` : ''}
                   ${isAdmin() ? `<button type="button" data-promote-member="${m.id}" class="px-2 py-0.5 rounded-full bg-dv-50 hover:bg-dv-100 text-dv-600 border border-dv-100 text-[10px] font-semibold transition cursor-pointer" title="관리자로 등급 승격">관리자로 ↑</button>` : ''}
                   ${canDel ? `<button type="button" data-delete-member="${m.id}" class="text-apple-red font-semibold cursor-pointer">삭제</button>` : ''}
                 </div>
@@ -9273,16 +9274,69 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             saveState(); renderAll(); showToast(`${acc.name}님이 관리자로 승격되었습니다`);
             return;
           }
+          const mergeBtn = e.target.closest('[data-merge-member-to-me]');
+          if (mergeBtn) {
+            if (!isAdmin()) return;
+            const srcId = mergeBtn.dataset.mergeMemberToMe;
+            const dstId = state.currentUser;
+            if (!srcId || srcId === dstId || !state.members[srcId]) return;
+            const srcName = state.members[srcId].name || srcId;
+            const dstName = getOwnerName(dstId);
+            const srcClients = state.clients.filter(c => c.ownerId === srcId);
+            let movedCnt = 0;
+            let mergedCnt = 0;
+            const toRemoveIds = new Set();
+            srcClients.forEach(sc => {
+              const sKey = normalizeClientKey(sc.name);
+              const sAcc = (sc.accountId || '').trim().toLowerCase();
+              const existing = state.clients.find(dc =>
+                dc.ownerId === dstId && (
+                  (sAcc && (dc.accountId || '').trim().toLowerCase() === sAcc) ||
+                  (sKey && normalizeClientKey(dc.name) === sKey)
+                )
+              );
+              if (existing) {
+                const mergedHist = { ...getClientSpendHistory(sc), ...getClientSpendHistory(existing) };
+                existing.spendHistory = mergedHist;
+                const months = Object.keys(mergedHist).sort();
+                if (months.length > 0) {
+                  const latestM = months[months.length - 1];
+                  existing.spendMonth = latestM;
+                  existing.monthlySpend = mergedHist[latestM];
+                  if (months.length > 1) existing.prevMonthlySpend = mergedHist[months[months.length - 2]];
+                }
+                toRemoveIds.add(sc.id);
+                mergedCnt++;
+              } else {
+                sc.ownerId = dstId;
+                movedCnt++;
+              }
+            });
+            if (toRemoveIds.size > 0) {
+              state.clients = state.clients.filter(c => !toRemoveIds.has(c.id));
+            }
+            // Reassign any calendar notes from srcId to dstId
+            const notes = getCalNotes();
+            if (notes.some(n => n.ownerId === srcId)) {
+              setCalNotes(notes.map(n => n.ownerId === srcId ? { ...n, ownerId: dstId } : n));
+            }
+            delete state.members[srcId];
+            if (state.memberFilter === srcId) state.memberFilter = 'all';
+            if (spendMoversOwner === srcId) spendMoversOwner = 'all';
+            saveState(); renderAll();
+            showToast(`'${srcName}' → '${dstName}' 병합 완료 (이전 ${movedCnt}곳 · 중복 합산 ${mergedCnt}곳)`);
+            return;
+          }
           const btn = e.target.closest('[data-delete-member]');
           if (!btn) return;
           const id = btn.dataset.deleteMember;
-          const rem = Object.keys(state.members).filter(k => k !== id);
-          const fallbackOwner = rem.length > 0 ? rem[0] : state.currentUser;
+          const fallbackOwner = state.currentUser;
           let moved = 0;
           state.clients.forEach(c => { if (c.ownerId === id) { c.ownerId = fallbackOwner; moved++; } });
           delete state.members[id];
           if (state.memberFilter === id) state.memberFilter = 'all';
-          saveState(); renderAll(); showToast(moved > 0 ? `삭제됨 · 업체 ${moved}건 이관` : '담당자 삭제됨');
+          if (spendMoversOwner === id) spendMoversOwner = 'all';
+          saveState(); renderAll(); showToast(moved > 0 ? `삭제됨 · 업체 ${moved}건 내 계정으로 이관` : '담당자 삭제됨');
         });
         document.getElementById('saveMemberNamesBtn').addEventListener('click', () => {
           if (!isAdmin()) return;
