@@ -4038,7 +4038,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
         <div>
           <h3 class="font-bold text-ink-900 text-base">광고비 파일 업데이트 · 자동 동기화</h3>
-          <p class="text-[11px] text-ink-400 mt-0.5">매월 광고비 파일(.xlsx)을 올리면 월별 광고비 이력이 자동 누적되고 신규 업체가 자동 추가됩니다</p>
+          <p class="text-[11px] text-ink-400 mt-0.5">매월 광고비 파일(.xlsx)을 올리면 현재 로그인한 계정에 바로 반영됩니다 (신규 팀원 생성·타인 이관 없음)</p>
         </div>
         <button type="button" data-close-modal="excelModal" class="text-ink-400 hover:text-ink-900 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -4051,7 +4051,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             <i data-lucide="upload-cloud" class="w-5 h-5"></i>
           </div>
           <p id="excelFileNameLabel" class="text-sm font-semibold text-ink-900">광고비 엑셀 파일을 선택하거나 여기에 드래그하세요</p>
-          <p class="text-[11px] text-ink-400 mt-1">지원 형식: <code>2026 업체별 N월 광고비_담당자.xlsx</code> (업체 · ID · N월 총비용 자동 인식, 합계·종료 업체 자동 제외)</p>
+          <p class="text-[11px] text-ink-400 mt-1">지원 형식: <code>.xlsx / .xls / .csv</code> (파일명·담당자 열과 무관하게 현재 로그인한 계정에만 바로 반영)</p>
         </label>
 
         <!-- Smart Options -->
@@ -9370,7 +9370,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             const rt = rtRaw === '02' ? '03_mid' : '02_call';
             state.clients.unshift({
               id: 'csv_' + Date.now() + '_' + idx, accountId, name, adType: 'NAVER',
-              productDetail: '네이버', category: '네이버', contact: '', ownerId: getAccount(owner) ? owner : state.currentUser,
+              productDetail: '네이버', category: '네이버', contact: '', ownerId: state.currentUser,
               cycleDays: parseInt(cyc, 10) || 14, lastReportDate: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : TODAY_STR,
               reportType: rt, contractStatus: 'active', lastNote: 'CSV 일괄 등록', history: [{ date: dt, reportType: rt, note: 'CSV 일괄 등록' }]
             });
@@ -9442,23 +9442,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             }
           }
 
-          // Detect owner name from Column A or filename (_이름.xlsx)
-          let detectedOwnerName = '';
-          for (let r = headerIdx + 1; r < Math.min(rows.length, headerIdx + 5); r++) {
-            const cellA = rows[r] && rows[r][0];
-            if (typeof cellA === 'string' && cellA.trim()) {
-              detectedOwnerName = cellA.split(/[\n(]/)[0].trim();
-              break;
-            }
-          }
-          if (!detectedOwnerName && excelRawFilename) {
-            const fm = excelRawFilename.match(/_([^_.]+)\.[^.]+$/);
-            if (fm) detectedOwnerName = fm[1].trim();
-          }
-
-          // Always assign uploaded ad spend file directly to the currently logged-in account (never auto-create new members)
+          // Strictly assign uploaded ad spend file directly to the currently logged-in account (never parse owner, never create members)
           const targetOwnerId = state.currentUser;
-          const willCreateOwnerName = null;
 
           // Parse rows until '합계' or '종료된 업체'
           const grouped = new Map();
@@ -9514,9 +9499,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           excelParsedPlan = {
             spendMonthLabel,
             prevSpendMonthLabel: prevSpendMonthLabel || getPrevSpendMonthKey(spendMonthLabel),
-            detectedOwnerName: detectedOwnerName || getOwnerName(state.currentUser),
             targetOwnerId,
-            willCreateOwnerName,
             actions,
             newCnt,
             updateCnt,
@@ -9576,7 +9559,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           document.getElementById('excelFileInput').value = '';
           document.getElementById('excelFileNameLabel').textContent = '광고비 엑셀 파일을 선택하거나 여기에 드래그하세요';
           document.getElementById('excelPreviewArea').classList.add('hidden');
-          document.getElementById('excelOwnerAssignWrap').classList.add('hidden');
+          const ownerWrap = document.getElementById('excelOwnerAssignWrap');
+          ownerWrap.classList.remove('hidden');
+          ownerWrap.classList.add('flex');
+          document.getElementById('excelDetectedOwnerBadge').textContent = `${getOwnerName(state.currentUser)} (로그인 계정으로 바로 등록)`;
           document.getElementById('applyExcelImportBtn').disabled = true;
           document.getElementById('excelStatusHint').textContent = '엑셀 파일을 올리면 변경 내역을 미리 확인할 수 있습니다';
           openModal('excelModal');
@@ -9601,7 +9587,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
           excelParsedPlan.actions.forEach((a, idx) => {
             if (a.existingId) {
-              const target = state.clients.find(c => c.id === a.existingId);
+              const target = state.clients.find(c => c.id === a.existingId && c.ownerId === ownerId);
               if (target) {
                 recordClientSpend(target, excelParsedPlan.spendMonthLabel, a.spend, a.prevSpend, excelParsedPlan.prevSpendMonthLabel);
                 const curOrder = spendMonthSortValue(target.spendMonth || '');
