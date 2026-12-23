@@ -3110,6 +3110,52 @@
               </div>
             </div>
 
+            <!-- Editor Sub-Tabs: 기본 정보 · 설정 / 유의 · 특이사항 -->
+            <div id="cmEditorSubTabs" class="flex items-center gap-1.5 p-1 rounded-2xl bg-ink-50 border border-black/[0.05]">
+              <button type="button" data-cm-editor-tab="info" class="cm-editor-tab-btn seg-active flex-1 py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                <span>기본 정보 · 설정</span>
+              </button>
+              <button type="button" data-cm-editor-tab="cautions" class="cm-editor-tab-btn seg-inactive flex-1 py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                <span>유의 · 특이사항</span>
+                <span id="cmCautionsTabBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums bg-amber-100 text-amber-800">0</span>
+              </button>
+            </div>
+
+            <!-- Panel B: 유의 · 특이사항 (Cautions / Special Notes) -->
+            <div id="cmEditorCautionsPanel" class="hidden space-y-4">
+              <div class="rounded-2xl bg-amber-50/60 border border-amber-200/70 px-3.5 py-2.5 flex items-start gap-2 text-[11.5px] text-amber-900">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <p class="leading-relaxed">금지 제안, 목표 ROAS, 상시 상위노출 키워드 등 업체별 중요 유의사항을 정리해 두세요. <strong>1. / 2. / 3.</strong> 형태로 여러 줄 붙여넣으면 자동으로 번호별 항목으로 나뉘어 등록됩니다.</p>
+              </div>
+
+              <!-- Caution Add Box (Self-Only, hidden in read-only mode) -->
+              <div id="cmCautionAddBox" class="rounded-2xl bg-ink-50/80 border border-black/[0.06] p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-ink-600">구분 태그</span>
+                  <div id="cmCautionTagGroup" class="flex flex-wrap items-center gap-1">
+                    <button type="button" data-caution-tag="warn" class="cm-caution-tag-btn brand-pill-active px-2.5 py-1 rounded-full text-[10.5px] font-bold transition cursor-pointer">주의·금지</button>
+                    <button type="button" data-caution-tag="goal" class="cm-caution-tag-btn bg-white text-ink-600 border border-black/[0.06] hover:bg-ink-100 px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer">목표·ROAS</button>
+                    <button type="button" data-caution-tag="keyword" class="cm-caution-tag-btn bg-white text-ink-600 border border-black/[0.06] hover:bg-ink-100 px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer">핵심 키워드</button>
+                    <button type="button" data-caution-tag="note" class="cm-caution-tag-btn bg-white text-ink-600 border border-black/[0.06] hover:bg-ink-100 px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer">일반 메모</button>
+                  </div>
+                </div>
+                <textarea id="cmCautionInput" rows="3" placeholder="예) 1. 추후 메타 제안 절대 금지&#10;2. 최소 수익률 300% 지향 요청&#10;3. [명란구이], [구이용명란] 파링/쇼검 상시 상위 노출" class="w-full px-3.5 py-2.5 text-xs bg-white rounded-xl border border-black/[0.07] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-dv-500/20 resize-y"></textarea>
+                <div class="flex items-center justify-end">
+                  <button type="button" id="cmAddCautionBtn" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-ink-900 hover:bg-black text-white text-xs font-semibold transition cursor-pointer">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>유의사항 등록</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Caution List -->
+              <div id="cmCautionsList" class="space-y-2"></div>
+            </div>
+
+            <!-- Panel A: 기본 정보 · 설정 -->
+            <div id="cmEditorInfoPanel" class="space-y-5">
             <!-- Section 1: Basic Info -->
             <div class="space-y-3">
               <div class="text-[11px] font-semibold text-ink-400 uppercase tracking-wider">기본 정보</div>
@@ -3243,6 +3289,7 @@
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06]">
               <button type="button" id="cmResetBtn" class="px-4 py-2 rounded-full bg-ink-50 hover:bg-ink-100 text-xs font-semibold text-ink-600 transition cursor-pointer">되돌리기</button>
               <button type="submit" class="px-5 py-2 rounded-full bg-dv-500 hover:bg-dv-600 text-white text-xs font-semibold transition cursor-pointer shadow-xs">변경사항 저장</button>
+            </div>
             </div>
           </form>
         </div>
@@ -4043,6 +4090,13 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       </div>
       <div class="p-6 space-y-4 max-h-[68vh] overflow-y-auto">
         <div id="detailStatusBanner" class="rounded-2xl p-4 text-xs font-medium"></div>
+        <div id="detailCautionsWrap" class="hidden rounded-2xl bg-amber-50/70 border border-amber-200/70 p-3.5 space-y-2">
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-800">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>업체 유의 · 특이사항</span>
+          </div>
+          <div id="detailCautionsList" class="space-y-1.5 text-xs"></div>
+        </div>
         <div>
           <h4 class="text-[11px] font-semibold text-ink-400 uppercase tracking-wider mb-2.5">보고 이력</h4>
           <div id="detailHistoryList" class="space-y-2.5"></div>
@@ -7180,7 +7234,25 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
           // 1. Completed reports (history or lastReportDate)
           if (state.calLayers.done) {
-            const hist = Array.isArray(c.history) && c.history.length > 0
+            const dCautions = getClientCautions(raw);
+        const dCWrap = document.getElementById('detailCautionsWrap');
+        const dCList = document.getElementById('detailCautionsList');
+        if (dCWrap && dCList) {
+          dCWrap.classList.toggle('hidden', dCautions.length === 0);
+          if (dCautions.length > 0) {
+            dCList.innerHTML = dCautions.map((item, idx) => {
+              const meta = CAUTION_TAG_META[item.tag] || CAUTION_TAG_META.note;
+              return `<div class="flex items-start gap-2 bg-white/85 rounded-xl px-2.5 py-2 border border-amber-200/50">
+                <span class="w-4 h-4 rounded-full bg-amber-600 text-white text-[9.5px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <div class="min-w-0 flex-1">
+                  <span class="inline-flex items-center px-1.5 py-0.2 rounded border text-[9.5px] font-bold mr-1 ${meta.cls}">${meta.label}</span>
+                  <span class="text-ink-800 leading-snug whitespace-pre-line break-words">${escapeHtml(item.text)}</span>
+                </div>
+              </div>`;
+            }).join('');
+          }
+        }
+        const hist = Array.isArray(c.history) && c.history.length > 0
               ? c.history
               : (c.lastReportDate ? [{ date: c.lastReportDate, reportType: c.reportType, note: c.lastNote || '' }] : []);
             hist.forEach(h => {
@@ -7451,6 +7523,100 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
       }
 
+      let cmEditorSubTab = 'info'; // 'info' | 'cautions'
+      let cmCautionTag = 'warn';
+      let cmEditingCautionId = null;
+
+      const CAUTION_TAG_META = {
+        warn:    { label: '주의·금지',  cls: 'bg-rose-50 text-apple-red border-rose-200/70' },
+        goal:    { label: '목표·ROAS',  cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' },
+        keyword: { label: '핵심 키워드', cls: 'bg-sky-50 text-sky-700 border-sky-200/70' },
+        note:    { label: '일반 메모',  cls: 'bg-ink-100 text-ink-600 border-black/[0.07]' }
+      };
+
+      function getClientCautions(c) {
+        return (c && Array.isArray(c.cautions)) ? c.cautions : [];
+      }
+
+      function setCmEditorSubTab(tab) {
+        cmEditorSubTab = tab === 'cautions' ? 'cautions' : 'info';
+        document.querySelectorAll('.cm-editor-tab-btn').forEach(b => {
+          const active = b.dataset.cmEditorTab === cmEditorSubTab;
+          b.classList.toggle('seg-active', active);
+          b.classList.toggle('seg-inactive', !active);
+        });
+        document.getElementById('cmEditorInfoPanel')?.classList.toggle('hidden', cmEditorSubTab !== 'info');
+        document.getElementById('cmEditorCautionsPanel')?.classList.toggle('hidden', cmEditorSubTab !== 'cautions');
+      }
+
+      function renderCmCautions(clientId) {
+        const raw = state.clients.find(x => x.id === clientId);
+        const listEl = document.getElementById('cmCautionsList');
+        const badgeEl = document.getElementById('cmCautionsTabBadge');
+        const addBox = document.getElementById('cmCautionAddBox');
+        if (!raw || !listEl) return;
+
+        const cautions = getClientCautions(raw);
+        const editable = canModifyClient(raw);
+
+        if (badgeEl) {
+          badgeEl.textContent = cautions.length;
+          badgeEl.classList.toggle('hidden', cautions.length === 0);
+        }
+        if (addBox) addBox.classList.toggle('hidden', !editable);
+
+        if (cautions.length === 0) {
+          listEl.innerHTML = `<div class="py-10 px-4 rounded-2xl bg-ink-50/70 border border-dashed border-black/[0.08] text-center space-y-1">
+            <p class="text-xs font-semibold text-ink-600">등록된 유의 · 특이사항이 아직 없습니다</p>
+            <p class="text-[11px] text-ink-400">${editable ? '위 입력창에 금지 제안, 목표 수익률, 핵심 키워드 등을 등록해 보세요.' : '담당자가 등록한 유의사항이 없습니다 (열람 전용).'}</p>
+          </div>`;
+          return;
+        }
+
+        listEl.innerHTML = cautions.map((item, idx) => {
+          const meta = CAUTION_TAG_META[item.tag] || CAUTION_TAG_META.note;
+          if (editable && cmEditingCautionId === item.id) {
+            return `
+              <div class="p-3.5 rounded-2xl bg-ink-50 border border-dv-500/40 space-y-2.5" data-caution-edit-row="${escapeHtml(item.id)}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1">
+                    ${Object.entries(CAUTION_TAG_META).map(([k, m]) => `
+                      <button type="button" data-edit-caution-tag="${k}" class="edit-caution-tag-btn px-2 py-0.5 rounded-full text-[10.5px] font-semibold border transition cursor-pointer ${item.tag === k ? 'brand-pill-active border-transparent' : 'bg-white text-ink-600 border-black/[0.07]'}">${m.label}</button>
+                    `).join('')}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-save-caution="${escapeHtml(item.id)}" class="px-3 py-1 rounded-full bg-dv-500 hover:bg-dv-600 text-white text-[11px] font-bold transition cursor-pointer">저장</button>
+                    <button type="button" data-cancel-caution="1" class="px-2.5 py-1 rounded-full bg-ink-100 hover:bg-ink-200 text-ink-600 text-[11px] font-semibold transition cursor-pointer">취소</button>
+                  </div>
+                </div>
+                <textarea data-edit-caution-text="${escapeHtml(item.id)}" rows="2" class="w-full px-3 py-2 text-xs bg-white rounded-xl border border-black/[0.08] text-ink-900 focus:outline-none focus:ring-2 focus:ring-dv-500/20 resize-y">${escapeHtml(item.text)}</textarea>
+              </div>
+            `;
+          }
+          return `
+            <div class="group p-3.5 rounded-2xl bg-white border border-black/[0.06] hover:border-dv-400/40 transition flex items-start justify-between gap-3">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <span class="w-5 h-5 rounded-full bg-ink-900 text-white text-[10.5px] font-extrabold tabular-nums flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold ${meta.cls}">${meta.label}</span>
+                    ${item.date ? `<span class="text-[10px] text-ink-400 tabular-nums">${escapeHtml(item.date)}</span>` : ''}
+                  </div>
+                  <p class="text-[12.5px] text-ink-800 leading-relaxed whitespace-pre-line break-words">${escapeHtml(item.text)}</p>
+                </div>
+              </div>
+              ${editable ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-edit-caution="${escapeHtml(item.id)}" class="p-1.5 rounded-full text-ink-400 hover:text-dv-600 hover:bg-dv-50 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" data-del-caution="${escapeHtml(item.id)}" class="p-1.5 rounded-full text-ink-400 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
       function populateCmEditor(clientId) {
         const emptyEl = document.getElementById('cmEmptyEditor');
         const formEl = document.getElementById('cmEditForm');
@@ -7466,6 +7632,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         document.getElementById('cmEditId').value = c.id;
         document.getElementById('cmEditorTitle').textContent = c.name;
+        cmEditingCautionId = null;
+        setCmEditorSubTab(cmEditorSubTab);
+        renderCmCautions(c.id);
 
         const badgeEl = document.getElementById('cmEditorStatusBadge');
         if (c.isTransferred) {
@@ -7628,7 +7797,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         else if (state.cmStatusFilter === 'transferred') list = list.filter(c => c.isTransferred);
 
         if (state.cmSearchQuery.trim()) {
-          list = list.filter(c => matchesKoreanSearch([c.name, c.accountId, c.category, c.contact, getOwnerName(c.ownerId), getNaverProductType(c)], state.cmSearchQuery));
+          list = list.filter(c => matchesKoreanSearch([c.name, c.accountId, c.category, c.contact, getOwnerName(c.ownerId), getNaverProductType(c), ...getClientCautions(c).map(x => x.text)], state.cmSearchQuery));
         }
 
         list.sort((a, b) => {
@@ -7674,6 +7843,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                     <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}"></span>
                     ${renderClientTypeBadge(c)}
                     <span class="text-xs font-semibold text-ink-900 truncate">${escapeHtml(c.name)}</span>
+                    ${getClientCautions(c).length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200/70 text-[10px] font-bold text-amber-700 shrink-0" title="${escapeHtml(getClientCautions(c)[0].text)}">유의 ${getClientCautions(c).length}</span>` : ''}
                     ${c.isTransferred ? '<span class="px-1.5 py-0.5 rounded bg-violet-50 text-[10px] font-semibold text-violet-700 shrink-0">피이관</span>' : ''}
                   </div>
                   <div class="text-[11px] text-ink-400 mt-0.5 truncate pl-3">${escapeHtml(getOwnerName(c.ownerId))}${c.accountId ? ` · ${escapeHtml(c.accountId)}` : ''}</div>
@@ -8946,7 +9116,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           else if (state.cmStatusFilter === 'paused') list = list.filter(c => c.isPaused);
           else if (state.cmStatusFilter === 'transferred') list = list.filter(c => c.isTransferred);
           if (state.cmSearchQuery.trim()) {
-            list = list.filter(c => matchesKoreanSearch([c.name, c.accountId, c.category, c.contact, getOwnerName(c.ownerId), getNaverProductType(c)], state.cmSearchQuery));
+            list = list.filter(c => matchesKoreanSearch([c.name, c.accountId, c.category, c.contact, getOwnerName(c.ownerId), getNaverProductType(c), ...getClientCautions(c).map(x => x.text)], state.cmSearchQuery));
           }
           if (e.target.checked) list.forEach(c => state.selectedClientIds.add(c.id));
           else list.forEach(c => state.selectedClientIds.delete(c.id));
@@ -9222,6 +9392,115 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           document.getElementById('newClientCycleCustom').classList.add('hidden');
           setSegmentedValue('newClientContract', 'active');
           openModal('addClientModal');
+        });
+
+        // Client Manager Editor Sub-Tabs & Cautions Events
+        document.getElementById('cmEditorSubTabs')?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-cm-editor-tab]');
+          if (!btn) return;
+          setCmEditorSubTab(btn.dataset.cmEditorTab);
+        });
+        document.getElementById('cmCautionTagGroup')?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-caution-tag]');
+          if (!btn) return;
+          cmCautionTag = btn.dataset.cautionTag;
+          document.querySelectorAll('.cm-caution-tag-btn').forEach(b => {
+            const active = b.dataset.cautionTag === cmCautionTag;
+            b.classList.toggle('brand-pill-active', active);
+            b.classList.toggle('bg-white', !active);
+            b.classList.toggle('text-ink-600', !active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-black/[0.06]', !active);
+          });
+        });
+        document.getElementById('cmAddCautionBtn')?.addEventListener('click', () => {
+          const id = document.getElementById('cmEditId')?.value;
+          const c = state.clients.find(x => x.id === id);
+          if (!c || !canModifyClient(c)) { showToast('담당자 본인만 유의사항을 등록할 수 있습니다.', 'error'); return; }
+          const input = document.getElementById('cmCautionInput');
+          const rawText = (input?.value || '').trim();
+          if (!rawText) { showToast('유의사항 내용을 입력하세요', 'error'); input?.focus(); return; }
+
+          // Smart numbered-line split when user pastes 1. / 2. / 3. multi-line notes
+          const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const numberedCount = lines.filter(l => /^\d+[.)]\s+/.test(l)).length;
+          const entries = (lines.length >= 2 && numberedCount >= 2)
+            ? lines.map(l => l.replace(/^\d+[.)]\s+/, '').trim()).filter(Boolean)
+            : [rawText];
+
+          if (!Array.isArray(c.cautions)) c.cautions = [];
+          const now = Date.now();
+          entries.forEach((txt, idx) => {
+            c.cautions.push({
+              id: `cau_${now}_${idx}`,
+              tag: cmCautionTag,
+              text: txt,
+              date: TODAY_STR
+            });
+          });
+          input.value = '';
+          saveState();
+          renderClientsTab();
+          showToast(entries.length > 1 ? `유의사항 ${entries.length}건이 등록되었습니다` : '유의사항이 등록되었습니다');
+        });
+        document.getElementById('cmCautionsList')?.addEventListener('click', e => {
+          const id = document.getElementById('cmEditId')?.value;
+          const c = state.clients.find(x => x.id === id);
+          if (!c || !canModifyClient(c)) return;
+
+          const editBtn = e.target.closest('[data-edit-caution]');
+          if (editBtn) {
+            cmEditingCautionId = editBtn.dataset.editCaution;
+            renderCmCautions(c.id);
+            return;
+          }
+          if (e.target.closest('[data-cancel-caution]')) {
+            cmEditingCautionId = null;
+            renderCmCautions(c.id);
+            return;
+          }
+          const tagBtn = e.target.closest('[data-edit-caution-tag]');
+          if (tagBtn) {
+            const row = tagBtn.closest('[data-caution-edit-row]');
+            if (!row) return;
+            row.dataset.selectedTag = tagBtn.dataset.editCautionTag;
+            row.querySelectorAll('.edit-caution-tag-btn').forEach(b => {
+              const active = b.dataset.editCautionTag === tagBtn.dataset.editCautionTag;
+              b.classList.toggle('brand-pill-active', active);
+              b.classList.toggle('border-transparent', active);
+              b.classList.toggle('bg-white', !active);
+              b.classList.toggle('text-ink-600', !active);
+              b.classList.toggle('border-black/[0.07]', !active);
+            });
+            return;
+          }
+          const saveBtn = e.target.closest('[data-save-caution]');
+          if (saveBtn) {
+            const cid = saveBtn.dataset.saveCaution;
+            const row = saveBtn.closest('[data-caution-edit-row]');
+            const ta = row?.querySelector(`[data-edit-caution-text="${cid}"]`);
+            const newText = (ta?.value || '').trim();
+            if (!newText) { showToast('내용을 입력하세요', 'error'); return; }
+            const item = (c.cautions || []).find(x => x.id === cid);
+            if (item) {
+              item.text = newText;
+              if (row?.dataset.selectedTag) item.tag = row.dataset.selectedTag;
+              item.date = TODAY_STR;
+            }
+            cmEditingCautionId = null;
+            saveState();
+            renderClientsTab();
+            showToast('유의사항이 수정되었습니다');
+            return;
+          }
+          const delBtn = e.target.closest('[data-del-caution]');
+          if (delBtn) {
+            const cid = delBtn.dataset.delCaution;
+            c.cautions = (c.cautions || []).filter(x => x.id !== cid);
+            saveState();
+            renderClientsTab();
+            showToast('유의사항이 삭제되었습니다');
+          }
         });
 
         document.getElementById('cmChannelTabBar')?.addEventListener('click', e => {
