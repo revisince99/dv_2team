@@ -2302,7 +2302,7 @@
           <div class="flex items-center gap-2.5 w-full lg:flex-1 lg:max-w-sm">
             <div class="relative w-full">
               <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="searchInput" type="text" placeholder="업체명, 네이버 ID, 담당자 검색" class="w-full pl-9 pr-3.5 py-2 text-xs bg-ink-50 rounded-full text-ink-900 placeholder:text-ink-400 border border-transparent focus:bg-white focus:border-black/[0.08] focus:outline-none focus:ring-2 focus:ring-ink-900/10 transition" />
+              <input id="searchInput" type="text" placeholder="업체명(초성 가능), 네이버 ID, 담당자 검색" class="w-full pl-9 pr-3.5 py-2 text-xs bg-ink-50 rounded-full text-ink-900 placeholder:text-ink-400 border border-transparent focus:bg-white focus:border-black/[0.08] focus:outline-none focus:ring-2 focus:ring-ink-900/10 transition" />
             </div>
           </div>
 
@@ -2809,7 +2809,7 @@
         <div class="px-5 py-4 border-b border-black/[0.05] flex flex-wrap items-center justify-between gap-3">
           <div class="relative w-full sm:w-auto sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
             <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="monthlySearchInput" type="text" placeholder="업체명, 네이버 ID, 담당자 검색" class="w-full pl-9 pr-3.5 py-2 text-xs bg-ink-50 rounded-full text-ink-900 placeholder:text-ink-400 border border-transparent focus:bg-white focus:border-black/[0.08] focus:outline-none focus:ring-2 focus:ring-ink-900/10 transition" />
+            <input id="monthlySearchInput" type="text" placeholder="업체명(초성 가능), 네이버 ID, 담당자 검색" class="w-full pl-9 pr-3.5 py-2 text-xs bg-ink-50 rounded-full text-ink-900 placeholder:text-ink-400 border border-transparent focus:bg-white focus:border-black/[0.08] focus:outline-none focus:ring-2 focus:ring-ink-900/10 transition" />
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -3036,7 +3036,7 @@
           <div class="p-4 border-b border-black/[0.05] space-y-3">
             <div class="relative">
               <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="cmSearchInput" type="text" placeholder="업체명, 네이버 ID, 업종, 연락처 검색" class="w-full pl-9 pr-3.5 py-2 text-xs bg-ink-50 rounded-full text-ink-900 placeholder:text-ink-400 border border-transparent focus:bg-white focus:border-black/[0.08] focus:outline-none focus:ring-2 focus:ring-ink-900/10 transition" />
+              <input id="cmSearchInput" type="text" placeholder="업체명(초성 가능), 네이버 ID, 업종, 연락처 검색" class="w-full pl-9 pr-3.5 py-2 text-xs bg-ink-50 rounded-full text-ink-900 placeholder:text-ink-400 border border-transparent focus:bg-white focus:border-black/[0.08] focus:outline-none focus:ring-2 focus:ring-ink-900/10 transition" />
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3135,6 +3135,15 @@
                 <div>
                   <label for="cmContact" class="block text-xs font-medium text-ink-600 mb-1">광고주 연락처</label>
                   <input id="cmContact" type="text" class="w-full px-3.5 py-2 text-xs bg-ink-50 rounded-xl text-ink-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/10" />
+                </div>
+              </div>
+              <div id="cmNaverProductWrap" class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-xs font-medium text-ink-600">네이버 운영 구분</span>
+                <input type="hidden" id="cmNaverProductType" value="SA" />
+                <div class="inline-flex seg-track text-[11px] font-semibold">
+                  <button type="button" data-cm-np="SA+GFA" class="cm-np-pill seg-inactive px-3 py-1 rounded-full transition cursor-pointer">SA+GFA 통합</button>
+                  <button type="button" data-cm-np="SA" class="cm-np-pill seg-active px-3 py-1 rounded-full transition cursor-pointer">SA 단독</button>
+                  <button type="button" data-cm-np="GFA" class="cm-np-pill seg-inactive px-3 py-1 rounded-full transition cursor-pointer">GFA 단독</button>
                 </div>
               </div>
             </div>
@@ -3743,8 +3752,19 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           <input id="reportDateInput" type="date" required class="w-full px-3.5 py-2.5 text-sm bg-ink-50 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15" />
         </div>
         <div>
-          <label for="reportNoteInput" class="block text-xs font-medium text-ink-600 mb-1.5">보고 내용</label>
-          <textarea id="reportNoteInput" rows="3" required placeholder="보고 핵심 내용을 간단히 기록하세요" class="w-full px-3.5 py-2.5 text-sm bg-ink-50 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15"></textarea>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="reportNoteInput" class="block text-xs font-medium text-ink-600">보고 내용</label>
+            <span class="text-[10.5px] text-ink-400">빠른 선택 · 중복 클릭 또는 직접 입력</span>
+          </div>
+          <div id="reportPresetGroup" class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" data-report-preset="성과 보고 전달" class="report-preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink-50 hover:bg-ink-100 text-ink-700 border border-black/[0.06] transition cursor-pointer">01. 성과 보고 전달</button>
+            <button type="button" data-report-preset="개선사항 전달" class="report-preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink-50 hover:bg-ink-100 text-ink-700 border border-black/[0.06] transition cursor-pointer">02. 개선사항 전달</button>
+            <button type="button" data-report-preset="예산·입찰 조정 안내" class="report-preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink-50 hover:bg-ink-100 text-ink-700 border border-black/[0.06] transition cursor-pointer">03. 예산·입찰 조정</button>
+            <button type="button" data-report-preset="소재·키워드 교체 공유" class="report-preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink-50 hover:bg-ink-100 text-ink-700 border border-black/[0.06] transition cursor-pointer">04. 소재·키워드 교체</button>
+            <button type="button" data-report-preset="프로모션·이슈 점검" class="report-preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink-50 hover:bg-ink-100 text-ink-700 border border-black/[0.06] transition cursor-pointer">05. 프로모션·이슈 점검</button>
+            <button type="button" data-report-preset="충전·운영 일정 안내" class="report-preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink-50 hover:bg-ink-100 text-ink-700 border border-black/[0.06] transition cursor-pointer">06. 충전·운영 안내</button>
+          </div>
+          <textarea id="reportNoteInput" rows="3" required placeholder="위 항목을 클릭하거나 직접 보고 내용을 입력하세요" class="w-full px-3.5 py-2.5 text-sm bg-ink-50 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" data-close-modal="reportModal" class="px-4 py-2 text-xs font-semibold text-ink-600 hover:bg-ink-50 rounded-full cursor-pointer">취소</button>
@@ -4281,8 +4301,13 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         { value: '5', label: '월초 5일' },
         { value: '7', label: '주간 (7일)' },
         { value: '30', label: '월간 (30일)' },
+        { value: '0', label: '보고주기 없음 (보고 제외)' },
         { value: 'custom', label: '직접 입력' }
       ];
+      function parseCycleDays(raw, fallback = 14) {
+        const n = parseInt(raw, 10);
+        return (!isNaN(n) && n >= 0) ? n : fallback;
+      }
 
       const SORT_OPTIONS = [
         { value: 'spendDesc', label: '광고비 높은순' },
@@ -4418,6 +4443,98 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       let drawerOwnerFilter = 'all';
 
       function getAccount(id) { return state.admins[id] || state.members[id] || null; }
+      // ==================== KOREAN CHOSEONG (초성) SEARCH ====================
+      const KO_CHOSEONG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      function extractKoreanChoseong(str) {
+        let out = '';
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) {
+          const code = s.charCodeAt(i);
+          if (code >= 0xAC00 && code <= 0xD7A3) {
+            out += KO_CHOSEONG[Math.floor((code - 0xAC00) / 588)];
+          } else {
+            out += s[i].toLowerCase();
+          }
+        }
+        return out;
+      }
+      function matchesKoreanSearch(fields, rawQuery) {
+        const q = String(rawQuery || '').trim().toLowerCase();
+        if (!q) return true;
+        const qNoSpace = q.replace(/\s+/g, '');
+        const hasChoseong = /[ㄱ-ㅎ]/.test(qNoSpace);
+        const list = Array.isArray(fields) ? fields : [fields];
+        for (const f of list) {
+          if (!f) continue;
+          const text = String(f);
+          const lower = text.toLowerCase();
+          if (lower.includes(q)) return true;
+          if (qNoSpace && lower.replace(/\s+/g, '').includes(qNoSpace)) return true;
+          if (hasChoseong) {
+            const cho = extractKoreanChoseong(text);
+            const choNoSpace = cho.replace(/\s+/g, '');
+            if (cho.includes(q) || choNoSpace.includes(qNoSpace)) return true;
+            // Mixed Hangul + Choseong match (e.g. '네ㅇㅊ' -> '네이처네스트')
+            const tCompact = lower.replace(/\s+/g, '');
+            if (qNoSpace.length <= tCompact.length) {
+              for (let start = 0; start <= tCompact.length - qNoSpace.length; start++) {
+                let ok = true;
+                for (let j = 0; j < qNoSpace.length; j++) {
+                  const qc = qNoSpace[j];
+                  const tc = tCompact[start + j];
+                  if (qc === tc) continue;
+                  if (qc >= 'ㄱ' && qc <= 'ㅎ') {
+                    const code = tc.charCodeAt(0);
+                    if (code >= 0xAC00 && code <= 0xD7A3 && KO_CHOSEONG[Math.floor((code - 0xAC00) / 588)] === qc) continue;
+                  }
+                  ok = false;
+                  break;
+                }
+                if (ok) return true;
+              }
+            }
+          }
+        }
+        return false;
+      }
+
+      // ==================== NAVER SA / GFA / SA+GFA DETECTION ====================
+      function getNaverProductType(c) {
+        if (!c || getClientSpendChannel(c) !== 'naver') return null;
+        if (c.naverProductType === 'SA+GFA' || c.naverProductType === 'SA' || c.naverProductType === 'GFA') return c.naverProductType;
+        if (c.adType === 'SA+GFA' || c.adType === 'SA' || c.adType === 'GFA') return c.adType;
+        const acc = String(c.accountId || '').trim();
+        const name = String(c.name || '').trim();
+        const detail = String(c.productDetail || '').trim();
+        if (acc.includes('/')) {
+          const parts = acc.split('/').map(p => p.trim()).filter(Boolean);
+          const hasNumeric = parts.some(p => /^\d{4,}$/.test(p));
+          const hasNonNumeric = parts.some(p => !/^\d{4,}$/.test(p));
+          if (hasNumeric && hasNonNumeric) return 'SA+GFA';
+        }
+        if (/gfa/i.test(detail) && /(파워링크|쇼핑|sa|검색)/i.test(detail)) return 'SA+GFA';
+        if (/gfa\s*$/i.test(name) || /^gfa$/i.test(detail) || /^\d{4,}$/.test(acc)) return 'GFA';
+        return 'SA';
+      }
+
+      function renderNaverProductBadge(c) {
+        const np = getNaverProductType(c);
+        if (!np) return '';
+        const cls = np === 'SA+GFA'
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200/70'
+          : (np === 'GFA'
+            ? 'bg-sky-50 text-sky-700 border-sky-200/70'
+            : 'bg-emerald-50 text-emerald-700 border-emerald-200/70');
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold tracking-tight shrink-0 ${cls}">${np}</span>`;
+      }
+
+      function renderClientTypeBadge(c) {
+        const ch = getClientSpendChannel(c);
+        if (ch !== 'naver') return renderSpendChannelBadge(ch, true);
+        return renderNaverProductBadge(c);
+      }
+
+
       const AVATAR_SVG_PRESETS = [
         { key: 'svg:p_slate', label: '기본(슬레이트)', bg: '#EEF2F7', fg: '#334155', svg: '<circle cx="12" cy="8.5" r="3.6" fill="currentColor"/><path d="M5 19.5c.6-3.7 3.5-5.8 7-5.8s6.4 2.1 7 5.8" fill="currentColor"/>' },
         { key: 'svg:p_blue', label: '기본(블루)', bg: '#EFF6FF', fg: '#2563EB', svg: '<circle cx="12" cy="8.5" r="3.6" fill="currentColor"/><path d="M5 19.5c.6-3.7 3.5-5.8 7-5.8s6.4 2.1 7 5.8" fill="currentColor"/>' },
@@ -4787,15 +4904,17 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
       function evaluateClient(c) {
         const hasReport = Boolean(c.lastReportDate && /^\d{4}-\d{2}-\d{2}$/.test(c.lastReportDate));
+        const isNoReport = Number(c.cycleDays) === 0;
         const daysSince = hasReport ? Math.max(0, getDaysBetween(c.lastReportDate, TODAY_STR)) : null;
-        const nextReportDate = hasReport ? addDaysStr(c.lastReportDate, c.cycleDays) : '';
+        const nextReportDate = (!isNoReport && hasReport) ? addDaysStr(c.lastReportDate, c.cycleDays) : '';
         const isPaused = c.contractStatus === 'paused';
         const isTransferred = c.contractStatus === 'transferred';
         const isInactive = isPaused || isTransferred;
-        const overdueDays = isInactive ? -999 : (hasReport ? (daysSince - c.cycleDays) : -500);
+        const overdueDays = isInactive ? -999 : (isNoReport ? -600 : (hasReport ? (daysSince - c.cycleDays) : -500));
         let status = 'normal';
         if (isTransferred) status = 'transferred';
         else if (isPaused) status = 'paused';
+        else if (isNoReport) status = 'noreport';
         else if (!hasReport) status = 'unreported';
         else if (daysSince > c.cycleDays) status = 'overdue';
         else if (daysSince >= Math.max(1, c.cycleDays - 2)) status = 'warning';
@@ -4811,7 +4930,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         if (!lastCallDate && c.reportType === '02_call' && hasReport) lastCallDate = c.lastReportDate;
         if (!lastMidDate && c.reportType === '03_mid' && hasReport) lastMidDate = c.lastReportDate;
 
-        return { ...c, hasReport, daysSince, nextReportDate, overdueDays, status, isLongOverdue: !isInactive && hasReport && overdueDays >= 7, isPaused, isTransferred, isInactive, lastCallDate, lastMidDate };
+        return { ...c, hasReport, isNoReport, daysSince, nextReportDate, overdueDays, status, isLongOverdue: !isInactive && !isNoReport && hasReport && overdueDays >= 7, isPaused, isTransferred, isInactive, lastCallDate, lastMidDate };
       }
 
       function matchesAdTypeTab(c, tab) {
@@ -4829,19 +4948,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
       function getFilteredClients() {
         let list = getTabVisibleClients();
-        if (state.statusFilter === 'all') list = list.filter(c => !c.isInactive);
+        if (state.statusFilter === 'all') list = list.filter(c => !c.isInactive && !c.isNoReport);
         else list = list.filter(c => c.status === state.statusFilter);
         if (state.reportTypeFilter !== 'all') list = list.filter(c => c.reportType === state.reportTypeFilter);
         if (isAdmin() && state.memberFilter !== 'all') list = list.filter(c => c.ownerId === state.memberFilter);
         if (state.searchQuery.trim()) {
-          const q = state.searchQuery.trim().toLowerCase();
-          list = list.filter(c =>
-            c.name.toLowerCase().includes(q) ||
-            (c.accountId && c.accountId.toLowerCase().includes(q)) ||
-            (c.productDetail && c.productDetail.toLowerCase().includes(q)) ||
-            (c.lastNote && c.lastNote.toLowerCase().includes(q)) ||
-            getOwnerName(c.ownerId).toLowerCase().includes(q)
-          );
+          list = list.filter(c => matchesKoreanSearch([c.name, c.accountId, c.productDetail, c.lastNote, getOwnerName(c.ownerId), getNaverProductType(c)], state.searchQuery));
         }
         const cmpDate = (da, db, dir) => {
           const aEmpty = !da;
@@ -5430,6 +5542,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           { key: 'warning', label: '보고 임박', pillCls: 'bg-dv-50 text-dv-600', dotCls: 'bg-dv-500' },
           { key: 'normal', label: '보고 안정적', pillCls: 'bg-emerald-50 text-emerald-700', dotCls: 'bg-apple-green' },
           { key: 'unreported', label: '미보고', pillCls: 'bg-ink-100 text-ink-600', dotCls: 'bg-ink-400' },
+          { key: 'noreport', label: '보고 없음', pillCls: 'bg-ink-100 text-ink-500', dotCls: 'bg-ink-300' },
           { key: 'paused', label: '일시정지', pillCls: 'bg-ink-100 text-ink-600', dotCls: 'bg-ink-400' },
           { key: 'transferred', label: '피이관', pillCls: 'bg-violet-50 text-violet-700', dotCls: 'bg-violet-500' }
         ];
@@ -5458,6 +5571,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             let badgeText = '안정적';
             if (c.isTransferred) badgeText = '피이관';
             else if (c.isPaused) badgeText = '일시정지';
+            else if (c.isNoReport) badgeText = '보고 없음';
             else if (c.status === 'unreported') badgeText = '미보고';
             else if (c.isLongOverdue) badgeText = `장기 +${c.overdueDays}일`;
             else if (c.status === 'overdue') badgeText = `초과 +${c.overdueDays}일`;
@@ -5480,7 +5594,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                     <div class="min-w-0 flex-1 md:flex-none md:w-[190px] lg:w-[230px] xl:w-[270px] flex items-start md:items-center gap-2.5">
                       <input type="checkbox" data-select-client="${c.id}" ${isSel ? 'checked' : ''} aria-label="${escapeHtml(c.name)} 선택" class="w-3.5 h-3.5 mt-0.5 md:mt-0 rounded-[5px] border-ink-300 accent-dv-500 cursor-pointer shrink-0" />
                       <div class="min-w-0 flex-1">
-                        <div class="font-semibold text-[13.5px] leading-snug text-ink-900 group-hover:text-dv-600 transition-colors truncate tracking-[-0.018em]">${escapeHtml(c.name)}</div>
+                        <div class="flex items-center gap-1.5 min-w-0">${renderClientTypeBadge(c)}<span class="font-semibold text-[13.5px] leading-snug text-ink-900 group-hover:text-dv-600 transition-colors truncate tracking-[-0.018em]">${escapeHtml(c.name)}</span></div>
                         ${c.accountId ? `<button type="button" data-copy-id="${escapeHtml(c.accountId)}" class="hidden md:block text-[11px] text-ink-400 hover:text-ink-700 transition cursor-pointer truncate max-w-full text-left leading-tight mt-0.5" title="네이버 ID 복사: ${escapeHtml(c.accountId)}">${escapeHtml(c.accountId)}</button>` : ''}
                         <div class="md:hidden flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1 text-[10.5px] text-ink-400 tabular-nums">
                           <span>보고 <strong class="text-ink-700 font-semibold">${shortD(c.lastReportDate)}</strong></span>
@@ -5585,7 +5699,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const defDateEl = document.getElementById('monthlyDefaultSentDate');
         if (defDateEl && !defDateEl.value) defDateEl.value = TODAY_STR;
 
-        const base = getTabVisibleClients().filter(c => !c.isInactive);
+        const base = getTabVisibleClients().filter(c => !c.isInactive && !c.isNoReport);
         const scoped = (isAdmin() && state.memberFilter !== 'all') ? base.filter(c => c.ownerId === state.memberFilter) : base;
 
         // Admin owner pill bar
@@ -5634,12 +5748,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           list = list.filter(c => getMonthlyEntry(ym, c.id).status === state.monthlyStatusFilter);
         }
         if (state.monthlySearchQuery.trim()) {
-          const q = state.monthlySearchQuery.trim().toLowerCase();
-          list = list.filter(c =>
-            c.name.toLowerCase().includes(q) ||
-            (c.accountId && c.accountId.toLowerCase().includes(q)) ||
-            getOwnerName(c.ownerId).toLowerCase().includes(q)
-          );
+          list = list.filter(c => matchesKoreanSearch([c.name, c.accountId, getOwnerName(c.ownerId), getNaverProductType(c)], state.monthlySearchQuery));
         }
 
         list.sort((a, b) => {
@@ -6804,6 +6913,27 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         renderTeamPolls();
         lucide.createIcons();
       }
+      function togglePollCommentCheck(pollId, commentId) {
+        const uid = state.currentUser;
+        if (!uid) return;
+        const next = getTeamPolls().map(p => {
+          if (p.id !== pollId) return p;
+          return {
+            ...p,
+            comments: (p.comments || []).map(c => {
+              if (c.id !== commentId) return c;
+              const cur = Array.isArray(c.checkedBy) ? [...c.checkedBy] : [];
+              const idx = cur.indexOf(uid);
+              if (idx >= 0) cur.splice(idx, 1);
+              else cur.push(uid);
+              return { ...c, checkedBy: cur };
+            })
+          };
+        });
+        setTeamPolls(next);
+        renderTeamPolls();
+        lucide.createIcons();
+      }
       function togglePollClosed(pollId) {
         const next = getTeamPolls().map(p => p.id === pollId ? { ...p, closed: !p.closed } : p);
         setTeamPolls(next);
@@ -6953,22 +7083,35 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             ? `<div class="space-y-1.5">
                 ${comments.map(cm => {
                   const nm = cm.authorName || getOwnerName(cm.authorId);
-                  const ini = getOwnerAvatar(cm.authorId);
-                  const isIcon = hasCustomAvatar(cm.authorId);
                   const canDelCm = isAdmin() || cm.authorId === uid;
+                  const checkedBy = Array.isArray(cm.checkedBy) ? cm.checkedBy : [];
+                  const checkedByMe = checkedBy.includes(uid);
+                  const checkerNames = checkedBy.map(id => getOwnerName(id));
+                  const checkLabel = checkedBy.length === 0
+                    ? '확인'
+                    : (checkedBy.length === 1 ? `${checkerNames[0]} 확인` : `${checkerNames[0]} 외 ${checkedBy.length - 1}명 확인`);
+                  const checkTitle = checkedBy.length > 0
+                    ? `${checkerNames.join(', ')} 확인 완료 (${checkedByMe ? '클릭 시 확인 취소' : '클릭 시 나도 확인 표시'})`
+                    : '클릭해 댓글 확인 표시';
                   return `
-                    <div class="group flex items-start justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/90 border border-black/[0.05]">
+                    <div class="group flex items-start justify-between gap-2 px-2.5 py-2 rounded-xl ${checkedBy.length > 0 ? 'bg-emerald-50/35 border-emerald-200/60' : 'bg-white/90 border-black/[0.05]'} border transition">
                       <div class="flex items-start gap-2 min-w-0 flex-1">
                         ${renderAvatarHtml(cm.authorId, 'w-7 h-7 mt-0.5', 'bg-dv-50 text-dv-600 text-[11px] font-bold')}
                         <div class="min-w-0 flex-1">
-                          <div class="flex items-center gap-1.5">
+                          <div class="flex items-center flex-wrap gap-1.5">
                             <span class="text-[11.5px] font-bold text-ink-900">${escapeHtml(nm)}</span>
                             <span class="text-[10px] text-ink-400 tabular-nums">${escapeHtml(cm.time || '')}</span>
                           </div>
                           <p class="text-[12px] text-ink-700 leading-snug mt-0.5 break-words">${escapeHtml(cm.text)}</p>
                         </div>
                       </div>
-                      ${canDelCm ? `<button type="button" data-del-poll-comment="${escapeHtml(cm.id)}" data-parent-poll="${escapeHtml(p.id)}" class="p-1 rounded-full text-ink-300 opacity-60 group-hover:opacity-100 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer shrink-0" title="댓글 삭제"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
+                      <div class="flex items-center gap-1 shrink-0 mt-0.5">
+                        <button type="button" data-check-poll-comment="${escapeHtml(cm.id)}" data-parent-poll="${escapeHtml(p.id)}" title="${escapeHtml(checkTitle)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold border transition cursor-pointer ${checkedByMe ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs' : (checkedBy.length > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100' : 'bg-ink-50 text-ink-500 border-black/[0.06] hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200/70')}">
+                          <i data-lucide="${checkedBy.length > 0 ? 'check-circle-2' : 'check'}" class="w-3 h-3 shrink-0"></i>
+                          <span>${escapeHtml(checkLabel)}</span>
+                        </button>
+                        ${canDelCm ? `<button type="button" data-del-poll-comment="${escapeHtml(cm.id)}" data-parent-poll="${escapeHtml(p.id)}" class="p-1 rounded-full text-ink-300 opacity-60 group-hover:opacity-100 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer shrink-0" title="댓글 삭제"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
+                      </div>
                     </div>
                   `;
                 }).join('')}
@@ -7331,6 +7474,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         } else if (c.isPaused) {
           badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ink-100 text-ink-600';
           badgeEl.textContent = '일시정지';
+        } else if (c.isNoReport) {
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ink-100 text-ink-500';
+          badgeEl.textContent = '보고 없음';
         } else if (c.status === 'unreported') {
           badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ink-100 text-ink-600';
           badgeEl.textContent = '미보고';
@@ -7345,9 +7491,22 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           badgeEl.textContent = '안정적';
         }
 
-        document.getElementById('cmEditorMeta').textContent = c.hasReport ? `최근 보고 ${c.lastReportDate} · 다음 예정일 ${c.nextReportDate}` : '보고 미기록 · 보고 완료 시 날짜가 자동 기록됩니다';
+        document.getElementById('cmEditorMeta').textContent = c.isNoReport ? '보고주기 없음 · 보고 현황 및 정기 리포트 집계에서 자동 제외됩니다' : (c.hasReport ? `최근 보고 ${c.lastReportDate} · 다음 예정일 ${c.nextReportDate}` : '보고 미기록 · 보고 완료 시 날짜가 자동 기록됩니다');
         document.getElementById('cmName').value = c.name || '';
         document.getElementById('cmAccountId').value = c.accountId || '';
+        const npWrap = document.getElementById('cmNaverProductWrap');
+        const npVal = getNaverProductType(c);
+        if (npWrap) {
+          npWrap.classList.toggle('hidden', !npVal);
+          if (npVal) {
+            document.getElementById('cmNaverProductType').value = npVal;
+            document.querySelectorAll('.cm-np-pill').forEach(b => {
+              const active = b.dataset.cmNp === npVal;
+              b.classList.toggle('seg-active', active);
+              b.classList.toggle('seg-inactive', !active);
+            });
+          }
+        }
         document.getElementById('cmCategory').value = c.category || '';
         document.getElementById('cmProductDetail').value = c.productDetail || '';
         document.getElementById('cmContact').value = c.contact || '';
@@ -7360,7 +7519,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         setCustomSelectDisabled('cmOwner', !isAdmin());
         setCustomSelectValue('cmReportType', c.reportType || '02_call', false);
 
-        const presets = ['5', '7', '14', '30'];
+        const presets = ['0', '5', '7', '14', '30'];
         const cCustom = document.getElementById('cmCycleCustom');
         if (presets.includes(String(c.cycleDays))) {
           setCustomSelectValue('cmCycle', String(c.cycleDays), false);
@@ -7469,14 +7628,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         else if (state.cmStatusFilter === 'transferred') list = list.filter(c => c.isTransferred);
 
         if (state.cmSearchQuery.trim()) {
-          const q = state.cmSearchQuery.trim().toLowerCase();
-          list = list.filter(c =>
-            c.name.toLowerCase().includes(q) ||
-            (c.accountId && c.accountId.toLowerCase().includes(q)) ||
-            (c.category && c.category.toLowerCase().includes(q)) ||
-            (c.contact && c.contact.toLowerCase().includes(q)) ||
-            getOwnerName(c.ownerId).toLowerCase().includes(q)
-          );
+          list = list.filter(c => matchesKoreanSearch([c.name, c.accountId, c.category, c.contact, getOwnerName(c.ownerId), getNaverProductType(c)], state.cmSearchQuery));
         }
 
         list.sort((a, b) => {
@@ -7520,7 +7672,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}"></span>
-                    ${getClientSpendChannel(c) !== 'naver' ? renderSpendChannelBadge(getClientSpendChannel(c), true) : ''}
+                    ${renderClientTypeBadge(c)}
                     <span class="text-xs font-semibold text-ink-900 truncate">${escapeHtml(c.name)}</span>
                     ${c.isTransferred ? '<span class="px-1.5 py-0.5 rounded bg-violet-50 text-[10px] font-semibold text-violet-700 shrink-0">피이관</span>' : ''}
                   </div>
@@ -7759,6 +7911,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         setReportCardValue(c.reportType || '02_call');
         document.getElementById('reportDateInput').value = TODAY_STR;
         document.getElementById('reportNoteInput').value = '';
+        document.querySelectorAll('.report-preset-btn').forEach(b => {
+          b.classList.remove('brand-pill-active', 'border-transparent');
+          b.classList.add('bg-ink-50', 'text-ink-700', 'border-black/[0.06]');
+        });
         openModal('reportModal');
       }
 
@@ -7775,7 +7931,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         setCustomSelectValue('editClientOwner', c.ownerId, false);
         setCustomSelectDisabled('editClientOwner', !isAdmin());
         setCustomSelectValue('editClientReportType', c.reportType || '02_call', false);
-        const presets = ['5', '7', '14', '30'];
+        const presets = ['0', '5', '7', '14', '30'];
         const cCustom = document.getElementById('editClientCycleCustom');
         if (presets.includes(String(c.cycleDays))) {
           setCustomSelectValue('editClientCycle', String(c.cycleDays), false);
@@ -8363,8 +8519,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         let filtered = rows.filter(r => {
           if (state.spendDirFilter !== 'all' && r.dir !== state.spendDirFilter) return false;
           if (q) {
-            const hay = `${r.c.name} ${r.c.accountId || ''} ${getOwnerName(r.c.ownerId)} ${r.c.category || ''}`.toLowerCase();
-            if (!hay.includes(q)) return false;
+            if (!matchesKoreanSearch([r.c.name, r.c.accountId, getOwnerName(r.c.ownerId), r.c.category, getNaverProductType(r.c)], state.spendSearchQuery)) return false;
           }
           return true;
         });
@@ -8410,7 +8565,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 <div class="hidden md:grid grid-cols-12 items-center gap-3">
                   <div class="col-span-4 min-w-0">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      ${(state.spendChannelFilter === 'all' || getClientSpendChannel(r.c) !== 'naver') ? renderSpendChannelBadge(getClientSpendChannel(r.c), true) : ''}
+                      ${renderClientTypeBadge(r.c)}
                       <span class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</span>
                       ${r.c.contractStatus === 'transferred' ? '<span class="px-1.5 py-0.5 rounded bg-violet-50 text-[10px] font-semibold text-violet-700 shrink-0">피이관</span>' : (r.c.contractStatus === 'paused' ? '<span class="px-1.5 py-0.5 rounded bg-ink-100 text-[10px] font-medium text-ink-500 shrink-0">중지</span>' : '')}
                     </div>
@@ -8440,7 +8595,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 <div class="md:hidden space-y-2">
                   <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                      <div class="flex items-center gap-1.5 min-w-0">${(state.spendChannelFilter === 'all' || getClientSpendChannel(r.c) !== 'naver') ? renderSpendChannelBadge(getClientSpendChannel(r.c), true) : ''}<span class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</span></div>
+                      <div class="flex items-center gap-1.5 min-w-0">${renderClientTypeBadge(r.c)}<span class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</span></div>
                       <div class="text-[10.5px] text-ink-400 truncate">${escapeHtml(ownerName)}${r.c.accountId ? ' · ' + escapeHtml(r.c.accountId) : ''}</div>
                     </div>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold border tabular-nums shrink-0 ${pctBadgeCls}">${escapeHtml(pctText)}</span>
@@ -8791,8 +8946,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           else if (state.cmStatusFilter === 'paused') list = list.filter(c => c.isPaused);
           else if (state.cmStatusFilter === 'transferred') list = list.filter(c => c.isTransferred);
           if (state.cmSearchQuery.trim()) {
-            const q = state.cmSearchQuery.trim().toLowerCase();
-            list = list.filter(c => c.name.toLowerCase().includes(q) || (c.accountId && c.accountId.toLowerCase().includes(q)) || (c.category && c.category.toLowerCase().includes(q)) || (c.contact && c.contact.toLowerCase().includes(q)) || getOwnerName(c.ownerId).toLowerCase().includes(q));
+            list = list.filter(c => matchesKoreanSearch([c.name, c.accountId, c.category, c.contact, getOwnerName(c.ownerId), getNaverProductType(c)], state.cmSearchQuery));
           }
           if (e.target.checked) list.forEach(c => state.selectedClientIds.add(c.id));
           else list.forEach(c => state.selectedClientIds.delete(c.id));
@@ -8957,7 +9111,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           e.preventDefault();
           const name = document.getElementById('newClientName').value.trim();
           const cv = document.getElementById('newClientCycle').value;
-          const cycleDays = cv === 'custom' ? (parseInt(document.getElementById('newClientCycleCustom').value, 10) || 14) : (parseInt(cv, 10) || 14);
+          const cycleDays = cv === 'custom' ? parseCycleDays(document.getElementById('newClientCycleCustom').value, 14) : parseCycleDays(cv, 14);
           const lastReportDate = '';
           const reportType = '02_call';
           const rawSpend = document.getElementById('newClientMonthlySpend').value.trim();
@@ -8995,7 +9149,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           if (isAdmin()) c.ownerId = document.getElementById('editClientOwner').value;
           c.reportType = document.getElementById('editClientReportType').value;
           const cv = document.getElementById('editClientCycle').value;
-          c.cycleDays = cv === 'custom' ? (parseInt(document.getElementById('editClientCycleCustom').value, 10) || 14) : (parseInt(cv, 10) || 14);
+          c.cycleDays = cv === 'custom' ? parseCycleDays(document.getElementById('editClientCycleCustom').value, 14) : parseCycleDays(cv, 14);
           if (isOwnClient(c)) {
             c.lastReportDate = document.getElementById('editClientLastDate').value;
             c.lastNote = document.getElementById('editClientNote').value.trim();
@@ -9075,6 +9229,37 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           if (!btn) return;
           state.cmChannelFilter = btn.dataset.cmChannel;
           renderClientsTab();
+        });
+        document.querySelectorAll('.cm-np-pill').forEach(btn => btn.addEventListener('click', () => {
+          const id = document.getElementById('cmEditId')?.value;
+          const raw = state.clients.find(x => x.id === id);
+          if (raw && !canModifyClient(raw)) return;
+          const val = btn.dataset.cmNp;
+          document.getElementById('cmNaverProductType').value = val;
+          document.querySelectorAll('.cm-np-pill').forEach(b => {
+            const active = b.dataset.cmNp === val;
+            b.classList.toggle('seg-active', active);
+            b.classList.toggle('seg-inactive', !active);
+          });
+        }));
+        document.getElementById('reportPresetGroup')?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-report-preset]');
+          if (!btn) return;
+          const phrase = btn.dataset.reportPreset;
+          const input = document.getElementById('reportNoteInput');
+          const isActive = btn.classList.contains('brand-pill-active');
+          const curParts = input.value.split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
+          if (isActive) {
+            btn.classList.remove('brand-pill-active', 'border-transparent');
+            btn.classList.add('bg-ink-50', 'text-ink-700', 'border-black/[0.06]');
+            input.value = curParts.filter(p => p !== phrase).join(' / ');
+          } else {
+            btn.classList.add('brand-pill-active', 'border-transparent');
+            btn.classList.remove('bg-ink-50', 'text-ink-700', 'border-black/[0.06]');
+            if (!curParts.includes(phrase)) curParts.push(phrase);
+            input.value = curParts.join(' / ');
+          }
+          input.focus();
         });
         document.getElementById('clientsAdminOwnerBar').addEventListener('click', e => {
           const btn = e.target.closest('[data-cm-owner-filter]');
@@ -9157,6 +9342,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           c.category = document.getElementById('cmCategory').value.trim();
           c.productDetail = document.getElementById('cmProductDetail').value.trim();
           c.contact = document.getElementById('cmContact').value.trim();
+          if (getClientSpendChannel(c) === 'naver') {
+            const npSel = document.getElementById('cmNaverProductType')?.value;
+            if (npSel === 'SA+GFA' || npSel === 'SA' || npSel === 'GFA') c.naverProductType = npSel;
+          }
 
           const rawSpend = document.getElementById('cmMonthlySpend').value.trim();
           if (rawSpend !== '' && !isNaN(Number(rawSpend))) {
@@ -9181,7 +9370,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           if (isAdmin()) c.ownerId = document.getElementById('cmOwner').value;
           c.reportType = document.getElementById('cmReportType').value;
           const cv = document.getElementById('cmCycle').value;
-          c.cycleDays = cv === 'custom' ? (parseInt(document.getElementById('cmCycleCustom').value, 10) || 14) : (parseInt(cv, 10) || 14);
+          c.cycleDays = cv === 'custom' ? parseCycleDays(document.getElementById('cmCycleCustom').value, 14) : parseCycleDays(cv, 14);
           if (isOwnClient(c)) {
             c.lastReportDate = document.getElementById('cmLastDate').value;
             c.lastNote = document.getElementById('cmNote').value.trim();
@@ -9506,7 +9695,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             state.clients.unshift({
               id: 'csv_' + Date.now() + '_' + idx, accountId, name, adType: 'NAVER',
               productDetail: '네이버', category: '네이버', contact: '', ownerId: state.currentUser,
-              cycleDays: parseInt(cyc, 10) || 14, lastReportDate: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : TODAY_STR,
+              cycleDays: parseCycleDays(cyc, 14), lastReportDate: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : TODAY_STR,
               reportType: rt, contractStatus: 'active', lastNote: 'CSV 일괄 등록', history: [{ date: dt, reportType: rt, note: 'CSV 일괄 등록' }]
             });
             n++;
@@ -9608,6 +9797,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               ? detectSpendChannelFromName(nameStr)
               : { channel: 'naver', cleanName: nameStr, storedName: nameStr, tag: '네이버' };
             const channel = detected.channel;
+            const isGfaRow = channel === 'naver' && /gfa\s*$/i.test(detected.cleanName);
             const baseClean = (channel === 'naver' && mergeGfa)
               ? stripGfaSuffix(detected.cleanName)
               : detected.cleanName;
@@ -9621,12 +9811,18 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 name: storedName,
                 cleanName: baseClean,
                 channel,
+                hasSa: channel === 'naver' && !isGfaRow,
+                hasGfa: channel === 'naver' && isGfaRow,
                 ids: rawId ? [rawId] : [],
                 spend,
                 prevSpend
               });
             } else {
               const g = grouped.get(key);
+              if (channel === 'naver') {
+                if (isGfaRow) g.hasGfa = true;
+                else g.hasSa = true;
+              }
               if (rawId && !g.ids.includes(rawId)) g.ids.push(rawId);
               g.spend += spend;
               g.prevSpend += prevSpend;
@@ -9655,7 +9851,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             });
             if (existing) updateCnt++;
             else newCnt++;
-            return { ...it, existingId: existing ? existing.id : null, action: existing ? 'update' : 'new' };
+            const naverProductType = it.channel === 'naver' ? ((it.hasSa && it.hasGfa) ? 'SA+GFA' : (it.hasGfa ? 'GFA' : 'SA')) : null;
+            return { ...it, naverProductType, existingId: existing ? existing.id : null, action: existing ? 'update' : 'new' };
           });
 
           excelParsedPlan = {
@@ -9690,7 +9887,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-white">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${a.action === 'new' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700'}">${a.action === 'new' ? '신규 추가' : '광고비 갱신'}</span>
-                ${renderSpendChannelBadge(a.channel, true)}
+                ${a.channel === 'naver' && a.naverProductType ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold shrink-0 ${a.naverProductType === 'SA+GFA' ? 'bg-indigo-50 text-indigo-700 border-indigo-200/70' : (a.naverProductType === 'GFA' ? 'bg-sky-50 text-sky-700 border-sky-200/70' : 'bg-emerald-50 text-emerald-700 border-emerald-200/70')}">${a.naverProductType}</span>` : renderSpendChannelBadge(a.channel, true)}
                 <span class="font-semibold text-ink-900 truncate">${escapeHtml(a.name)}</span>
                 <span class="text-[10px] font-mono text-ink-400 truncate hidden sm:inline">${escapeHtml(a.ids[0] || '')}</span>
               </div>
@@ -9767,6 +9964,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                   target.spendMonth = excelParsedPlan.spendMonthLabel;
                 }
                 if (!target.spendChannel && a.channel) target.spendChannel = a.channel;
+                if (a.naverProductType) target.naverProductType = a.naverProductType;
                 if (!target.accountId && a.ids[0]) target.accountId = a.ids.join(' / ');
               }
             } else {
@@ -9776,11 +9974,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 name: a.name,
                 adType: 'NAVER',
                 spendChannel: a.channel || 'naver',
+                ...(a.naverProductType ? { naverProductType: a.naverProductType } : {}),
                 productDetail: SPEND_CHANNEL_META[a.channel]?.short || '네이버',
                 category: a.channel === 'kakao' ? '카카오 광고' : (a.channel === 'brand' ? '브랜드검색' : (a.channel === 'etc' ? '기타 매체' : '네이버 광고')),
                 contact: '',
                 ownerId,
-                cycleDays: 14,
+                cycleDays: a.channel === 'brand' ? 0 : 14,
                 lastReportDate: '',
                 reportType: '02_call',
                 contractStatus: 'active',
@@ -10054,6 +10253,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           if (closeBtn) {
             e.stopPropagation();
             togglePollClosed(closeBtn.dataset.closePoll);
+            return;
+          }
+          const chkCm = e.target.closest('[data-check-poll-comment]');
+          if (chkCm) {
+            e.stopPropagation();
+            togglePollCommentCheck(chkCm.dataset.parentPoll, chkCm.dataset.checkPollComment);
             return;
           }
           const delCm = e.target.closest('[data-del-poll-comment]');
