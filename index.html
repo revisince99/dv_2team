@@ -9402,14 +9402,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             if (fm) detectedOwnerName = fm[1].trim();
           }
 
-          // Resolve target ownerId
-          let targetOwnerId = state.currentUser;
-          let willCreateOwnerName = null;
-          if (isAdmin() && detectedOwnerName) {
-            const matched = getAllOwners().find(o => o.name.trim() === detectedOwnerName);
-            if (matched) targetOwnerId = matched.id;
-            else willCreateOwnerName = detectedOwnerName;
-          }
+          // Always assign uploaded ad spend file directly to the currently logged-in account (never auto-create new members)
+          const targetOwnerId = state.currentUser;
+          const willCreateOwnerName = null;
 
           // Parse rows until '합계' or '종료된 업체'
           const grouped = new Map();
@@ -9452,7 +9447,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             totalSpend += it.spend;
             const key = normalizeClientKey(it.name);
             const existing = state.clients.find(c => {
-              if (!isAdmin() && c.ownerId !== state.currentUser) return false;
+              if (c.ownerId !== state.currentUser) return false;
               const cKey = normalizeClientKey(c.name.split(' (')[0]);
               const idMatch = it.ids.length > 0 && c.accountId && it.ids.some(id => c.accountId.includes(id));
               return cKey === key || idMatch;
@@ -9485,9 +9480,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const ownerWrap = document.getElementById('excelOwnerAssignWrap');
           ownerWrap.classList.remove('hidden');
           ownerWrap.classList.add('flex');
-          document.getElementById('excelDetectedOwnerBadge').textContent = willCreateOwnerName
-            ? `${willCreateOwnerName} (신규 계정 자동 생성)`
-            : getOwnerName(targetOwnerId);
+          document.getElementById('excelDetectedOwnerBadge').textContent = `${getOwnerName(state.currentUser)} (로그인 계정으로 바로 등록)`;
 
           document.getElementById('excelPreviewList').innerHTML = actions.slice(0, 12).map(a => `
             <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-white">
@@ -9550,13 +9543,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         document.getElementById('applyExcelImportBtn').addEventListener('click', () => {
           if (!excelParsedPlan || excelParsedPlan.actions.length === 0) return;
-          let ownerId = excelParsedPlan.targetOwnerId;
-          if (excelParsedPlan.willCreateOwnerName && isAdmin()) {
-            let nid = 'm' + (Object.keys(state.members).length + 1);
-            while (state.members[nid] || state.admins[nid]) nid = 'm' + Math.floor(Math.random() * 900 + 100);
-            state.members[nid] = { id: nid, name: excelParsedPlan.willCreateOwnerName, role: '팀원', pin: '0000' };
-            ownerId = nid;
-          }
+          const ownerId = state.currentUser;
 
           excelParsedPlan.actions.forEach((a, idx) => {
             if (a.existingId) {
