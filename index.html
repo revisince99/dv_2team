@@ -3023,6 +3023,9 @@
         </div>
       </div>
 
+      <!-- Client Manager Channel Tabs (전체 매체 / 네이버 / 브랜드검색 / 카카오 / 기타) -->
+      <div id="cmChannelTabBar" class="surface-card rounded-3xl p-2.5 sm:p-3 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
       <!-- Admin Owner Filter Bar -->
       <div id="clientsAdminOwnerBar" class="hidden surface-card rounded-3xl px-5 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
 
@@ -3255,6 +3258,9 @@
           </button>
         </div>
       </div>
+
+      <!-- Ad Spend Channel Tabs (전체 합산 / 네이버 / 브랜드검색 / 카카오 / 기타 매체) -->
+      <div id="spendChannelTabBar" class="surface-card rounded-3xl p-2.5 sm:p-3 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
 
       <!-- Admin Owner Filter Bar -->
       <div id="spendAdminOwnerBar" class="hidden surface-card rounded-3xl p-3 sm:p-4 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
@@ -4058,12 +4064,16 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-ink-50 text-xs">
           <div class="flex flex-wrap items-center gap-4">
             <label class="inline-flex items-center gap-2 cursor-pointer text-ink-900 font-medium">
+              <input id="excelSplitChannelChk" type="checkbox" checked class="rounded accent-ink-900 cursor-pointer" />
+              <span>[브랜드검색]·[카카오] 매체 자동 분리</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-ink-900 font-medium">
               <input id="excelMergeGfaChk" type="checkbox" checked class="rounded accent-ink-900 cursor-pointer" />
-              <span>동일 업체 GFA 행 자동 합산</span>
+              <span>동일 업체 GFA 합산</span>
             </label>
             <label class="inline-flex items-center gap-2 cursor-pointer text-ink-900 font-medium">
               <input id="excelSkipZeroChk" type="checkbox" class="rounded accent-ink-900 cursor-pointer" />
-              <span>0원 업체 제외</span>
+              <span>0원 제외</span>
             </label>
           </div>
           <div id="excelOwnerAssignWrap" class="hidden items-center gap-2">
@@ -4391,6 +4401,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         calLayers: { done: true, due: true, regular: true, notes: true },
         cmSelectedId: null,
         cmSearchQuery: '',
+        cmChannelFilter: 'all',
         cmStatusFilter: 'active',
         cmSortBy: 'spendDesc',
         selectedClientIds: new Set(),
@@ -4398,6 +4409,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         spendBaseMonth: '',
         spendCompareMonth: '',
         spendSearchQuery: '',
+        spendChannelFilter: 'all',
         spendDirFilter: 'all',
         spendSortBy: 'baseDesc'
       };
@@ -7416,7 +7428,31 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
 
         const base = getTabVisibleClients();
-        let list = (isAdmin() && state.memberFilter !== 'all') ? base.filter(c => c.ownerId === state.memberFilter) : [...base];
+        const ownerScoped = (isAdmin() && state.memberFilter !== 'all') ? base.filter(c => c.ownerId === state.memberFilter) : [...base];
+
+        const cmHasEtc = ownerScoped.some(c => getClientSpendChannel(c) === 'etc');
+        if (state.cmChannelFilter === 'etc' && !cmHasEtc) state.cmChannelFilter = 'all';
+        const cmChannelKeys = ['all', 'naver', 'brand', 'kakao', ...(cmHasEtc ? ['etc'] : [])];
+        const cmChannelBar = document.getElementById('cmChannelTabBar');
+        if (cmChannelBar) {
+          cmChannelBar.innerHTML = cmChannelKeys.map(ch => {
+            const meta = SPEND_CHANNEL_META[ch];
+            const label = ch === 'all' ? '전체 매체' : meta.label;
+            const chList = ch === 'all' ? ownerScoped : ownerScoped.filter(c => getClientSpendChannel(c) === ch);
+            const activeCnt = chList.filter(c => !c.isInactive).length;
+            const active = state.cmChannelFilter === ch;
+            const dotColor = ch === 'brand' ? 'bg-violet-500' : (ch === 'kakao' ? 'bg-amber-400' : (ch === 'naver' ? 'bg-emerald-500' : (ch === 'etc' ? 'bg-sky-500' : 'bg-dv-500')));
+            return `<button type="button" data-cm-channel="${escapeHtml(ch)}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 ${active ? 'brand-pill-active shadow-xs' : 'bg-ink-50/90 text-ink-600 hover:bg-ink-100 border border-black/[0.04]'}">
+              <span class="w-2 h-2 rounded-full shrink-0 ${active ? 'bg-white' : dotColor}"></span>
+              <span>${escapeHtml(label)}</span>
+              <span class="text-[10.5px] font-semibold tabular-nums ${active ? 'text-white/80' : 'text-ink-400'}">${activeCnt}곳</span>
+            </button>`;
+          }).join('');
+        }
+
+        let list = state.cmChannelFilter === 'all'
+          ? [...ownerScoped]
+          : ownerScoped.filter(c => getClientSpendChannel(c) === state.cmChannelFilter);
 
         const cmPausedCnt = list.filter(c => c.isPaused).length;
         const cmTransCnt = list.filter(c => c.isTransferred).length;
@@ -7484,6 +7520,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}"></span>
+                    ${getClientSpendChannel(c) !== 'naver' ? renderSpendChannelBadge(getClientSpendChannel(c), true) : ''}
                     <span class="text-xs font-semibold text-ink-900 truncate">${escapeHtml(c.name)}</span>
                     ${c.isTransferred ? '<span class="px-1.5 py-0.5 rounded bg-violet-50 text-[10px] font-semibold text-violet-700 shrink-0">피이관</span>' : ''}
                   </div>
@@ -7801,14 +7838,80 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       let spendMoversOwner = 'all'; // admin board-local owner filter ('all' or ownerId)
       let spendMoversExpandUp = false;
       let spendMoversExpandDown = false;
+      const SPEND_CHANNEL_META = {
+        all:   { label: '전체 합산',     short: '전체',     badgeCls: 'bg-ink-100 text-ink-700 border-black/[0.06]' },
+        naver: { label: '네이버 (SA·GFA)', short: '네이버',   badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200/60' },
+        brand: { label: '브랜드검색',     short: '브랜드검색', badgeCls: 'bg-violet-50 text-violet-700 border-violet-200/60' },
+        kakao: { label: '카카오',         short: '카카오',   badgeCls: 'bg-amber-50 text-amber-700 border-amber-200/70' },
+        etc:   { label: '기타 매체',      short: '기타 매체', badgeCls: 'bg-sky-50 text-sky-700 border-sky-200/60' }
+      };
+
+      function cleanChannelClientName(str) {
+        return String(str || '')
+          .replace(/^[\s_\-/·|]+|[\s_\-/·|]+$/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function detectSpendChannelFromName(rawName) {
+        const s = String(rawName || '').trim();
+        if (!s) return { channel: 'naver', cleanName: '', storedName: '', tag: '네이버' };
+
+        // 1) 브랜드검색 ([브랜드검색], (브랜드검색), [브검], (브검), _브랜드검색, -브랜드검색, 브랜드검색 / 브랜드 검색)
+        const brandRe = /(?:\[\s*(?:브랜드\s*검색|브검)\s*\]|\(\s*(?:브랜드\s*검색|브검)\s*\)|[_\-/\s]*(?:브랜드\s*검색)(?=[_\-/\s]|$)|[_\-/\s]+(?:브검)(?=[_\-/\s]|$))/i;
+        if (brandRe.test(s)) {
+          const stripped = s.replace(/(?:\[\s*(?:브랜드\s*검색|브검)\s*\]|\(\s*(?:브랜드\s*검색|브검)\s*\)|[_\-/\s]*(?:브랜드\s*검색)(?=[_\-/\s]|$)|[_\-/\s]+(?:브검)(?=[_\-/\s]|$))/gi, ' ');
+          const clean = cleanChannelClientName(stripped) || s;
+          return { channel: 'brand', cleanName: clean, storedName: `[브랜드검색] ${clean}`, tag: '브랜드검색' };
+        }
+
+        // 2) 카카오 ([카카오...], (카카오...), 카카오모먼트, 카카오키워드, 카카오비즈보드, 카카오톡, 카카오검색, 카카오광고, _카카오, -카카오, 끝/앞 카카오)
+        const kakaoRe = /(?:\[\s*카카오[^\]]*\]|\(\s*카카오[^)]*\)|[_\-/\s]*(?:카카오\s*(?:모먼트|키워드|비즈보드|톡|검색|광고|쇼핑|디스플레이))(?=[_\-/\s]|$)|[_\-/\s]+카카오(?=[_\-/\s]|$)|^카카오[_\-/\s]+)/i;
+        if (kakaoRe.test(s)) {
+          const stripped = s.replace(/(?:\[\s*카카오[^\]]*\]|\(\s*카카오[^)]*\)|[_\-/\s]*(?:카카오\s*(?:모먼트|키워드|비즈보드|톡|검색|광고|쇼핑|디스플레이))(?=[_\-/\s]|$)|[_\-/\s]+카카오(?=[_\-/\s]|$)|^카카오[_\-/\s]+)/gi, ' ');
+          const clean = cleanChannelClientName(stripped) || s;
+          return { channel: 'kakao', cleanName: clean, storedName: `[카카오] ${clean}`, tag: '카카오' };
+        }
+
+        // 3) 기타 매체 ([메타], [구글], [당근], [유튜브], [틱톡], [크리테오], [페이스북], [인스타], [인스타그램], _메타, _구글, _당근 등)
+        const etcBracket = s.match(/(?:\[\s*(메타|구글|당근|유튜브|틱톡|크리테오|페이스북|인스타(?:그램)?|meta|google)\s*\]|\(\s*(메타|구글|당근|유튜브|틱톡|크리테오|페이스북|인스타(?:그램)?|meta|google)\s*\)|[_\-/\s]+(메타|구글|당근|유튜브|틱톡|크리테오|페이스북|인스타(?:그램)?)(?=[_\-/\s]|$))/i);
+        if (etcBracket) {
+          const tagLabel = (etcBracket[1] || etcBracket[2] || etcBracket[3] || '').trim();
+          const stripped = s.replace(etcBracket[0], ' ');
+          const clean = cleanChannelClientName(stripped) || s;
+          return { channel: 'etc', cleanName: clean, storedName: `[${tagLabel}] ${clean}`, tag: tagLabel };
+        }
+
+        return { channel: 'naver', cleanName: s, storedName: s, tag: '네이버' };
+      }
+
+      function getClientSpendChannel(c) {
+        if (!c) return 'naver';
+        if (c.spendChannel && SPEND_CHANNEL_META[c.spendChannel] && c.spendChannel !== 'all') return c.spendChannel;
+        return detectSpendChannelFromName(c.name).channel;
+      }
+
+      function renderSpendChannelBadge(ch, compact = false) {
+        const meta = SPEND_CHANNEL_META[ch] || SPEND_CHANNEL_META.naver;
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold shrink-0 ${meta.badgeCls}">${escapeHtml(compact ? meta.short : meta.short)}</span>`;
+      }
+
       function renderSpendTab() {
-        const visible = getTabVisibleClients();
+        const allVisible = getTabVisibleClients();
         const admin = isAdmin();
+        const hasEtcChannel = allVisible.some(c => getClientSpendChannel(c) === 'etc');
+        if (state.spendChannelFilter === 'etc' && !hasEtcChannel) state.spendChannelFilter = 'all';
+
+        const channelKeys = ['all', 'naver', 'brand', 'kakao', ...(hasEtcChannel ? ['etc'] : [])];
+        const visible = state.spendChannelFilter === 'all'
+          ? allVisible
+          : allVisible.filter(c => getClientSpendChannel(c) === state.spendChannelFilter);
+
         const scoped = (admin && state.memberFilter !== 'all')
           ? visible.filter(c => c.ownerId === state.memberFilter)
           : visible;
 
-        const monthsAsc = getAvailableSpendMonths(visible);
+        const monthsAsc = getAvailableSpendMonths(allVisible);
         const monthsDesc = monthsAsc.slice().reverse();
 
         if (!state.spendBaseMonth || !monthsAsc.includes(state.spendBaseMonth)) {
@@ -7830,6 +7933,26 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const cmpMonth = state.spendCompareMonth === '__none__' ? '' : state.spendCompareMonth;
         const baseLabel = baseMonth ? formatSpendMonthDisplay(baseMonth) : '기준 월';
         const cmpLabel = cmpMonth ? formatSpendMonthDisplay(cmpMonth) : '비교 월';
+
+        // Render Ad Spend Channel Tab Bar (전체 합산 / 네이버 / 브랜드검색 / 카카오 / 기타)
+        const channelBar = document.getElementById('spendChannelTabBar');
+        if (channelBar) {
+          const ownerScopedAll = (admin && state.memberFilter !== 'all')
+            ? allVisible.filter(c => c.ownerId === state.memberFilter)
+            : allVisible;
+          channelBar.innerHTML = channelKeys.map(ch => {
+            const meta = SPEND_CHANNEL_META[ch];
+            const chList = ch === 'all' ? ownerScopedAll : ownerScopedAll.filter(c => getClientSpendChannel(c) === ch);
+            const chSum = chList.reduce((s, c) => s + (getClientSpendHistory(c)[baseMonth] || 0), 0);
+            const active = state.spendChannelFilter === ch;
+            const dotColor = ch === 'brand' ? 'bg-violet-500' : (ch === 'kakao' ? 'bg-amber-400' : (ch === 'naver' ? 'bg-emerald-500' : (ch === 'etc' ? 'bg-sky-500' : 'bg-dv-500')));
+            return `<button type="button" data-spend-channel="${escapeHtml(ch)}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 ${active ? 'brand-pill-active shadow-xs' : 'bg-ink-50/90 text-ink-600 hover:bg-ink-100 border border-black/[0.04]'}">
+              <span class="w-2 h-2 rounded-full shrink-0 ${active ? 'bg-white' : dotColor}"></span>
+              <span>${escapeHtml(meta.label)}</span>
+              <span class="text-[10.5px] font-semibold tabular-nums ${active ? 'text-white/80' : 'text-ink-400'}">${chSum > 0 ? formatSpendCompact(chSum) : `${chList.length}곳`}</span>
+            </button>`;
+          }).join('');
+        }
 
         // Admin Owner Filter Bar
         const ownerBar = document.getElementById('spendAdminOwnerBar');
@@ -8286,7 +8409,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 <!-- Desktop / Tablet Row -->
                 <div class="hidden md:grid grid-cols-12 items-center gap-3">
                   <div class="col-span-4 min-w-0">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      ${(state.spendChannelFilter === 'all' || getClientSpendChannel(r.c) !== 'naver') ? renderSpendChannelBadge(getClientSpendChannel(r.c), true) : ''}
                       <span class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</span>
                       ${r.c.contractStatus === 'transferred' ? '<span class="px-1.5 py-0.5 rounded bg-violet-50 text-[10px] font-semibold text-violet-700 shrink-0">피이관</span>' : (r.c.contractStatus === 'paused' ? '<span class="px-1.5 py-0.5 rounded bg-ink-100 text-[10px] font-medium text-ink-500 shrink-0">중지</span>' : '')}
                     </div>
@@ -8316,7 +8440,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 <div class="md:hidden space-y-2">
                   <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                      <div class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</div>
+                      <div class="flex items-center gap-1.5 min-w-0">${(state.spendChannelFilter === 'all' || getClientSpendChannel(r.c) !== 'naver') ? renderSpendChannelBadge(getClientSpendChannel(r.c), true) : ''}<span class="font-semibold text-xs text-ink-900 truncate">${escapeHtml(r.c.name)}</span></div>
                       <div class="text-[10.5px] text-ink-400 truncate">${escapeHtml(ownerName)}${r.c.accountId ? ' · ' + escapeHtml(r.c.accountId) : ''}</div>
                     </div>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold border tabular-nums shrink-0 ${pctBadgeCls}">${escapeHtml(pctText)}</span>
@@ -8337,7 +8461,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
 
       function exportSpendCsv() {
-        const visible = getTabVisibleClients();
+        const allVisible = getTabVisibleClients();
+        const visible = state.spendChannelFilter === 'all'
+          ? allVisible
+          : allVisible.filter(c => getClientSpendChannel(c) === state.spendChannelFilter);
         const scoped = (isAdmin() && state.memberFilter !== 'all')
           ? visible.filter(c => c.ownerId === state.memberFilter)
           : visible;
@@ -8345,7 +8472,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const cmpMonth = state.spendCompareMonth === '__none__' ? '' : state.spendCompareMonth;
         const baseLabel = baseMonth ? formatSpendMonthDisplay(baseMonth) : '기준월';
         const cmpLabel = cmpMonth ? formatSpendMonthDisplay(cmpMonth) : '비교월';
-        const header = ['업체명', '네이버 ID', '담당자', `${cmpLabel} 광고비(원)`, `${baseLabel} 광고비(원)`, '증감액(원)', '증감률(%)'];
+        const chMeta = SPEND_CHANNEL_META[state.spendChannelFilter] || SPEND_CHANNEL_META.all;
+        const header = ['매체/구분', '업체명', '계정 ID', '담당자', `${cmpLabel} 광고비(원)`, `${baseLabel} 광고비(원)`, '증감액(원)', '증감률(%)'];
         const csvRows = [header];
         scoped.forEach(c => {
           const hist = getClientSpendHistory(c);
@@ -8353,13 +8481,14 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const p = cmpMonth && hist[cmpMonth] !== undefined ? hist[cmpMonth] : 0;
           const d = cmpMonth ? (b - p) : 0;
           const pct = (cmpMonth && p > 0) ? Math.round(((b - p) / p) * 1000) / 10 : '';
-          csvRows.push([c.name, c.accountId || '', getOwnerName(c.ownerId), p, b, d, pct]);
+          const cCh = SPEND_CHANNEL_META[getClientSpendChannel(c)]?.short || '네이버';
+          csvRows.push([cCh, c.name, c.accountId || '', getOwnerName(c.ownerId), p, b, d, pct]);
         });
         const csv = '\uFEFF' + csvRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `DV광고2팀_광고비비교_${baseLabel}_${TODAY_STR}.csv`;
+        a.download = `DV광고2팀_광고비비교_${chMeta.short}_${baseLabel}_${TODAY_STR}.csv`;
         a.click();
         URL.revokeObjectURL(a.href);
         showToast('광고비 비교 CSV가 다운로드되었습니다');
@@ -8941,6 +9070,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           openModal('addClientModal');
         });
 
+        document.getElementById('cmChannelTabBar')?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-cm-channel]');
+          if (!btn) return;
+          state.cmChannelFilter = btn.dataset.cmChannel;
+          renderClientsTab();
+        });
         document.getElementById('clientsAdminOwnerBar').addEventListener('click', e => {
           const btn = e.target.closest('[data-cm-owner-filter]');
           if (!btn) return;
@@ -9387,7 +9522,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           return String(name || '').replace(/\s+/g, '').toLowerCase();
         }
         function stripGfaSuffix(name) {
-          return String(name || '').trim().replace(/\s*(GFA|gfa|브랜드검색)\s*$/, '').trim();
+          return String(name || '').trim().replace(/\s*(GFA|gfa)\s*$/, '').trim();
         }
         function parseNumericSpend(val) {
           if (typeof val === 'number' && !isNaN(val)) return val;
@@ -9402,12 +9537,22 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         function parseExcelWorkbook() {
           if (!excelRawWorkbook) return;
+          const splitChannel = document.getElementById('excelSplitChannelChk')?.checked ?? true;
           const mergeGfa = document.getElementById('excelMergeGfaChk').checked;
           const skipZero = document.getElementById('excelSkipZeroChk').checked;
 
           const firstSheetName = excelRawWorkbook.SheetNames[0];
           const ws = excelRawWorkbook.Sheets[firstSheetName];
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+          // Clamp oversized empty column ranges (e.g., XFD / 16,384 cols) to prevent browser freeze/OOM
+          let safeRange = undefined;
+          if (ws && ws['!ref'] && XLSX.utils.decode_range) {
+            const rg = XLSX.utils.decode_range(ws['!ref']);
+            if (rg.e.c > 30) {
+              rg.e.c = 30;
+              safeRange = rg;
+            }
+          }
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, ...(safeRange ? { range: safeRange } : {}) });
           if (!rows || rows.length < 2) {
             showToast('엑셀 시트에서 데이터를 찾을 수 없습니다', 'error');
             return;
@@ -9459,12 +9604,23 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             const spend = parseNumericSpend(row[colSpend]);
             const prevSpend = parseNumericSpend(row[colPrevSpend]);
 
-            const baseName = mergeGfa ? stripGfaSuffix(nameStr) : nameStr;
-            const key = normalizeClientKey(baseName);
+            const detected = splitChannel
+              ? detectSpendChannelFromName(nameStr)
+              : { channel: 'naver', cleanName: nameStr, storedName: nameStr, tag: '네이버' };
+            const channel = detected.channel;
+            const baseClean = (channel === 'naver' && mergeGfa)
+              ? stripGfaSuffix(detected.cleanName)
+              : detected.cleanName;
+            const storedName = channel === 'naver'
+              ? baseClean
+              : (channel === 'brand' ? `[브랜드검색] ${baseClean}` : (channel === 'kakao' ? `[카카오] ${baseClean}` : detected.storedName));
+            const key = `${channel}::${normalizeClientKey(baseClean)}`;
 
             if (!grouped.has(key)) {
               grouped.set(key, {
-                name: baseName,
+                name: storedName,
+                cleanName: baseClean,
+                channel,
                 ids: rawId ? [rawId] : [],
                 spend,
                 prevSpend
@@ -9480,16 +9636,22 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           let parsedItems = Array.from(grouped.values());
           if (skipZero) parsedItems = parsedItems.filter(it => it.spend > 0);
 
-          // Match against existing clients
+          // Match against existing clients strictly within same owner AND same spendChannel
           let newCnt = 0, updateCnt = 0, totalSpend = 0;
+          const chCounts = { naver: 0, brand: 0, kakao: 0, etc: 0 };
           const actions = parsedItems.map(it => {
             totalSpend += it.spend;
-            const key = normalizeClientKey(it.name);
+            chCounts[it.channel] = (chCounts[it.channel] || 0) + 1;
+            const cleanKey = normalizeClientKey(it.cleanName);
+            const fullKey = normalizeClientKey(it.name);
             const existing = state.clients.find(c => {
               if (c.ownerId !== state.currentUser) return false;
-              const cKey = normalizeClientKey(c.name.split(' (')[0]);
+              if (getClientSpendChannel(c) !== it.channel) return false;
+              const cDet = detectSpendChannelFromName(c.name.split(' (')[0]);
+              const cCleanKey = normalizeClientKey(cDet.cleanName);
+              const cFullKey = normalizeClientKey(c.name.split(' (')[0]);
               const idMatch = it.ids.length > 0 && c.accountId && it.ids.some(id => c.accountId.includes(id));
-              return cKey === key || idMatch;
+              return cCleanKey === cleanKey || cFullKey === fullKey || idMatch;
             });
             if (existing) updateCnt++;
             else newCnt++;
@@ -9512,7 +9674,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           document.getElementById('excelPrevUpdate').textContent = `${updateCnt}곳`;
           document.getElementById('excelPrevMonthLabel').textContent = `${spendMonthLabel} 총 광고비`;
           document.getElementById('excelPrevTotalSpend').textContent = formatSpendCompact(totalSpend);
-          document.getElementById('excelPrevMeta').textContent = `총 ${actions.length}곳 인식 (${spendMonthLabel})`;
+          const chParts = [];
+          if (chCounts.naver) chParts.push(`네이버 ${chCounts.naver}`);
+          if (chCounts.brand) chParts.push(`브랜드검색 ${chCounts.brand}`);
+          if (chCounts.kakao) chParts.push(`카카오 ${chCounts.kakao}`);
+          if (chCounts.etc) chParts.push(`기타 ${chCounts.etc}`);
+          document.getElementById('excelPrevMeta').textContent = `총 ${actions.length}곳 (${spendMonthLabel})${chParts.length ? ' · ' + chParts.join(' / ') : ''}`;
 
           const ownerWrap = document.getElementById('excelOwnerAssignWrap');
           ownerWrap.classList.remove('hidden');
@@ -9523,6 +9690,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-white">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${a.action === 'new' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700'}">${a.action === 'new' ? '신규 추가' : '광고비 갱신'}</span>
+                ${renderSpendChannelBadge(a.channel, true)}
                 <span class="font-semibold text-ink-900 truncate">${escapeHtml(a.name)}</span>
                 <span class="text-[10px] font-mono text-ink-400 truncate hidden sm:inline">${escapeHtml(a.ids[0] || '')}</span>
               </div>
@@ -9578,6 +9746,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           dropZone.classList.remove('border-dv-500', 'bg-dv-50/60');
           if (e.dataTransfer.files && e.dataTransfer.files[0]) handleExcelFile(e.dataTransfer.files[0]);
         });
+        document.getElementById('excelSplitChannelChk')?.addEventListener('change', parseExcelWorkbook);
         document.getElementById('excelMergeGfaChk').addEventListener('change', parseExcelWorkbook);
         document.getElementById('excelSkipZeroChk').addEventListener('change', parseExcelWorkbook);
 
@@ -9597,6 +9766,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                   target.prevMonthlySpend = Math.round(a.prevSpend);
                   target.spendMonth = excelParsedPlan.spendMonthLabel;
                 }
+                if (!target.spendChannel && a.channel) target.spendChannel = a.channel;
                 if (!target.accountId && a.ids[0]) target.accountId = a.ids.join(' / ');
               }
             } else {
@@ -9605,8 +9775,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 accountId: a.ids.join(' / '),
                 name: a.name,
                 adType: 'NAVER',
-                productDetail: '네이버',
-                category: '네이버 광고',
+                spendChannel: a.channel || 'naver',
+                productDetail: SPEND_CHANNEL_META[a.channel]?.short || '네이버',
+                category: a.channel === 'kakao' ? '카카오 광고' : (a.channel === 'brand' ? '브랜드검색' : (a.channel === 'etc' ? '기타 매체' : '네이버 광고')),
                 contact: '',
                 ownerId,
                 cycleDays: 14,
@@ -9662,6 +9833,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           });
           renderSpendTab();
         }));
+        document.getElementById('spendChannelTabBar')?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-spend-channel]');
+          if (!btn) return;
+          state.spendChannelFilter = btn.dataset.spendChannel;
+          renderSpendTab();
+        });
         document.getElementById('spendAdminOwnerBar')?.addEventListener('click', e => {
           const btn = e.target.closest('[data-spend-owner]');
           if (!btn) return;
