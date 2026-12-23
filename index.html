@@ -4324,6 +4324,42 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
     </div>
   </div>
 
+
+
+  <!-- Floating Custom Apple Mini Calendar for Rescheduling Existing Notes -->
+  <div id="noteReschedulePopover" class="apple-date-popover hidden" style="position:fixed;z-index:120;">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-[11px] font-bold text-ink-500">일정 날짜 변경</span>
+      <button type="button" id="reschedulePopClose" class="w-5 h-5 rounded-full hover:bg-ink-100 text-ink-400 flex items-center justify-center cursor-pointer">
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex items-center gap-1 pb-2.5 mb-2.5 border-b border-black/[0.06]">
+      <button type="button" data-resched-preset="0" class="flex-1 py-1 rounded-lg bg-ink-50 hover:bg-dv-50 hover:text-dv-600 text-[11px] font-semibold text-ink-700 transition cursor-pointer">오늘</button>
+      <button type="button" data-resched-preset="1" class="flex-1 py-1 rounded-lg bg-ink-50 hover:bg-dv-50 hover:text-dv-600 text-[11px] font-semibold text-ink-700 transition cursor-pointer">내일</button>
+      <button type="button" data-resched-preset="3" class="flex-1 py-1 rounded-lg bg-ink-50 hover:bg-dv-50 hover:text-dv-600 text-[11px] font-semibold text-ink-700 transition cursor-pointer">+3일</button>
+      <button type="button" data-resched-preset="7" class="flex-1 py-1 rounded-lg bg-ink-50 hover:bg-dv-50 hover:text-dv-600 text-[11px] font-semibold text-ink-700 transition cursor-pointer">+7일</button>
+    </div>
+    <div class="flex items-center justify-between mb-2 px-0.5">
+      <span id="rescheduleCalTitle" class="text-[12.5px] font-bold text-ink-900 tabular-nums"></span>
+      <div class="inline-flex items-center gap-1">
+        <button type="button" id="rescheduleCalPrev" class="w-6 h-6 rounded-full hover:bg-ink-100 text-ink-600 flex items-center justify-center transition cursor-pointer" title="이전 달">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" id="rescheduleCalNext" class="w-6 h-6 rounded-full hover:bg-ink-100 text-ink-600 flex items-center justify-center transition cursor-pointer" title="다음 달">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="grid grid-cols-7 text-center text-[10.5px] font-semibold text-ink-400 mb-1">
+      <span class="text-rose-500/80">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="text-blue-500/80">토</span>
+    </div>
+    <div id="rescheduleCalGrid" class="grid grid-cols-7 gap-y-0.5 place-items-center"></div>
+  </div>
+
+
+
+
 <script>
     (function () {
       function getLocalTodayStr() {
@@ -4825,18 +4861,134 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
       }
 
+      const localTombstones = {
+        calNotes: new Set(),
+        notices: new Set(),
+        polls: new Set(),
+        pollComments: new Set()
+      };
+      let sbRosterOverridePending = false;
+
+      function mergeByIdPreservingRemote(remoteArr, localArr, deletedSet) {
+        const rList = Array.isArray(remoteArr) ? remoteArr : [];
+        const lList = Array.isArray(localArr) ? localArr : [];
+        const map = new Map();
+        rList.forEach(item => {
+          if (item && item.id && !deletedSet.has(item.id)) map.set(item.id, item);
+        });
+        lList.forEach(item => {
+          if (item && item.id && !deletedSet.has(item.id)) map.set(item.id, item);
+        });
+        return Array.from(map.values());
+      }
+
+      function mergeMonthlyReportsForPush(remoteMr, localMr, myUserId) {
+        const r = (remoteMr && typeof remoteMr === 'object') ? remoteMr : {};
+        const l = (localMr && typeof localMr === 'object') ? localMr : {};
+        const merged = { ...r, ...l };
+        delete merged.__attendance__;
+
+        // 1) __calNotes__: ALWAYS preserve other teammates' notes from cloud; merge my own notes by id
+        const rNotes = Array.isArray(r.__calNotes__) ? r.__calNotes__ : [];
+        const lNotes = Array.isArray(l.__calNotes__) ? l.__calNotes__ : [];
+        const noteMap = new Map();
+        rNotes.forEach(n => {
+          if (!n || !n.id) return;
+          if (n.ownerId !== myUserId) {
+            noteMap.set(n.id, n);
+          } else if (!localTombstones.calNotes.has(n.id)) {
+            noteMap.set(n.id, n);
+          }
+        });
+        lNotes.forEach(n => {
+          if (!n || !n.id) return;
+          if (n.ownerId === myUserId) {
+            if (!localTombstones.calNotes.has(n.id)) noteMap.set(n.id, n);
+          } else if (!noteMap.has(n.id) && rNotes.length === 0) {
+            noteMap.set(n.id, n);
+          }
+        });
+        merged.__calNotes__ = Array.from(noteMap.values());
+
+        // 2) __teamNotices__: union by id
+        merged.__teamNotices__ = mergeByIdPreservingRemote(r.__teamNotices__, l.__teamNotices__, localTombstones.notices);
+
+        // 3) __teamPolls__: union polls + union comments by id
+        const rPolls = Array.isArray(r.__teamPolls__) ? r.__teamPolls__ : [];
+        const lPolls = Array.isArray(l.__teamPolls__) ? l.__teamPolls__ : [];
+        const pollMap = new Map();
+        rPolls.forEach(p => { if (p && p.id && !localTombstones.polls.has(p.id)) pollMap.set(p.id, p); });
+        lPolls.forEach(p => {
+          if (!p || !p.id || localTombstones.polls.has(p.id)) return;
+          const prev = pollMap.get(p.id);
+          if (prev) {
+            const mergedComments = mergeByIdPreservingRemote(prev.comments, p.comments, localTombstones.pollComments);
+            pollMap.set(p.id, { ...prev, ...p, comments: mergedComments });
+          } else {
+            pollMap.set(p.id, p);
+          }
+        });
+        merged.__teamPolls__ = Array.from(pollMap.values());
+
+        // 4) YYYY-MM monthly report maps: preserve other teammates' client entries from cloud
+        const myClientIds = new Set(state.clients.filter(c => c.ownerId === myUserId).map(c => c.id));
+        const ymKeys = new Set([...Object.keys(r), ...Object.keys(l)].filter(k => /^\d{4}-\d{2}$/.test(k)));
+        ymKeys.forEach(ym => {
+          const rMonth = (r[ym] && typeof r[ym] === 'object') ? r[ym] : {};
+          const lMonth = (l[ym] && typeof l[ym] === 'object') ? l[ym] : {};
+          const outMonth = { ...rMonth };
+          Object.keys(lMonth).forEach(cid => {
+            if (myClientIds.has(cid) || !(cid in rMonth)) outMonth[cid] = lMonth[cid];
+          });
+          merged[ym] = outMonth;
+        });
+
+        return merged;
+      }
+
+      function mergeClientsForPush(remoteClients, localClients, myUserId) {
+        if (sbRosterOverridePending || !Array.isArray(remoteClients) || remoteClients.length === 0) {
+          return localClients;
+        }
+        const othersFromRemote = remoteClients.filter(c => c && c.ownerId !== myUserId).map(sanitizeClientRecord);
+        const mineFromLocal = localClients.filter(c => c && c.ownerId === myUserId);
+        return [...mineFromLocal, ...othersFromRemote];
+      }
+
       async function pushToSupabase(showNotification = false) {
         const cfg = getSavedSupabaseConfig();
         if (!sbClient || !cfg) return;
         sbSyncState.status = 'syncing';
         updateSupabaseUI();
+
+        // Atomic Fetch-Before-Push Smart Merge: prevent stale tabs from overwriting teammates' notes/clients/comments
+        let finalClients = state.clients;
+        let finalMonthlyReports = state.monthlyReports;
+        try {
+          const { data: latest } = await sbClient
+            .from('dv_team_state')
+            .select('clients, monthly_reports')
+            .eq('team_id', cfg.teamId)
+            .maybeSingle();
+          if (latest) {
+            finalClients = mergeClientsForPush(latest.clients, state.clients, state.currentUser);
+            finalMonthlyReports = mergeMonthlyReportsForPush(latest.monthly_reports, state.monthlyReports, state.currentUser);
+            state.clients = finalClients;
+            state.monthlyReports = finalMonthlyReports;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({ clients: state.clients, members: state.members, admins: state.admins, monthlyReports: state.monthlyReports }));
+            } catch (e) {}
+          }
+        } catch (e) {}
+        sbRosterOverridePending = false;
+
         const actor = `${getOwnerName(state.currentUser)}|${CLIENT_SESSION_ID}`;
         const payload = {
           team_id: cfg.teamId,
-          clients: state.clients,
+          clients: finalClients,
           admins: state.admins,
           members: state.members,
-          monthly_reports: state.monthlyReports,
+          monthly_reports: finalMonthlyReports,
           updated_by: actor,
           updated_at: new Date().toISOString()
         };
@@ -4858,8 +5010,14 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
       function scheduleSupabasePush() {
         clearTimeout(sbPushTimer);
-        sbPushTimer = setTimeout(() => { pushToSupabase(false); }, 350);
+        sbPushTimer = setTimeout(() => { sbPushTimer = null; pushToSupabase(false); }, 350);
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && sbClient && sbSyncState.status !== 'local' && !sbPushTimer) {
+          pullFromSupabase(false, false);
+        }
+      });
 
       async function pullFromSupabase(seedIfEmpty = false, showNotification = false) {
         const cfg = getSavedSupabaseConfig();
@@ -5957,6 +6115,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       function deleteCalNote(noteId) {
         const target = getCalNotes().find(n => n.id === noteId);
         if (!isOwnNote(target)) { showToast('본인 일정만 삭제할 수 있습니다.', 'error'); return; }
+        localTombstones.calNotes.add(noteId);
         const next = getCalNotes().filter(n => n.id !== noteId);
         setCalNotes(next);
         renderAll();
@@ -6553,6 +6712,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         lucide.createIcons();
       }
       function deleteTeamNotice(noticeId) {
+        localTombstones.notices.add(noticeId);
         const next = getTeamNotices().filter(n => n.id !== noticeId);
         setTeamNotices(next);
         renderTeamNotices();
@@ -6959,6 +7119,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         lucide.createIcons();
       }
       function deletePollComment(pollId, commentId) {
+        localTombstones.pollComments.add(commentId);
         const next = getTeamPolls().map(p => {
           if (p.id !== pollId) return p;
           return { ...p, comments: (p.comments || []).filter(c => c.id !== commentId) };
@@ -6995,6 +7156,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         lucide.createIcons();
       }
       function deleteTeamPoll(pollId) {
+        localTombstones.polls.add(pollId);
         const next = getTeamPolls().filter(p => p.id !== pollId);
         setTeamPolls(next);
         renderTeamPolls();
@@ -9873,7 +10035,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             const acc = state.members[id];
             if (!acc) return;
             state.admins[id] = { id: acc.id, name: acc.name, role: '관리자', pin: acc.pin };
-            delete state.members[id];
+            sbRosterOverridePending = true; delete state.members[id];
             saveState(); renderAll(); showToast(`${acc.name}님이 관리자로 승격되었습니다`);
             return;
           }
@@ -9923,7 +10085,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             if (notes.some(n => n.ownerId === srcId)) {
               setCalNotes(notes.map(n => n.ownerId === srcId ? { ...n, ownerId: dstId } : n));
             }
-            delete state.members[srcId];
+            sbRosterOverridePending = true; delete state.members[srcId];
             if (state.memberFilter === srcId) state.memberFilter = 'all';
             if (spendMoversOwner === srcId) spendMoversOwner = 'all';
             saveState(); renderAll();
@@ -9936,7 +10098,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const fallbackOwner = state.currentUser;
           let moved = 0;
           state.clients.forEach(c => { if (c.ownerId === id) { c.ownerId = fallbackOwner; moved++; } });
-          delete state.members[id];
+          sbRosterOverridePending = true; delete state.members[id];
           if (state.memberFilter === id) state.memberFilter = 'all';
           if (spendMoversOwner === id) spendMoversOwner = 'all';
           saveState(); renderAll(); showToast(moved > 0 ? `삭제됨 · 업체 ${moved}건 내 계정으로 이관` : '담당자 삭제됨');
@@ -12087,39 +12249,5 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
     })();
 
 </script>
-
-  <!-- Floating Custom Apple Mini Calendar for Rescheduling Existing Notes -->
-  <div id="noteReschedulePopover" class="apple-date-popover hidden" style="position:fixed;z-index:120;">
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-[11px] font-bold text-ink-500">일정 날짜 변경</span>
-      <button type="button" id="reschedulePopClose" class="w-5 h-5 rounded-full hover:bg-ink-100 text-ink-400 flex items-center justify-center cursor-pointer">
-        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <div class="flex items-center gap-1 pb-2.5 mb-2.5 border-b border-black/[0.06]">
-      <button type="button" data-resched-preset="0" class="flex-1 py-1 rounded-lg bg-ink-50 hover:bg-dv-50 hover:text-dv-600 text-[11px] font-semibold text-ink-700 transition cursor-pointer">오늘</button>
-      <button type="button" data-resched-preset="1" class="flex-1 py-1 rounded-lg bg-ink-50 hover:bg-dv-50 hover:text-dv-600 text-[11px] font-semibold text-ink-700 transition cursor-pointer">내일</button>
-      <button type="button" data-resched-preset="3" class="flex-1 py-1 rounded-lg bg-ink-50 hover:bg-dv-50 hover:text-dv-600 text-[11px] font-semibold text-ink-700 transition cursor-pointer">+3일</button>
-      <button type="button" data-resched-preset="7" class="flex-1 py-1 rounded-lg bg-ink-50 hover:bg-dv-50 hover:text-dv-600 text-[11px] font-semibold text-ink-700 transition cursor-pointer">+7일</button>
-    </div>
-    <div class="flex items-center justify-between mb-2 px-0.5">
-      <span id="rescheduleCalTitle" class="text-[12.5px] font-bold text-ink-900 tabular-nums"></span>
-      <div class="inline-flex items-center gap-1">
-        <button type="button" id="rescheduleCalPrev" class="w-6 h-6 rounded-full hover:bg-ink-100 text-ink-600 flex items-center justify-center transition cursor-pointer" title="이전 달">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        </button>
-        <button type="button" id="rescheduleCalNext" class="w-6 h-6 rounded-full hover:bg-ink-100 text-ink-600 flex items-center justify-center transition cursor-pointer" title="다음 달">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="grid grid-cols-7 text-center text-[10.5px] font-semibold text-ink-400 mb-1">
-      <span class="text-rose-500/80">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="text-blue-500/80">토</span>
-    </div>
-    <div id="rescheduleCalGrid" class="grid grid-cols-7 gap-y-0.5 place-items-center"></div>
-  </div>
-
-
-
 </body>
 </html>
