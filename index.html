@@ -1725,6 +1725,232 @@
       box-shadow: 0 32px 70px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
     }
 
+
+    /* ==================== MOBILE-FIRST NATIVE APP OPTIMIZATION (MO < 768px) ==================== */
+    html, body {
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Mobile Bottom Sheet Modal Animation */
+    @keyframes sheetSlideUp {
+      from { opacity: 0.4; transform: translateY(36px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 767px) {
+      /* Generous bottom clearance above fixed tab bar + iOS Home Indicator */
+      main {
+        padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      /* Compact crisp mobile top header */
+      .glass-header .h-14 {
+        height: 54px !important;
+      }
+
+      /* Crisp login screen breathing room on 360px phones */
+      #loginScreen {
+        padding: 1rem !important;
+      }
+      .login-card {
+        padding: 1.5rem 1.25rem !important;
+        border-radius: 1.5rem !important;
+      }
+      #loginAccountGrid {
+        gap: 0.5rem !important;
+      }
+
+      /* Enhanced Native-Style Mobile Bottom Nav */
+      .mobile-bottom-nav {
+        padding-top: 0.2rem !important;
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)) !important;
+        border-top-color: rgba(15, 23, 42, 0.09) !important;
+      }
+      html.dark .mobile-bottom-nav {
+        background: rgba(24, 30, 41, 0.94) !important;
+        border-top-color: rgba(148, 163, 184, 0.16) !important;
+      }
+      .mob-nav-btn {
+        min-height: 48px;
+        border-radius: 0.9rem;
+        position: relative;
+        color: #718096;
+        padding: 0.35rem 0.1rem !important;
+      }
+      html.dark .mob-nav-btn {
+        color: #8595AB;
+      }
+      .mob-nav-btn.mob-active {
+        color: #2D394D !important;
+        background: rgba(45, 57, 77, 0.08);
+      }
+      .mob-nav-btn.mob-active::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 28%;
+        right: 28%;
+        height: 2.5px;
+        border-radius: 9999px;
+        background: #3F4E66;
+      }
+      html.dark .mob-nav-btn.mob-active {
+        color: #F8FAFC !important;
+        background: rgba(148, 163, 184, 0.16);
+      }
+      html.dark .mob-nav-btn.mob-active::before {
+        background: #CBD5E1;
+      }
+
+      /* Briefing & Agenda Rows — Stack cleanly so titles never get squished */
+      .briefing-header-wash {
+        padding: 0.9rem 1rem !important;
+      }
+      .agenda-item-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.55rem !important;
+        padding: 0.75rem 0.85rem !important;
+        border-radius: 1rem !important;
+      }
+      .agenda-item-row > div:first-child {
+        flex-wrap: wrap !important;
+        gap: 0.35rem 0.45rem !important;
+      }
+      .agenda-item-row > div:first-child span.truncate {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        line-height: 1.4 !important;
+      }
+      .agenda-item-row > div:last-child {
+        width: 100%;
+        justify-content: flex-end !important;
+        padding-top: 0.45rem;
+        border-top: 1px dashed rgba(148, 163, 184, 0.22);
+      }
+
+      /* Touch-friendly pill rows & card spacing */
+      section[id^="tab-"] {
+        gap: 0.9rem;
+      }
+      #spendMoversBoard {
+        padding: 0.95rem !important;
+      }
+      #spendMonthlyBars button {
+        gap: 0.5rem !important;
+        padding: 0.5rem 0.6rem !important;
+      }
+
+      /* Native Mobile Bottom-Sheet Modals (except full-screen image/alert) */
+      [id$="Modal"]:not(#drilldownDrawer) {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      [id$="Modal"]:not(#drilldownDrawer) > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 90dvh !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+        animation: sheetSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      [id$="Modal"]:not(#drilldownDrawer) > div::before {
+        content: '';
+        display: block;
+        width: 36px;
+        height: 4px;
+        border-radius: 9999px;
+        background: rgba(148, 163, 184, 0.40);
+        margin: 8px auto 2px;
+        flex-shrink: 0;
+      }
+      /* Keep popover date picker comfortably bounded inside mobile viewport */
+      #globalAppleDatePopover {
+        max-width: calc(100vw - 1.5rem) !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+      }
+      #drilldownDrawer .drawer-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        max-height: 88dvh !important;
+        margin-top: auto !important;
+      }
+      #drilldownDrawer {
+        align-items: flex-end !important;
+      }
+      /* Make toast float smoothly above mobile bottom nav */
+      #toastContainer {
+        left: 1rem !important;
+        right: 1rem !important;
+        bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)) !important;
+        align-items: center !important;
+      }
+      /* Slightly compact tabular cards on phones */
+      .bento-kpi, .surface-card {
+        border-radius: 1.25rem !important;
+      }
+    }
+
+    /* Strict Anti-Clipping Safeguards on Small Mobile Screens (< 640px) */
+    @media (max-width: 639px) {
+      section[id^="tab-"],
+      .surface-card,
+      .bento-kpi,
+      .briefing-hero-card {
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+      /* Prevent 2-column form grids in Client Manager & Modals from clipping inputs */
+      #cmEditForm .grid-cols-2,
+      #addClientForm .grid-cols-2,
+      #editClientForm .grid-cols-2 {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      /* Compact top header so all icons sit comfortably inside 360px */
+      .glass-header .flex.items-center.justify-between.gap-2 {
+        gap: 0.25rem !important;
+      }
+      #currentUserNameLabel {
+        display: none;
+      }
+      #openPinModalBtn {
+        padding: 0.15rem !important;
+        gap: 0 !important;
+      }
+      /* Compact KPI numbers on 360px phones */
+      #spendKpiBaseTotal, #spendKpiDeltaAmount, #spendKpiAvg {
+        font-size: 1.15rem !important;
+        line-height: 1.3 !important;
+      }
+      #spendKpiUpDown {
+        font-size: 1.05rem !important;
+        line-height: 1.3 !important;
+      }
+      /* Prevent horizontal overflow inside Spend Movers & Calendar */
+      #spendMoversBoard .grid,
+      #spendMoversGrid > div,
+      #tab-calendar .surface-card {
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      /* Ensure popovers stay fully inside viewport */
+      .apple-select-menu {
+        max-width: calc(100vw - 1.5rem) !important;
+      }
+      #briefingWeatherPopover {
+        right: -0.25rem !important;
+        max-width: calc(100vw - 1.5rem) !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1889,17 +2115,13 @@
           <button id="themeToggleBtn" type="button" title="라이트 / 다크 모드 전환" class="p-1.5 sm:p-2 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
             <i id="themeToggleIcon" data-lucide="moon" class="w-4 h-4"></i>
           </button>
-          <button id="openPinModalBtn" type="button" title="프로필 아이콘 · 비밀번호 변경" class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full bg-ink-50 hover:bg-ink-100 border border-black/[0.05] text-[11.5px] sm:text-xs font-medium text-ink-900 transition cursor-pointer max-w-[112px] sm:max-w-none">
+          <button id="openPinModalBtn" type="button" title="프로필 아이콘 · 비밀번호 변경" class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full bg-ink-50 hover:bg-ink-100 border border-black/[0.05] text-[11.5px] sm:text-xs font-medium text-ink-900 transition cursor-pointer max-w-[84px] sm:max-w-none">
             <span id="currentUserAvatarBadge" class="w-7 h-7 rounded-full bg-white border border-black/[0.06] flex items-center justify-center text-[12px] leading-none shrink-0 font-bold text-ink-800">이</span>
             <span id="roleDot" class="hidden w-1.5 h-1.5 rounded-full bg-dv-500 shrink-0"></span>
             <span id="currentUserNameLabel" class="truncate">팀장</span>
           </button>
           <button id="logoutBtn" type="button" title="로그아웃" class="p-1.5 sm:p-2 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
             <i data-lucide="log-out" class="w-4 h-4"></i>
-          </button>
-          <button id="openExcelModalBtn" type="button" title="광고비 파일 업데이트" class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 bg-dv-50 hover:bg-dv-100 text-dv-600 text-xs font-semibold rounded-full border border-dv-100 transition cursor-pointer">
-            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">광고비 파일 업데이트</span>
           </button>
           <button id="openAddModalBtn" type="button" title="업체 추가" class="inline-flex items-center gap-1 p-2 sm:px-3.5 sm:py-1.5 bg-ink-900 hover:bg-black text-white text-xs font-semibold rounded-full shadow-xs transition cursor-pointer">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -2224,9 +2446,35 @@
 
           </div>
 
+          <!-- Mobile/Tablet Compact Stats Strip (xl+ uses global header chip) -->
+          <div class="xl:hidden flex flex-wrap items-center gap-2 pt-0.5">
+            <div class="briefing-stat-chip rounded-full px-3 py-1.5 flex items-center gap-2.5 text-[11px]">
+              <button type="button" data-agenda-jump-today="1" class="flex items-center gap-1 cursor-pointer active:opacity-70">
+                <span class="text-ink-400 font-medium">오늘</span>
+                <span class="mob-stat-today font-bold text-ink-900 tabular-nums">0건</span>
+              </button>
+              <span class="w-px h-3 bg-black/[0.08]"></span>
+              <button type="button" data-agenda-jump-upcoming="1" class="flex items-center gap-1 cursor-pointer active:opacity-70">
+                <span class="text-ink-400 font-medium">예정</span>
+                <span class="mob-stat-upcoming font-bold text-violet-700 tabular-nums">0건</span>
+              </button>
+              <span class="w-px h-3 bg-black/[0.08]"></span>
+              <button type="button" data-agenda-jump-today="1" class="flex items-center gap-1.5 cursor-pointer active:opacity-70">
+                <span class="text-ink-400 font-medium">진행</span>
+                <div class="w-10 h-1.5 rounded-full bg-ink-100 overflow-hidden">
+                  <div class="mob-prog-bar h-full rounded-full bg-dv-500 transition-all duration-300" style="width:0%"></div>
+                </div>
+                <span class="mob-prog-pct font-semibold text-ink-400 tabular-nums text-[10.5px]">0/0</span>
+              </button>
+            </div>
+            <button type="button" data-mob-jump-cal="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white hover:bg-ink-50 border border-black/[0.08] text-[11px] font-semibold text-ink-700 shadow-2xs cursor-pointer">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-dv-500"></i>캘린더
+            </button>
+          </div>
+
           <!-- Filter Tabs Row -->
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex items-center p-1 rounded-full bg-white/85 border border-black/[0.06] text-[12px] font-semibold overflow-x-auto no-scrollbar gap-0.5 shadow-2xs">
+            <div class="inline-flex items-center max-w-full p-1 rounded-full bg-white/85 border border-black/[0.06] text-[11.5px] sm:text-[12px] font-semibold overflow-x-auto no-scrollbar gap-0.5 shadow-2xs">
               <button type="button" data-agenda-tab="all" class="agenda-tab-pill seg-active px-3.5 py-1.5 rounded-full transition cursor-pointer whitespace-nowrap">오늘 전체</button>
               <button type="button" data-agenda-tab="adjust" class="agenda-tab-pill seg-inactive px-3.5 py-1.5 rounded-full transition cursor-pointer whitespace-nowrap">조정 예정</button>
               <button type="button" data-agenda-tab="issue" class="agenda-tab-pill seg-inactive px-3.5 py-1.5 rounded-full transition cursor-pointer whitespace-nowrap">이슈</button>
@@ -2559,17 +2807,19 @@
       <!-- Notion-Style Grouped Monthly Checklist -->
       <div class="surface-card rounded-3xl overflow-visible">
         <div class="px-5 py-4 border-b border-black/[0.05] flex flex-wrap items-center justify-between gap-3">
-          <div class="relative flex-1 min-w-[200px] max-w-sm">
+          <div class="relative w-full sm:w-auto sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
             <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input id="monthlySearchInput" type="text" placeholder="업체명, 네이버 ID, 담당자 검색" class="w-full pl-9 pr-3.5 py-2 text-xs bg-ink-50 rounded-full text-ink-900 placeholder:text-ink-400 border border-transparent focus:bg-white focus:border-black/[0.08] focus:outline-none focus:ring-2 focus:ring-ink-900/10 transition" />
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex seg-track text-[11px] font-medium">
-              <button type="button" data-mstatus="all" class="mstatus-pill seg-active px-3 py-1 rounded-full cursor-pointer transition">전체</button>
-              <button type="button" data-mstatus="none" class="mstatus-pill seg-inactive px-3 py-1 rounded-full cursor-pointer transition">미작성</button>
-              <button type="button" data-mstatus="drafting" class="mstatus-pill seg-inactive px-3 py-1 rounded-full cursor-pointer transition">작성 중</button>
-              <button type="button" data-mstatus="sent" class="mstatus-pill seg-inactive px-3 py-1 rounded-full cursor-pointer transition">전송 완료</button>
+            <div class="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar">
+              <div class="inline-flex w-full sm:w-auto seg-track text-[11px] font-medium whitespace-nowrap">
+                <button type="button" data-mstatus="all" class="mstatus-pill seg-active flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition whitespace-nowrap">전체</button>
+                <button type="button" data-mstatus="none" class="mstatus-pill seg-inactive flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition whitespace-nowrap">미작성</button>
+                <button type="button" data-mstatus="drafting" class="mstatus-pill seg-inactive flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition whitespace-nowrap">작성 중</button>
+                <button type="button" data-mstatus="sent" class="mstatus-pill seg-inactive flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition whitespace-nowrap">전송 완료</button>
+              </div>
             </div>
 
             <!-- Custom Apple Popover: Monthly Sort -->
@@ -3082,12 +3332,14 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <!-- Major Swing Threshold Filter -->
-            <div class="inline-flex items-center gap-1 bg-ink-50/90 p-1 rounded-full border border-black/[0.05] text-[10.5px] font-semibold">
-              <button type="button" data-movers-thresh="all" class="movers-thresh-btn seg-active px-2.5 py-1 rounded-full transition cursor-pointer">전체</button>
-              <button type="button" data-movers-thresh="100m" class="movers-thresh-btn seg-inactive px-2.5 py-1 rounded-full transition cursor-pointer">±100만+</button>
-              <button type="button" data-movers-thresh="300m" class="movers-thresh-btn seg-inactive px-2.5 py-1 rounded-full transition cursor-pointer">±300만+</button>
-              <button type="button" data-movers-thresh="30p" class="movers-thresh-btn seg-inactive px-2.5 py-1 rounded-full transition cursor-pointer">±30%+</button>
-              <button type="button" data-movers-thresh="edge" class="movers-thresh-btn seg-inactive px-2.5 py-1 rounded-full transition cursor-pointer">신규·중단</button>
+            <div class="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar">
+              <div class="inline-flex items-center gap-1 bg-ink-50/90 p-1 rounded-full border border-black/[0.05] text-[10.5px] font-semibold whitespace-nowrap">
+                <button type="button" data-movers-thresh="all" class="movers-thresh-btn seg-active px-2.5 py-1 rounded-full transition cursor-pointer whitespace-nowrap">전체</button>
+                <button type="button" data-movers-thresh="100m" class="movers-thresh-btn seg-inactive px-2.5 py-1 rounded-full transition cursor-pointer whitespace-nowrap">±100만+</button>
+                <button type="button" data-movers-thresh="300m" class="movers-thresh-btn seg-inactive px-2.5 py-1 rounded-full transition cursor-pointer whitespace-nowrap">±300만+</button>
+                <button type="button" data-movers-thresh="30p" class="movers-thresh-btn seg-inactive px-2.5 py-1 rounded-full transition cursor-pointer whitespace-nowrap">±30%+</button>
+                <button type="button" data-movers-thresh="edge" class="movers-thresh-btn seg-inactive px-2.5 py-1 rounded-full transition cursor-pointer whitespace-nowrap">신규·중단</button>
+              </div>
             </div>
             <!-- Sort Toggle -->
             <div class="seg-track inline-flex items-center text-[11px] font-semibold">
@@ -3141,7 +3393,7 @@
 
             <!-- Search + Direction Filter + Sort -->
             <div class="flex flex-wrap items-center gap-2 flex-1 lg:justify-end">
-              <div class="relative flex-1 min-w-[180px] max-w-xs">
+              <div class="relative w-full sm:w-auto sm:flex-1 sm:min-w-[180px] sm:max-w-xs">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input id="spendSearchInput" type="text" placeholder="업체명, ID, 담당자 검색" class="w-full pl-8 pr-3 py-1.5 rounded-full bg-ink-50 border border-black/[0.05] text-xs text-ink-900 placeholder:text-ink-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/10" />
               </div>
@@ -4239,7 +4491,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       function getOwnerName(id) { return getAccount(id)?.name || id; }
       function isAdminId(id) { return Boolean(state.admins[id]); }
       function isAdmin() { return isAdminId(state.currentUser); }
-      function canModifyClient(c) { return Boolean(c && (isAdmin() || c.ownerId === state.currentUser)); }
+      function canModifyClient(c) { return Boolean(c && c.ownerId === state.currentUser); }
       function isOwnClient(c) { return Boolean(c && c.ownerId === state.currentUser); }
       function isOwnNote(n) { return Boolean(n && n.ownerId === state.currentUser); }
 
@@ -5263,8 +5515,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                   </div>
                   <div class="inline-flex items-center justify-end gap-1 md:w-[118px] lg:w-[126px]">
                     ${isOwnClient(c) ? `<button type="button" data-action="report" data-id="${c.id}" class="px-2.5 py-1 rounded-full bg-ink-900 hover:bg-dv-600 text-white text-[11px] font-semibold transition cursor-pointer whitespace-nowrap shadow-2xs">보고 완료</button>` : `<span class="px-2 py-0.5 rounded-full bg-ink-100/80 text-ink-400 text-[10.5px] font-medium whitespace-nowrap" title="담당자 본인만 보고 완료 가능">열람 전용</span>`}
-                    <button type="button" data-action="edit" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 md:opacity-45 md:group-hover:opacity-100 hover:text-ink-900 hover:bg-ink-100 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                    <button type="button" data-action="delete" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 md:opacity-45 md:group-hover:opacity-100 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    ${isOwnClient(c) ? `<button type="button" data-action="edit" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 md:opacity-45 md:group-hover:opacity-100 hover:text-ink-900 hover:bg-ink-100 transition cursor-pointer" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-action="delete" data-id="${c.id}" class="p-1.5 rounded-full text-ink-400 md:opacity-45 md:group-hover:opacity-100 hover:text-apple-red hover:bg-rose-50 transition cursor-pointer" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
                   </div>
                 </div>
               </div>
@@ -5972,6 +6224,25 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               : (isTeamAllMode ? 'font-bold text-indigo-600 tabular-nums text-[10.5px]' : 'font-bold text-dv-600 tabular-nums text-[10.5px]');
           }
         }
+        // Sync mobile/tablet stats strip
+        document.querySelectorAll('.mob-stat-today').forEach(el => {
+          el.textContent = `${remainToday}건`;
+          el.className = 'mob-stat-today ' + (remainToday > 0 ? (isTeamAllMode ? 'font-bold text-indigo-600 tabular-nums' : 'font-bold text-dv-600 tabular-nums') : 'font-bold text-emerald-600 tabular-nums');
+        });
+        document.querySelectorAll('.mob-stat-upcoming').forEach(el => { el.textContent = `${upcomingAll.length}건`; });
+        document.querySelectorAll('.mob-prog-bar').forEach(el => {
+          el.style.width = totalToday > 0 ? `${pctToday}%` : '0%';
+          el.className = 'mob-prog-bar ' + (totalToday === 0 ? 'h-full rounded-full bg-ink-300 transition-all duration-300' : (pctToday === 100 ? 'h-full rounded-full bg-emerald-500 transition-all duration-300' : (isTeamAllMode ? 'h-full rounded-full bg-indigo-500 transition-all duration-300' : 'h-full rounded-full bg-dv-500 transition-all duration-300')));
+        });
+        document.querySelectorAll('.mob-prog-pct').forEach(el => {
+          if (totalToday === 0) {
+            el.textContent = '0/0';
+            el.className = 'mob-prog-pct font-semibold text-ink-400 tabular-nums text-[10.5px]';
+          } else {
+            el.textContent = `${pctToday}% (${doneToday}/${totalToday})`;
+            el.className = 'mob-prog-pct ' + (pctToday === 100 ? 'font-bold text-emerald-600 tabular-nums text-[10.5px]' : (isTeamAllMode ? 'font-bold text-indigo-600 tabular-nums text-[10.5px]' : 'font-bold text-dv-600 tabular-nums text-[10.5px]'));
+          }
+        });
 
         let displayItems = [];
         if (overviewAgendaTab === 'notices') overviewAgendaTab = 'all';
@@ -7029,7 +7300,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const emptyEl = document.getElementById('cmEmptyEditor');
         const formEl = document.getElementById('cmEditForm');
         const raw = state.clients.find(x => x.id === clientId);
-        if (!raw || !canModifyClient(raw)) {
+        if (!raw) {
           emptyEl.classList.remove('hidden');
           formEl.classList.add('hidden');
           return;
@@ -7091,19 +7362,32 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         const ownCm = isOwnClient(raw);
         const cmQrBtn = document.getElementById('cmQuickReportBtn');
+        const cmDelBtn = document.getElementById('cmDeleteBtn');
+        const cmResetBtn = document.getElementById('cmResetBtn');
+        const cmSubmitBtn = formEl.querySelector('button[type="submit"]');
         if (cmQrBtn) cmQrBtn.classList.toggle('hidden', !ownCm);
-        const cmDateEl = document.getElementById('cmLastDate');
-        const cmNoteEl = document.getElementById('cmNote');
-        cmDateEl.value = c.lastReportDate || '';
-        cmDateEl.disabled = !ownCm;
-        cmDateEl.classList.toggle('opacity-60', !ownCm);
-        cmDateEl.classList.toggle('cursor-not-allowed', !ownCm);
-        cmDateEl.title = ownCm ? '' : '담당자 본인만 최근 보고일을 변경할 수 있습니다';
+        if (cmDelBtn) cmDelBtn.classList.toggle('hidden', !ownCm);
+        if (cmResetBtn) cmResetBtn.classList.toggle('hidden', !ownCm);
+        if (cmSubmitBtn) cmSubmitBtn.classList.toggle('hidden', !ownCm);
+        if (!ownCm) {
+          document.getElementById('cmEditorMeta').textContent = `${getOwnerName(c.ownerId)} 담당 · 열람 전용 (담당자 본인만 수정 · 삭제 가능)`;
+        }
+        formEl.querySelectorAll('input:not([type="hidden"]), textarea').forEach(el => {
+          el.disabled = !ownCm;
+          el.classList.toggle('opacity-65', !ownCm);
+          el.classList.toggle('cursor-not-allowed', !ownCm);
+        });
+        setCustomSelectDisabled('cmOwner', true);
+        setCustomSelectDisabled('cmReportType', !ownCm);
+        setCustomSelectDisabled('cmCycle', !ownCm);
+        formEl.querySelectorAll('[data-seg-input="cmContract"] button').forEach(b => {
+          b.disabled = !ownCm;
+          b.classList.toggle('pointer-events-none', !ownCm);
+          b.classList.toggle('opacity-70', !ownCm);
+        });
+        document.getElementById('cmLastDate').value = c.lastReportDate || '';
         setSegmentedValue('cmContract', c.contractStatus === 'transferred' ? 'transferred' : (c.contractStatus === 'paused' ? 'paused' : 'active'));
-        cmNoteEl.value = c.lastNote || '';
-        cmNoteEl.disabled = !ownCm;
-        cmNoteEl.classList.toggle('opacity-60', !ownCm);
-        cmNoteEl.title = ownCm ? '' : '담당자 본인만 소통 메모를 수정할 수 있습니다';
+        document.getElementById('cmNote').value = c.lastNote || '';
 
         const hist = Array.isArray(c.history) && c.history.length > 0 ? c.history.slice(0, 3) : (c.lastReportDate ? [{ date: c.lastReportDate, reportType: c.reportType, note: c.lastNote || '기록 없음' }] : []);
         document.getElementById('cmHistoryPreview').innerHTML = hist.length > 0 ? hist.map(h => `
@@ -7506,6 +7790,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         `).join('') : '<div class="p-4 rounded-2xl bg-ink-50 text-xs text-ink-400 text-center">아직 보고 기록이 없습니다.</div>';
         const dqrBtn = document.getElementById('detailQuickReportBtn');
         if (dqrBtn) dqrBtn.classList.toggle('hidden', !isOwnClient(raw));
+        const dEditBtn = document.getElementById('detailEditBtn');
+        if (dEditBtn) dEditBtn.classList.toggle('hidden', !isOwnClient(raw));
         openModal('detailModal');
       }
 
@@ -8418,6 +8704,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               renderAll();
               const labelMap = { active: '진행중', paused: '일시정지', transferred: '피이관' };
               showToast(`${changed}개 업체를 ${labelMap[action]}으로 변경했습니다`);
+            } else {
+              showToast('본인 담당 업체만 상태를 변경할 수 있습니다.', 'error');
             }
           }
         }
@@ -8530,11 +8818,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           setSegmentedValue('newClientContract', 'active');
           setCustomSelectValue('newClientCycle', '14', false);
           document.getElementById('newClientCycleCustom').classList.add('hidden');
-          const defaultOwner = !isAdmin()
-            ? state.currentUser
-            : (state.memberFilter !== 'all' && getAccount(state.memberFilter)) ? state.memberFilter : state.currentUser;
-          setCustomSelectValue('newClientOwner', defaultOwner, false);
-          setCustomSelectDisabled('newClientOwner', !isAdmin());
+          setCustomSelectValue('newClientOwner', state.currentUser, false);
+          setCustomSelectDisabled('newClientOwner', true);
           openModal('addClientModal');
         });
 
@@ -8551,7 +8836,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             id: 'c_' + Date.now(), accountId: document.getElementById('newClientAccountId').value.trim(), name,
             adType: 'NAVER', productDetail: '네이버',
             category: '', contact: document.getElementById('newClientContact').value.trim(),
-            ownerId: isAdmin() ? document.getElementById('newClientOwner').value : state.currentUser,
+            ownerId: state.currentUser,
             cycleDays, lastReportDate, reportType, contractStatus: document.getElementById('newClientContract').value,
             monthlySpend: parsedSpend, spendMonth: parsedSpend !== undefined ? getSpendMonthLabel(state.clients) : undefined,
             lastNote: '신규 업체 등록', history: []
@@ -8647,8 +8932,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         // Client Management (업체관리) Tab Events
         document.getElementById('cmAddClientBtn').addEventListener('click', () => {
-          setCustomSelectValue('newClientOwner', isAdmin() ? (state.memberFilter !== 'all' ? state.memberFilter : state.currentUser) : state.currentUser, false);
-          setCustomSelectDisabled('newClientOwner', !isAdmin());
+          setCustomSelectValue('newClientOwner', state.currentUser, false);
+          setCustomSelectDisabled('newClientOwner', true);
           setCustomSelectValue('newClientCycle', '14', false);
           document.getElementById('newClientCycleCustom').classList.add('hidden');
           setSegmentedValue('newClientContract', 'active');
@@ -9238,7 +9523,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           reader.readAsArrayBuffer(file);
         }
 
-        document.getElementById('openExcelModalBtn').addEventListener('click', () => {
+        function openExcelUploadModal() {
           excelRawWorkbook = null;
           excelParsedPlan = null;
           document.getElementById('excelFileInput').value = '';
@@ -9249,7 +9534,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           document.getElementById('excelStatusHint').textContent = '엑셀 파일을 올리면 변경 내역을 미리 확인할 수 있습니다';
           openModal('excelModal');
           if (window.lucide) lucide.createIcons();
-        });
+        }
 
         document.getElementById('excelFileInput').addEventListener('change', e => handleExcelFile(e.target.files[0]));
         const dropZone = document.getElementById('excelDropZone');
@@ -9319,9 +9604,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         });
 
         // Spend Comparison Tab Events
-        document.getElementById('spendOpenExcelBtn')?.addEventListener('click', () => {
-          document.getElementById('openExcelModalBtn')?.click();
-        });
+        document.getElementById('spendOpenExcelBtn')?.addEventListener('click', openExcelUploadModal);
         document.getElementById('spendExportCsvBtn')?.addEventListener('click', exportSpendCsv);
         document.getElementById('spendBaseMonthSelect')?.addEventListener('change', e => {
           state.spendBaseMonth = e.target.value;
@@ -9682,6 +9965,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           }
           if (e.target.closest('#aqOpenCalendarBtn')) {
             closeModal('agendaQuickModal');
+            switchNavTab('calendar');
+            return;
+          }
+          if (e.target.closest('[data-mob-jump-cal]')) {
             switchNavTab('calendar');
             return;
           }
