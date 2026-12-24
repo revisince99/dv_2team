@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-24-v1" />
+  <meta name="app-build-version" content="2026-12-24-v3" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4828,9 +4828,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const st = sbSyncState.status;
         if (st === 'connected') {
           if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-apple-green animate-pulse';
-          if (txt) txt.textContent = '클라우드 실시간';
+          if (txt) txt.textContent = sbNormalizedMode ? '클라우드 실시간 · 분리형' : '클라우드 실시간';
           if (sbDot) sbDot.className = 'w-1.5 h-1.5 rounded-full bg-apple-green';
-          if (sbLbl) sbLbl.textContent = '실시간 연결됨';
+          if (sbLbl) sbLbl.textContent = sbNormalizedMode ? '실시간 연결됨 (테이블 분리)' : '실시간 연결됨';
           if (sbBadge) sbBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold shrink-0';
           if (info) {
             const timeStr = sbSyncState.lastSyncedAt ? new Date(sbSyncState.lastSyncedAt).toLocaleTimeString('ko-KR') : '방금';
@@ -4888,7 +4888,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
       }
 
-      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v1';
+      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v3';
       let appUpdateBannerDismissed = false;
       let lastVersionCheckAt = 0;
 
@@ -4942,6 +4942,360 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       let sbPollTimer = null;
       let sbReconnectTimer = null;
       let sbLastFreshCheckAt = 0;
+      let sbNormalizedMode = false;
+      let sbNormRealtimeTimer = null;
+      const sbSyncedSnapshots = {
+        clients: new Map(),
+        calNotes: new Map(),
+        monthlyReports: new Map(),
+        notices: new Map(),
+        polls: new Map(),
+        metaJson: ''
+      };
+
+      function recordNormalizedSnapshots() {
+        sbSyncedSnapshots.clients.clear();
+        (state.clients || []).forEach(c => { if (c && c.id) sbSyncedSnapshots.clients.set(c.id, JSON.stringify(c)); });
+
+        sbSyncedSnapshots.calNotes.clear();
+        const notes = Array.isArray(state.monthlyReports?.__calNotes__) ? state.monthlyReports.__calNotes__ : [];
+        notes.forEach(n => { if (n && n.id) sbSyncedSnapshots.calNotes.set(n.id, JSON.stringify(n)); });
+
+        sbSyncedSnapshots.monthlyReports.clear();
+        Object.entries(state.monthlyReports || {}).forEach(([ym, map]) => {
+          if (!/^\d{4}-\d{2}$/.test(ym) || !map || typeof map !== 'object') return;
+          Object.entries(map).forEach(([cid, entry]) => {
+            if (!entry || typeof entry !== 'object') return;
+            sbSyncedSnapshots.monthlyReports.set(`${ym}|${cid}`, `${entry.status || 'none'}|${entry.sentDate || ''}`);
+          });
+        });
+
+        sbSyncedSnapshots.notices.clear();
+        const notices = Array.isArray(state.monthlyReports?.__notices__) ? state.monthlyReports.__notices__ : [];
+        notices.forEach(n => { if (n && n.id) sbSyncedSnapshots.notices.set(n.id, JSON.stringify(n)); });
+
+        sbSyncedSnapshots.polls.clear();
+        const polls = Array.isArray(state.monthlyReports?.__polls__) ? state.monthlyReports.__polls__ : [];
+        polls.forEach(p => { if (p && p.id) sbSyncedSnapshots.polls.set(p.id, JSON.stringify(p)); });
+
+        sbSyncedSnapshots.metaJson = JSON.stringify({
+          admins: state.admins || {},
+          members: state.members || {},
+          quick_links: Array.isArray(state.monthlyReports?.__quickLinks__) ? state.monthlyReports.__quickLinks__ : []
+        });
+      }
+
+      async function detectNormalizedTables(cfg) {
+        try {
+          const { data, error } = await sbClient
+            .from('dv_team_meta')
+            .select('team_id')
+            .eq('team_id', cfg.teamId)
+            .maybeSingle();
+          if (error) return false;
+          return !!data;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function pullNormalizedFromSupabase(showNotification = false, fromRealtime = false, editorHint = '') {
+        const cfg = getSavedSupabaseConfig();
+        if (!sbClient || !cfg) return false;
+        sbSyncState.status = 'syncing';
+        updateSupabaseUI();
+        try {
+          const [metaRes, clientsRes, notesRes, mrRes, postsRes] = await Promise.all([
+            sbClient.from('dv_team_meta').select('*').eq('team_id', cfg.teamId).maybeSingle(),
+            sbClient.from('dv_clients').select('id, owner_id, data').eq('team_id', cfg.teamId).limit(5000),
+            sbClient.from('dv_cal_notes').select('id, owner_id, data').eq('team_id', cfg.teamId).limit(5000),
+            sbClient.from('dv_monthly_reports').select('ym, client_id, status, sent_date').eq('team_id', cfg.teamId).limit(20000),
+            sbClient.from('dv_team_posts').select('kind, id, data').eq('team_id', cfg.teamId).limit(2000)
+          ]);
+          const firstErr = metaRes.error || clientsRes.error || notesRes.error || mrRes.error || postsRes.error;
+          if (firstErr) {
+            sbSyncState.status = 'error';
+            sbSyncState.error = firstErr.message;
+            updateSupabaseUI();
+            if (showNotification) showToast(`불러오기 실패: ${firstErr.message}`, 'error');
+            return false;
+          }
+
+          const meta = metaRes.data;
+          if (meta) {
+            if (meta.admins && Object.keys(meta.admins).length > 0) state.admins = meta.admins;
+            if (meta.members && Object.keys(meta.members).length > 0) state.members = meta.members;
+          }
+
+          const loadedClients = (clientsRes.data || [])
+            .map(r => r && r.data ? sanitizeClientRecord({ ...r.data, id: r.id, ownerId: r.owner_id || r.data.ownerId }) : null)
+            .filter(Boolean);
+          if (loadedClients.length > 0 || (meta && meta.team_id)) {
+            state.clients = loadedClients;
+          }
+
+          const nextMr = {};
+          (mrRes.data || []).forEach(r => {
+            if (!r || !r.ym || !r.client_id) return;
+            if (!nextMr[r.ym]) nextMr[r.ym] = {};
+            nextMr[r.ym][r.client_id] = { status: r.status || 'none', sentDate: r.sent_date || '' };
+          });
+          nextMr.__calNotes__ = (notesRes.data || [])
+            .map(r => r && r.data ? { ...r.data, id: r.id, ownerId: r.owner_id || r.data.ownerId } : null)
+            .filter(Boolean);
+
+          const notices = [];
+          const polls = [];
+          (postsRes.data || []).forEach(r => {
+            if (!r || !r.data) return;
+            const item = { ...r.data, id: r.id };
+            if (r.kind === 'notice') notices.push(item);
+            else if (r.kind === 'poll') polls.push(item);
+          });
+          nextMr.__notices__ = notices;
+          nextMr.__polls__ = polls;
+          if (meta && Array.isArray(meta.quick_links) && meta.quick_links.length > 0) {
+            nextMr.__quickLinks__ = meta.quick_links;
+          }
+          if (meta && meta.app_version) {
+            nextMr.__appVersion__ = meta.app_version;
+          }
+          state.monthlyReports = nextMr;
+
+          recordNormalizedSnapshots();
+          sbInitialPullDone = true;
+          sbSyncState.status = 'connected';
+          sbSyncState.error = '';
+          const editorName = editorHint || (meta && meta.updated_by ? String(meta.updated_by).split('|')[0] : '');
+          sbSyncState.lastSyncedAt = (meta && meta.updated_at) || new Date().toISOString();
+          sbSyncState.lastBy = editorName;
+
+          saveState(true);
+          renderAll();
+          updateSupabaseUI();
+
+          if (meta && meta.app_version && isNewerAppVersion(meta.app_version, APP_BUILD_VERSION)) {
+            showAppUpdateBanner(meta.app_version);
+          }
+          if (fromRealtime) {
+            showToast(editorName ? `${editorName}님의 변경사항이 실시간 반영되었습니다` : '클라우드 변경사항이 실시간 반영되었습니다');
+          } else if (showNotification) {
+            showToast('Supabase 최신 데이터를 불러왔습니다 (분리형)');
+          }
+          if (sbPendingPushAfterPull) {
+            sbPendingPushAfterPull = false;
+            scheduleSupabasePush();
+          }
+          return true;
+        } catch (err) {
+          sbSyncState.status = 'error';
+          sbSyncState.error = err?.message || '불러오기 네트워크 오류';
+          updateSupabaseUI();
+          if (showNotification) showToast('클라우드 불러오기 중 오류가 발생했습니다', 'error');
+          return false;
+        }
+      }
+
+      async function pushNormalizedToSupabase(showNotification = false) {
+        const cfg = getSavedSupabaseConfig();
+        if (!sbClient || !cfg) return;
+        const actor = `${getOwnerName(state.currentUser)}|${CLIENT_SESSION_ID}`;
+        const nowIso = new Date().toISOString();
+        const myId = state.currentUser;
+        let touched = false;
+
+        // 1) Delta clients upsert (ONLY changed own clients, or all changed on admin roster merge)
+        const changedClients = [];
+        (state.clients || []).forEach(c => {
+          if (!c || !c.id) return;
+          if (!sbRosterOverridePending && c.ownerId !== myId) return;
+          const serialized = JSON.stringify(c);
+          if (sbSyncedSnapshots.clients.get(c.id) !== serialized) {
+            changedClients.push({
+              team_id: cfg.teamId,
+              id: c.id,
+              owner_id: c.ownerId || myId,
+              data: c,
+              updated_by: actor,
+              updated_at: nowIso
+            });
+          }
+        });
+        if (changedClients.length > 0) {
+          for (let i = 0; i < changedClients.length; i += 100) {
+            const { error } = await sbClient.from('dv_clients').upsert(changedClients.slice(i, i + 100), { onConflict: 'team_id,id' });
+            if (error) throw error;
+          }
+          changedClients.forEach(r => sbSyncedSnapshots.clients.set(r.id, JSON.stringify(r.data)));
+          touched = true;
+        }
+        if (localTombstones.clients.size > 0) {
+          const delIds = Array.from(localTombstones.clients);
+          const { error } = await sbClient.from('dv_clients').delete().eq('team_id', cfg.teamId).in('id', delIds);
+          if (error) throw error;
+          delIds.forEach(id => sbSyncedSnapshots.clients.delete(id));
+          localTombstones.clients.clear();
+          touched = true;
+        }
+
+        // 2) Delta calendar notes upsert (ONLY changed own notes)
+        const myNotes = Array.isArray(state.monthlyReports?.__calNotes__) ? state.monthlyReports.__calNotes__ : [];
+        const changedNotes = [];
+        myNotes.forEach(n => {
+          if (!n || !n.id || n.ownerId !== myId) return;
+          const serialized = JSON.stringify(n);
+          if (sbSyncedSnapshots.calNotes.get(n.id) !== serialized) {
+            changedNotes.push({
+              team_id: cfg.teamId,
+              id: n.id,
+              owner_id: n.ownerId || myId,
+              data: n,
+              updated_by: actor,
+              updated_at: nowIso
+            });
+          }
+        });
+        if (changedNotes.length > 0) {
+          const { error } = await sbClient.from('dv_cal_notes').upsert(changedNotes, { onConflict: 'team_id,id' });
+          if (error) throw error;
+          changedNotes.forEach(r => sbSyncedSnapshots.calNotes.set(r.id, JSON.stringify(r.data)));
+          touched = true;
+        }
+        if (localTombstones.calNotes.size > 0) {
+          const delNoteIds = Array.from(localTombstones.calNotes);
+          const { error } = await sbClient.from('dv_cal_notes').delete().eq('team_id', cfg.teamId).in('id', delNoteIds);
+          if (error) throw error;
+          delNoteIds.forEach(id => sbSyncedSnapshots.calNotes.delete(id));
+          localTombstones.calNotes.clear();
+          touched = true;
+        }
+
+        // 3) Delta monthly reports upsert (ONLY changed own client rows)
+        const myClientIds = new Set((state.clients || []).filter(c => c && (c.ownerId === myId || sbRosterOverridePending)).map(c => c.id));
+        const changedMr = [];
+        Object.entries(state.monthlyReports || {}).forEach(([ym, map]) => {
+          if (!/^\d{4}-\d{2}$/.test(ym) || !map || typeof map !== 'object') return;
+          Object.entries(map).forEach(([cid, entry]) => {
+            if (!myClientIds.has(cid) || !entry || typeof entry !== 'object') return;
+            const key = `${ym}|${cid}`;
+            const sig = `${entry.status || 'none'}|${entry.sentDate || ''}`;
+            if (sbSyncedSnapshots.monthlyReports.get(key) !== sig) {
+              changedMr.push({
+                team_id: cfg.teamId,
+                ym,
+                client_id: cid,
+                status: entry.status || 'none',
+                sent_date: entry.sentDate || '',
+                updated_by: actor,
+                updated_at: nowIso
+              });
+            }
+          });
+        });
+        if (changedMr.length > 0) {
+          for (let i = 0; i < changedMr.length; i += 200) {
+            const { error } = await sbClient.from('dv_monthly_reports').upsert(changedMr.slice(i, i + 200), { onConflict: 'team_id,ym,client_id' });
+            if (error) throw error;
+          }
+          changedMr.forEach(r => sbSyncedSnapshots.monthlyReports.set(`${r.ym}|${r.client_id}`, `${r.status}|${r.sent_date}`));
+          touched = true;
+        }
+
+        // 4) Delta notices & polls upsert (with per-poll comment union before upsert!)
+        const curNotices = Array.isArray(state.monthlyReports?.__notices__) ? state.monthlyReports.__notices__ : [];
+        const changedPosts = [];
+        curNotices.forEach(n => {
+          if (!n || !n.id) return;
+          const serialized = JSON.stringify(n);
+          if (sbSyncedSnapshots.notices.get(n.id) !== serialized) {
+            changedPosts.push({ team_id: cfg.teamId, kind: 'notice', id: n.id, data: n, updated_by: actor, updated_at: nowIso });
+          }
+        });
+        const curPolls = Array.isArray(state.monthlyReports?.__polls__) ? state.monthlyReports.__polls__ : [];
+        for (const p of curPolls) {
+          if (!p || !p.id) continue;
+          const serialized = JSON.stringify(p);
+          if (sbSyncedSnapshots.polls.get(p.id) !== serialized) {
+            // Merge comments with remote row for this specific poll so simultaneous commenters never overwrite each other
+            let finalPoll = p;
+            try {
+              const { data: rPollRow } = await sbClient.from('dv_team_posts').select('data').eq('team_id', cfg.teamId).eq('kind', 'poll').eq('id', p.id).maybeSingle();
+              if (rPollRow && rPollRow.data) {
+                const mergedComments = mergeByIdPreservingRemote(rPollRow.data.comments, p.comments, localTombstones.pollComments);
+                finalPoll = { ...rPollRow.data, ...p, comments: mergedComments };
+                p.comments = mergedComments;
+              }
+            } catch (e) {}
+            changedPosts.push({ team_id: cfg.teamId, kind: 'poll', id: p.id, data: finalPoll, updated_by: actor, updated_at: nowIso });
+          }
+        }
+        if (changedPosts.length > 0) {
+          const { error } = await sbClient.from('dv_team_posts').upsert(changedPosts, { onConflict: 'team_id,kind,id' });
+          if (error) throw error;
+          changedPosts.forEach(r => {
+            if (r.kind === 'notice') sbSyncedSnapshots.notices.set(r.id, JSON.stringify(r.data));
+            else if (r.kind === 'poll') sbSyncedSnapshots.polls.set(r.id, JSON.stringify(r.data));
+          });
+          localTombstones.pollComments.clear();
+          touched = true;
+        }
+        if (localTombstones.notices.size > 0) {
+          const delN = Array.from(localTombstones.notices);
+          const { error } = await sbClient.from('dv_team_posts').delete().eq('team_id', cfg.teamId).eq('kind', 'notice').in('id', delN);
+          if (error) throw error;
+          delN.forEach(id => sbSyncedSnapshots.notices.delete(id));
+          localTombstones.notices.clear();
+          touched = true;
+        }
+        if (localTombstones.polls.size > 0) {
+          const delP = Array.from(localTombstones.polls);
+          const { error } = await sbClient.from('dv_team_posts').delete().eq('team_id', cfg.teamId).eq('kind', 'poll').in('id', delP);
+          if (error) throw error;
+          delP.forEach(id => sbSyncedSnapshots.polls.delete(id));
+          localTombstones.polls.clear();
+          touched = true;
+        }
+
+        // 5) Meta row update (admins, members, quick_links, app_version, updated_at heartbeat)
+        const curQuickLinks = Array.isArray(state.monthlyReports?.__quickLinks__) ? state.monthlyReports.__quickLinks__ : [];
+        const curMetaJson = JSON.stringify({ admins: state.admins || {}, members: state.members || {}, quick_links: curQuickLinks });
+        const metaChanged = curMetaJson !== sbSyncedSnapshots.metaJson || sbRosterOverridePending;
+        if (metaChanged || touched || showNotification) {
+          const { data: latestMeta } = await sbClient.from('dv_team_meta').select('admins, members, quick_links, app_version').eq('team_id', cfg.teamId).maybeSingle();
+          let finalAdmins = state.admins || {};
+          let finalMembers = state.members || {};
+          let finalQuickLinks = curQuickLinks;
+          if (latestMeta && !sbRosterOverridePending && !metaChanged) {
+            finalAdmins = latestMeta.admins || finalAdmins;
+            finalMembers = latestMeta.members || finalMembers;
+            finalQuickLinks = Array.isArray(latestMeta.quick_links) ? latestMeta.quick_links : finalQuickLinks;
+          } else if (latestMeta && !sbRosterOverridePending) {
+            finalAdmins = { ...(latestMeta.admins || {}), ...finalAdmins };
+            finalMembers = { ...(latestMeta.members || {}), ...finalMembers };
+          }
+          const verList = [latestMeta?.app_version, APP_BUILD_VERSION].filter(Boolean).sort();
+          const finalVer = verList[verList.length - 1] || APP_BUILD_VERSION;
+          const { error: metaErr } = await sbClient.from('dv_team_meta').upsert({
+            team_id: cfg.teamId,
+            admins: finalAdmins,
+            members: finalMembers,
+            quick_links: finalQuickLinks,
+            app_version: finalVer,
+            updated_by: actor,
+            updated_at: nowIso
+          }, { onConflict: 'team_id' });
+          if (metaErr) throw metaErr;
+          sbSyncedSnapshots.metaJson = JSON.stringify({ admins: finalAdmins, members: finalMembers, quick_links: finalQuickLinks });
+        }
+        sbRosterOverridePending = false;
+        sbInitialPullDone = true;
+        sbSyncState.status = 'connected';
+        sbSyncState.lastSyncedAt = nowIso;
+        sbSyncState.lastBy = getOwnerName(state.currentUser);
+        sbSyncState.error = '';
+        updateSupabaseUI();
+        if (showNotification) showToast('변경된 항목만 Supabase에 안전하게 저장했습니다 (분리형)');
+      }
 
       function mergeByIdPreservingRemote(remoteArr, localArr, deletedSet) {
         const rList = Array.isArray(remoteArr) ? remoteArr : [];
@@ -4984,12 +5338,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         });
         merged.__calNotes__ = Array.from(noteMap.values());
 
-        // 2) __teamNotices__: union by id
-        merged.__teamNotices__ = mergeByIdPreservingRemote(r.__teamNotices__, l.__teamNotices__, localTombstones.notices);
+        // 2) __notices__: union by id
+        merged.__notices__ = mergeByIdPreservingRemote(r.__notices__, l.__notices__, localTombstones.notices);
 
-        // 3) __teamPolls__: union polls + union comments by id
-        const rPolls = Array.isArray(r.__teamPolls__) ? r.__teamPolls__ : [];
-        const lPolls = Array.isArray(l.__teamPolls__) ? l.__teamPolls__ : [];
+        // 3) __polls__: union polls + union comments by id
+        const rPolls = Array.isArray(r.__polls__) ? r.__polls__ : [];
+        const lPolls = Array.isArray(l.__polls__) ? l.__polls__ : [];
         const pollMap = new Map();
         rPolls.forEach(p => { if (p && p.id && !localTombstones.polls.has(p.id)) pollMap.set(p.id, p); });
         lPolls.forEach(p => {
@@ -5002,7 +5356,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             pollMap.set(p.id, p);
           }
         });
-        merged.__teamPolls__ = Array.from(pollMap.values());
+        merged.__polls__ = Array.from(pollMap.values());
 
         // 4) YYYY-MM monthly report maps: preserve other teammates' client entries from cloud
         const myClientIds = new Set(state.clients.filter(c => c.ownerId === myUserId).map(c => c.id));
@@ -5052,7 +5406,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         updateSupabaseUI();
 
         try {
-          // Strict Atomic Fetch-Before-Push Smart Merge:
+          if (sbNormalizedMode && !allowSeed) {
+            await pushNormalizedToSupabase(showNotification);
+            return;
+          }
+          // Strict Atomic Fetch-Before-Push Smart Merge (Legacy fallback):
           // If pre-push cloud fetch fails, ABORT push so stale local state NEVER overwrites teammates' cloud data.
           let finalClients = state.clients;
           let finalMonthlyReports = state.monthlyReports;
@@ -5141,13 +5499,17 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         if (!forcePull && now - sbLastFreshCheckAt < 8000) return;
         sbLastFreshCheckAt = now;
         try {
+          const tbl = sbNormalizedMode ? 'dv_team_meta' : 'dv_team_state';
+          const cols = sbNormalizedMode ? 'updated_at, updated_by, app_version' : 'updated_at, updated_by';
           const { data, error } = await sbClient
-            .from('dv_team_state')
-            .select('updated_at, updated_by')
+            .from(tbl)
+            .select(cols)
             .eq('team_id', cfg.teamId)
             .maybeSingle();
-          if (error) return;
-          if (!data) return;
+          if (error || !data) return;
+          if (data.app_version && isNewerAppVersion(data.app_version, APP_BUILD_VERSION)) {
+            showAppUpdateBanner(data.app_version);
+          }
           const sess = data.updated_by ? String(data.updated_by).split('|')[1] : '';
           if (forcePull || (data.updated_at && data.updated_at !== sbSyncState.lastSyncedAt && sess !== CLIENT_SESSION_ID)) {
             await pullFromSupabase(false, false);
@@ -5179,6 +5541,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       async function pullFromSupabase(seedIfEmpty = false, showNotification = false) {
         const cfg = getSavedSupabaseConfig();
         if (!sbClient || !cfg) return;
+        if (sbNormalizedMode) {
+          await pullNormalizedFromSupabase(showNotification, false);
+          return;
+        }
         sbSyncState.status = 'syncing';
         updateSupabaseUI();
         try {
@@ -5246,30 +5612,61 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         disconnectSupabase(false);
         try {
           sbClient = window.supabase.createClient(cfg.url, cfg.key);
+          sbNormalizedMode = await detectNormalizedTables(cfg);
           await pullFromSupabase(true, showNotification);
           if (sbSyncState.status === 'error') {
             sbReconnectTimer = setTimeout(() => connectSupabase(cfg, false), 15000);
             return;
           }
 
-          sbChannel = sbClient
-            .channel('dv_team_state_' + cfg.teamId)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_team_state', filter: `team_id=eq.${cfg.teamId}` }, payload => {
-              const row = payload.new;
-              if (!row) return;
-              const sess = row.updated_by ? String(row.updated_by).split('|')[1] : '';
+          if (sbNormalizedMode) {
+            const onNormEvent = (payload) => {
+              const row = payload.new || payload.old;
+              const sess = row && row.updated_by ? String(row.updated_by).split('|')[1] : '';
               if (sess && sess === CLIENT_SESSION_ID) return;
               if (sbPushInFlight || sbPushTimer) return;
-              applyCloudRow(row, true);
-            })
-            .subscribe(status => {
-              if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-                clearTimeout(sbReconnectTimer);
-                sbReconnectTimer = setTimeout(() => {
-                  if (sbClient && sbSyncState.status !== 'local') checkCloudFreshness(true);
-                }, 5000);
-              }
-            });
+              const editor = row && row.updated_by ? String(row.updated_by).split('|')[0] : '';
+              clearTimeout(sbNormRealtimeTimer);
+              sbNormRealtimeTimer = setTimeout(() => {
+                if (!sbPushInFlight && !sbPushTimer) pullNormalizedFromSupabase(false, true, editor);
+              }, 250);
+            };
+            const filter = `team_id=eq.${cfg.teamId}`;
+            sbChannel = sbClient
+              .channel('dv_norm_' + cfg.teamId)
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_clients', filter }, onNormEvent)
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_cal_notes', filter }, onNormEvent)
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_monthly_reports', filter }, onNormEvent)
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_team_posts', filter }, onNormEvent)
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_team_meta', filter }, onNormEvent)
+              .subscribe(status => {
+                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                  clearTimeout(sbReconnectTimer);
+                  sbReconnectTimer = setTimeout(() => {
+                    if (sbClient && sbSyncState.status !== 'local') checkCloudFreshness(true);
+                  }, 5000);
+                }
+              });
+          } else {
+            sbChannel = sbClient
+              .channel('dv_team_state_' + cfg.teamId)
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_team_state', filter: `team_id=eq.${cfg.teamId}` }, payload => {
+                const row = payload.new;
+                if (!row) return;
+                const sess = row.updated_by ? String(row.updated_by).split('|')[1] : '';
+                if (sess && sess === CLIENT_SESSION_ID) return;
+                if (sbPushInFlight || sbPushTimer) return;
+                applyCloudRow(row, true);
+              })
+              .subscribe(status => {
+                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                  clearTimeout(sbReconnectTimer);
+                  sbReconnectTimer = setTimeout(() => {
+                    if (sbClient && sbSyncState.status !== 'local') checkCloudFreshness(true);
+                  }, 5000);
+                }
+              });
+          }
 
           // 30s lightweight background freshness check (guards against overnight PC sleep / dropped WebSockets)
           sbPollTimer = setInterval(() => {
