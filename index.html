@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-24-v5" />
+  <meta name="app-build-version" content="2026-12-24-v6" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1971,8 +1971,8 @@
     </div>
   </div>
 
-  <!-- Premium In-App Rich Notification Card Stack (Bottom-Right) -->
-  <div id="liveNotifCardStack" class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-[72] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-[350px] pointer-events-none"></div>
+  <!-- Premium In-App Rich Notification Card Stack (Top-Right, clear of Windows bottom-right OS toast) -->
+  <div id="liveNotifCardStack" class="fixed top-[68px] right-4 sm:right-6 z-[72] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-[360px] pointer-events-none"></div>
 
   <!-- ==================== APPLE / INSTAGRAM LOGIN OVERLAY ==================== -->
   <div id="loginScreen" class="fixed inset-0 z-50 login-backdrop flex items-center justify-center p-4">
@@ -4937,7 +4937,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
       }
 
-      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v5';
+      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v6';
       let appUpdateBannerDismissed = false;
       let lastVersionCheckAt = 0;
       let notifiedUpdateVersion = '';
@@ -5011,11 +5011,65 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         } catch (e) {}
       }
 
+      const notifIconCache = {};
+      function buildNotifSquircleIcon(kind = 'notice') {
+        if (notifIconCache[kind]) return notifIconCache[kind];
+        try {
+          const c = document.createElement('canvas');
+          c.width = 192; c.height = 192;
+          const ctx = c.getContext('2d');
+          const themes = {
+            notice:  { c1: '#F97316', c2: '#EA580C', sub: '공지', glyph: 'DV' },
+            poll:    { c1: '#8B5CF6', c2: '#6D28D9', sub: '투표', glyph: 'DV' },
+            topic:   { c1: '#0EA5E9', c2: '#0284C7', sub: '의견', glyph: 'DV' },
+            comment: { c1: '#10B981', c2: '#059669', sub: '댓글', glyph: 'DV' },
+            update:  { c1: '#3B82F6', c2: '#1D4ED8', sub: 'NEW',  glyph: 'DV' }
+          };
+          const t = themes[kind] || themes.notice;
+          const r = 44;
+          ctx.beginPath();
+          ctx.moveTo(r, 0); ctx.lineTo(192 - r, 0); ctx.quadraticCurveTo(192, 0, 192, r);
+          ctx.lineTo(192, 192 - r); ctx.quadraticCurveTo(192, 192, 192 - r, 192);
+          ctx.lineTo(r, 192); ctx.quadraticCurveTo(0, 192, 0, 192 - r);
+          ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0); ctx.closePath();
+          const grad = ctx.createLinearGradient(0, 0, 192, 192);
+          grad.addColorStop(0, t.c1); grad.addColorStop(1, t.c2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Subtle top sheen
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath(); ctx.ellipse(96, 26, 78, 34, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Crisp bold DV mark
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '800 68px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText(t.glyph, 96, 80);
+
+          // Pill sub-badge at bottom
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(42, 126, 108, 36, 18) : ctx.rect(42, 126, 108, 36);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif';
+          ctx.fillText(t.sub, 96, 145);
+
+          const url = c.toDataURL('image/png');
+          notifIconCache[kind] = url;
+          return url;
+        } catch (e) {
+          return document.getElementById('faviconIcon')?.href || undefined;
+        }
+      }
+
       function fireDesktopNotification(title, body, options = {}) {
         if (!notifState.desktopEnabled) return;
         if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
         try {
-          const iconHref = document.getElementById('faviconIcon')?.href || undefined;
+          const iconHref = buildNotifSquircleIcon(options.kind || 'notice');
           const n = new Notification(title, {
             body,
             icon: iconHref,
@@ -5036,41 +5090,53 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const stack = document.getElementById('liveNotifCardStack');
         if (!stack) return;
         const metaMap = {
-          notice: { label: '새 공지', bar: 'bg-dv-500', pill: 'bg-dv-50 text-dv-600' },
-          poll: { label: '새 투표', bar: 'bg-violet-500', pill: 'bg-violet-50 text-violet-700' },
-          topic: { label: '새 의견나눔', bar: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700' },
-          comment: { label: '새 댓글', bar: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700' },
-          update: { label: '버전 업데이트', bar: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700' }
+          notice:  { label: '공지',    grad: 'from-orange-500 to-orange-600', pill: 'bg-dv-50 text-dv-600',       bar: 'bg-dv-500' },
+          poll:    { label: '투표',    grad: 'from-violet-500 to-purple-600', pill: 'bg-violet-50 text-violet-700', bar: 'bg-violet-500' },
+          topic:   { label: '의견나눔', grad: 'from-sky-500 to-blue-600',     pill: 'bg-sky-50 text-sky-700',     bar: 'bg-sky-500' },
+          comment: { label: '댓글',    grad: 'from-emerald-500 to-teal-600',  pill: 'bg-emerald-50 text-emerald-700', bar: 'bg-emerald-500' },
+          update:  { label: '업데이트', grad: 'from-blue-500 to-indigo-600',   pill: 'bg-blue-50 text-blue-700',   bar: 'bg-blue-500' }
         };
         const m = metaMap[kind] || metaMap.notice;
+        const durationMs = kind === 'update' ? 12000 : 7500;
         const card = document.createElement('div');
-        card.className = 'pointer-events-auto surface-card rounded-2xl shadow-2xl border border-black/[0.08] overflow-hidden flex items-stretch transition-all duration-300 translate-y-2 opacity-0';
+        card.className = 'pointer-events-auto surface-card backdrop-blur-xl rounded-2xl shadow-[0_18px_40px_-12px_rgba(15,23,42,0.28)] border border-black/[0.08] overflow-hidden transition-all duration-300 -translate-y-2 opacity-0';
         card.innerHTML = `
-          <div class="w-1.5 shrink-0 ${m.bar}"></div>
-          <div class="p-3.5 flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${m.pill}">${m.label}</span>
-                <span class="text-[11px] font-bold text-ink-700 truncate">${escapeHtml(author)}</span>
+          <div class="p-3.5 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${m.grad} text-white flex flex-col items-center justify-center shrink-0 shadow-sm leading-none">
+              <span class="text-[11px] font-black tracking-tight">DV</span>
+              <span class="text-[8px] font-bold opacity-90 mt-0.5">${m.label.slice(0,2)}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${m.pill}">${m.label}</span>
+                  <span class="text-[11px] font-bold text-ink-700 truncate">${escapeHtml(author)}</span>
+                  <span class="text-[10px] text-ink-400 shrink-0">방금</span>
+                </div>
+                <button type="button" data-close-live-card="1" class="text-ink-400 hover:text-ink-800 text-base leading-none px-1 cursor-pointer">&times;</button>
               </div>
-              <button type="button" data-close-live-card="1" class="text-ink-400 hover:text-ink-800 text-sm leading-none px-1 cursor-pointer">&times;</button>
+              <div class="text-[12.5px] font-extrabold text-ink-900 mt-1 line-clamp-1 tracking-tight">${escapeHtml(title)}</div>
+              ${body ? `<div class="text-[11.5px] text-ink-500 mt-0.5 line-clamp-2 leading-snug">${escapeHtml(body)}</div>` : ''}
+              <div class="mt-2.5 flex justify-end">
+                <button type="button" data-act-live-card="1" class="px-3 py-1 rounded-full bg-ink-900 hover:bg-black text-white text-[10.5px] font-bold transition cursor-pointer shadow-xs">${escapeHtml(actionLabel)}</button>
+              </div>
             </div>
-            <div class="text-[12.5px] font-bold text-ink-900 mt-1.5 line-clamp-1">${escapeHtml(title)}</div>
-            ${body ? `<div class="text-[11px] text-ink-500 mt-0.5 line-clamp-2 leading-relaxed">${escapeHtml(body)}</div>` : ''}
-            <div class="mt-2.5 flex justify-end">
-              <button type="button" data-act-live-card="1" class="px-3 py-1 rounded-full bg-ink-900 hover:bg-black text-white text-[10.5px] font-bold transition cursor-pointer">${escapeHtml(actionLabel)}</button>
-            </div>
+          </div>
+          <div class="h-[2.5px] w-full bg-black/[0.05] overflow-hidden">
+            <div data-live-prog="1" class="h-full ${m.bar} origin-left" style="width:100%; transition: width ${durationMs}ms linear;"></div>
           </div>`;
         stack.prepend(card);
         while (stack.children.length > 3) stack.lastElementChild.remove();
         requestAnimationFrame(() => {
-          card.classList.remove('translate-y-2', 'opacity-0');
+          card.classList.remove('-translate-y-2', 'opacity-0');
+          const prog = card.querySelector('[data-live-prog]');
+          if (prog) requestAnimationFrame(() => { prog.style.width = '0%'; });
         });
         const dismiss = () => {
-          card.classList.add('translate-y-2', 'opacity-0');
+          card.classList.add('-translate-y-2', 'opacity-0');
           setTimeout(() => card.remove(), 260);
         };
-        const timer = setTimeout(dismiss, kind === 'update' ? 12000 : 7500);
+        const timer = setTimeout(dismiss, durationMs);
         card.querySelector('[data-close-live-card]')?.addEventListener('click', () => { clearTimeout(timer); dismiss(); });
         card.querySelector('[data-act-live-card]')?.addEventListener('click', () => {
           clearTimeout(timer);
@@ -5117,9 +5183,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             onAction: () => window.location.reload()
           });
           fireDesktopNotification(
-            `✨ DV 광고 2팀 새 버전 (${verLabel})`,
-            '대시보드가 업데이트되었습니다. 클릭하면 바로 새로고침됩니다.',
-            { tag: 'dv_app_update_' + verLabel, onClick: () => window.location.reload() }
+            `새 버전 업데이트 (${verLabel})`,
+            '최신 기능이 반영되었습니다. 클릭하면 바로 새로고침됩니다.',
+            { kind: 'update', tag: 'dv_app_update_' + verLabel, onClick: () => window.location.reload() }
           );
         }
       }
@@ -5336,7 +5402,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           renderNotifCenter();
 
           const top = newAlerts[newAlerts.length - 1];
-          const emojiMap = { notice: '📢 새 공지', poll: '📊 새 투표', topic: '💬 새 의견나눔', comment: '↩️ 새 댓글' };
+          const emojiMap = { notice: '[새 공지]', poll: '[새 투표]', topic: '[의견나눔]', comment: '[새 댓글]' };
           playNotifChime(top.kind);
           showLiveNotifCard({
             kind: top.kind,
@@ -5352,9 +5418,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             }
           });
           fireDesktopNotification(
-            `${emojiMap[top.kind]} · ${top.author}`,
-            top.kind === 'comment' ? `[${top.title}] ${top.body}` : `${top.title}${top.body ? ' — ' + top.body : ''}`,
-            { tag: 'dv_post_' + top.id }
+            `${emojiMap[top.kind]} ${top.author}`,
+            top.kind === 'comment' ? `${top.title}\n${top.body}` : `${top.title}${top.body ? '\n' + top.body : ''}`,
+            { kind: top.kind, tag: 'dv_post_' + top.id }
           );
         } else {
           saveNotifState();
@@ -12739,9 +12805,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           actionLabel: '확인'
         });
         fireDesktopNotification(
-          '🔔 DV 광고 2팀 알림 테스트',
-          'PC 푸시 알림과 알림음이 정상 작동 중입니다.',
-          { tag: 'dv_test_notif' }
+          '[알림 테스트] 정상 연결됨',
+          '새 공지 · 투표 · 댓글 · 업데이트 시 바로 알려드립니다.',
+          { kind: 'notice', tag: 'dv_test_notif' }
         );
       });
       document.getElementById('notifList')?.addEventListener('click', (e) => {
