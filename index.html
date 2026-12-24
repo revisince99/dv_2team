@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-24-v8" />
+  <meta name="app-build-version" content="2026-12-24-v9" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1952,6 +1952,37 @@
         max-width: calc(100vw - 1.5rem) !important;
       }
     }
+  
+    /* Crisp Notification Bell Unread Badge */
+    #notifUnreadBadge {
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: #E11D48;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 2px 5px rgba(225, 29, 72, 0.35);
+      z-index: 2;
+    }
+    #notifUnreadBadge.hidden {
+      display: none !important;
+    }
+    html.dark #notifUnreadBadge {
+      box-shadow: 0 0 0 2px #141418, 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2136,9 +2167,9 @@
           </button>
           <!-- Team Notification Center Bell -->
           <div id="notifBellWrap" class="relative">
-            <button id="notifBellBtn" type="button" title="공지 · 투표 · 댓글 알림" aria-label="팀 알림" class="relative p-1.5 sm:p-2 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
+            <button id="notifBellBtn" type="button" title="공지 · 투표 · 댓글 알림" aria-label="팀 알림" class="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
               <i data-lucide="bell" class="w-4 h-4"></i>
-              <span id="notifUnreadBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-apple-red text-white text-[9.5px] font-bold flex items-center justify-center tabular-nums leading-none shadow-xs">0</span>
+              <span id="notifUnreadBadge" class="hidden tabular-nums">0</span>
             </button>
             <div id="notifPopover" class="hidden absolute right-0 top-full mt-2 w-[320px] sm:w-[376px] surface-card rounded-2xl shadow-2xl border border-black/[0.08] z-[70] overflow-hidden">
               <div class="px-4 py-3 border-b border-black/[0.06] flex items-center justify-between gap-2">
