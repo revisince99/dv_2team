@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-24-v7" />
+  <meta name="app-build-version" content="2026-12-24-v8" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4937,7 +4937,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
       }
 
-      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v7';
+      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v8';
       let appUpdateBannerDismissed = false;
       let lastVersionCheckAt = 0;
       let notifiedUpdateVersion = '';
@@ -5066,6 +5066,20 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
 
       function fireDesktopNotification(title, body, options = {}) {
+        // Inside DV Desktop Tray App (.exe): use custom KakaoTalk-style floating popup window directly!
+        if (window.dvDesktop && typeof window.dvDesktop.notify === 'function') {
+          try {
+            window.dvDesktop.notify({
+              kind: options.kind || 'notice',
+              author: options.author || 'DV 광고 2팀',
+              title: String(title || ''),
+              body: String(body || ''),
+              actionLabel: options.isUpdate ? '지금 새로고침' : '바로 보기',
+              isUpdate: !!options.isUpdate
+            });
+            return;
+          } catch (e) {}
+        }
         if (!options.force && !notifState.desktopEnabled) return;
         if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
         const kind = options.kind || 'notice';
@@ -5197,7 +5211,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           fireDesktopNotification(
             `새 버전 업데이트 (${verLabel})`,
             '최신 기능이 반영되었습니다. 클릭하면 바로 새로고침됩니다.',
-            { kind: 'update', tag: 'dv_app_update_' + verLabel, onClick: () => window.location.reload() }
+            { kind: 'update', author: 'GitHub 업데이트', isUpdate: true, tag: 'dv_app_update_' + verLabel, onClick: () => window.location.reload() }
           );
         }
       }
@@ -5249,6 +5263,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             : 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-ink-100 text-ink-500 tabular-nums';
         }
         document.title = unread > 0 ? `(${unread}) ${BASE_DOC_TITLE}` : BASE_DOC_TITLE;
+        if (window.dvDesktop && typeof window.dvDesktop.setUnread === 'function') {
+          try { window.dvDesktop.setUnread(unread); } catch (e) {}
+        }
 
         const toggleBtn = document.getElementById('notifDesktopToggleBtn');
         const soundBtn = document.getElementById('notifSoundToggleBtn');
@@ -5432,7 +5449,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           fireDesktopNotification(
             `${emojiMap[top.kind]} ${top.author}`,
             top.kind === 'comment' ? `${top.title}\n${top.body}` : `${top.title}${top.body ? '\n' + top.body : ''}`,
-            { kind: top.kind, tag: 'dv_post_' + top.id }
+            { kind: top.kind, author: top.author, tag: 'dv_post_' + top.id }
           );
         } else {
           saveNotifState();
@@ -12808,6 +12825,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         renderNotifCenter();
       });
       warmNotifSquircleIcons();
+      if (window.dvDesktop && typeof window.dvDesktop.onNavigate === 'function') {
+        window.dvDesktop.onNavigate(payload => {
+          if (payload && payload.isUpdate) { window.location.reload(); return; }
+          switchNavTab('briefing');
+        });
+      }
       document.getElementById('notifTestBtn')?.addEventListener('click', async () => {
         playNotifChime('default');
         showLiveNotifCard({
@@ -12817,7 +12840,13 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           body: '새 공지 · 투표 · 의견나눔 · 댓글 및 GitHub 업데이트 시 바로 표시됩니다.',
           actionLabel: '확인'
         });
-        if (typeof Notification !== 'undefined') {
+        if (window.dvDesktop && typeof window.dvDesktop.notify === 'function') {
+          fireDesktopNotification(
+            '알림 테스트 · 정상 연결됨',
+            '새 공지 · 투표 · 댓글 · 업데이트 시 창을 닫아도 바로 알려드립니다.',
+            { kind: 'notice', author: getOwnerName(state.currentUser), force: true }
+          );
+        } else if (typeof Notification !== 'undefined') {
           if (Notification.permission === 'default') {
             try {
               const p = await Notification.requestPermission();
@@ -12829,7 +12858,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             fireDesktopNotification(
               '[알림 테스트] 정상 연결됨',
               '새 공지 · 투표 · 댓글 · 업데이트 시 바로 알려드립니다.',
-              { kind: 'notice', tag: 'dv_test_notif', force: true }
+              { kind: 'notice', author: getOwnerName(state.currentUser), tag: 'dv_test_notif', force: true }
             );
           } else {
             showToast('브라우저 주소창 왼쪽 자물쇠에서 알림 권한을 허용해 주세요.', 'error');
