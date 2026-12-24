@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-24-v3" />
+  <meta name="app-build-version" content="2026-12-24-v4" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2125,6 +2125,30 @@
           <button type="button" data-tab="integration" title="자동 연동 설정" aria-label="자동 연동 설정" class="nav-tab nav-pill-inactive p-1.5 sm:p-2 rounded-full transition cursor-pointer">
             <i data-lucide="workflow" class="w-4 h-4"></i>
           </button>
+          <!-- Team Notification Center Bell -->
+          <div id="notifBellWrap" class="relative">
+            <button id="notifBellBtn" type="button" title="공지 · 투표 · 댓글 알림" aria-label="팀 알림" class="relative p-1.5 sm:p-2 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notifUnreadBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-apple-red text-white text-[9.5px] font-bold flex items-center justify-center tabular-nums leading-none shadow-xs">0</span>
+            </button>
+            <div id="notifPopover" class="hidden absolute right-0 top-full mt-2 w-[310px] sm:w-[356px] surface-card rounded-2xl shadow-2xl border border-black/[0.08] z-[70] overflow-hidden">
+              <div class="px-4 py-3 border-b border-black/[0.06] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-ink-900">팀 알림</span>
+                  <span id="notifPopCount" class="text-[10.5px] font-semibold text-ink-400 tabular-nums"></span>
+                </div>
+                <button type="button" id="notifMarkAllReadBtn" class="text-[11px] font-semibold text-dv-600 hover:underline cursor-pointer">모두 읽음</button>
+              </div>
+              <div class="px-4 py-2.5 bg-ink-50/70 border-b border-black/[0.05] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11.5px] font-semibold text-ink-900">PC 브라우저 푸시 알림</div>
+                  <div id="notifDesktopHint" class="text-[10px] text-ink-400 truncate">다른 창 작업 중에도 공지·댓글 알림 표시</div>
+                </div>
+                <button type="button" id="notifDesktopToggleBtn" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-200 text-ink-700 hover:opacity-85 transition cursor-pointer shrink-0">꺼짐</button>
+              </div>
+              <div id="notifList" class="max-h-[340px] overflow-y-auto divide-y divide-black/[0.05]"></div>
+            </div>
+          </div>
           <button id="themeToggleBtn" type="button" title="라이트 / 다크 모드 전환" class="p-1.5 sm:p-2 rounded-full text-ink-400 hover:text-ink-900 hover:bg-ink-50 transition cursor-pointer">
             <i id="themeToggleIcon" data-lucide="moon" class="w-4 h-4"></i>
           </button>
@@ -2147,7 +2171,7 @@
       <div class="hidden md:flex items-center justify-between gap-3 py-2.5 overflow-x-auto no-scrollbar">
         <nav class="flex items-stretch gap-2 flex-1 min-w-0" aria-label="메인 탐색">
           <button type="button" data-tab="briefing" class="nav-tab nav-card-tab nav-pill-active group">
-            <span class="nav-card-icon w-8 h-8 rounded-xl bg-dv-50 text-dv-600 flex items-center justify-center shrink-0 transition"><i data-lucide="megaphone" class="w-4 h-4"></i></span>
+            <span class="relative nav-card-icon w-8 h-8 rounded-xl bg-dv-50 text-dv-600 flex items-center justify-center shrink-0 transition"><i data-lucide="megaphone" class="w-4 h-4"></i><span id="briefingUnreadDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-apple-red ring-2 ring-white"></span></span>
             <div class="min-w-0 flex-1">
               <div class="nav-card-title text-[12.5px] font-bold leading-tight truncate">브리핑 · 공지</div>
               <div id="scMetricBriefing" class="nav-card-metric text-[10.5px] font-medium mt-0.5 tabular-nums truncate">공지 · 투표 홈</div>
@@ -4877,6 +4901,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         sbSyncState.lastSyncedAt = row.updated_at || new Date().toISOString();
         sbSyncState.lastBy = editorName;
         saveState(true);
+        processIncomingPostNotifications(state.monthlyReports?.__notices__, state.monthlyReports?.__polls__, true);
         renderAll();
         updateSupabaseUI();
         if (fromRealtime) {
@@ -4888,7 +4913,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
       }
 
-      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v3';
+      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v4';
       let appUpdateBannerDismissed = false;
       let lastVersionCheckAt = 0;
 
@@ -4926,6 +4951,246 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           }
         } catch (e) {}
       }
+
+
+      // ==================== TEAM POST & COMMENT NOTIFICATION ENGINE ====================
+      const NOTIF_STORAGE_KEY = 'dv_ad_team2_notif_state_v1';
+      let notifState = { initialized: false, seenIds: [], items: [], desktopEnabled: false };
+
+      function loadNotifState() {
+        try {
+          const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              notifState = {
+                initialized: !!p.initialized,
+                seenIds: Array.isArray(p.seenIds) ? p.seenIds.slice(-600) : [],
+                items: Array.isArray(p.items) ? p.items.slice(0, 40) : [],
+                desktopEnabled: !!p.desktopEnabled
+              };
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveNotifState() {
+        try {
+          notifState.seenIds = notifState.seenIds.slice(-600);
+          notifState.items = notifState.items.slice(0, 40);
+          localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(notifState));
+        } catch (e) {}
+      }
+
+      function markNotifSeenId(key) {
+        if (!key) return;
+        if (!notifState.seenIds.includes(key)) {
+          notifState.seenIds.push(key);
+        }
+      }
+
+      function fireDesktopNotification(title, body, targetTab = 'briefing') {
+        if (!notifState.desktopEnabled) return;
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        try {
+          const n = new Notification(title, { body, silent: false });
+          n.onclick = () => {
+            try { window.focus(); } catch (e) {}
+            switchNavTab(targetTab);
+            n.close();
+          };
+        } catch (e) {}
+      }
+
+      function formatNotifTime(iso) {
+        if (!iso) return '방금';
+        const diffMin = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+        if (isNaN(diffMin) || diffMin < 1) return '방금';
+        if (diffMin < 60) return `${diffMin}분 전`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}시간 전`;
+        const d = new Date(iso);
+        return `${d.getMonth() + 1}/${d.getDate()}`;
+      }
+
+      function renderNotifCenter() {
+        const unread = notifState.items.filter(x => !x.read).length;
+        const badge = document.getElementById('notifUnreadBadge');
+        const brDot = document.getElementById('briefingUnreadDot');
+        const popCnt = document.getElementById('notifPopCount');
+        if (badge) {
+          badge.textContent = unread > 99 ? '99+' : String(unread);
+          badge.classList.toggle('hidden', unread === 0);
+        }
+        if (brDot) {
+          brDot.classList.toggle('hidden', unread === 0);
+        }
+        if (popCnt) {
+          popCnt.textContent = unread > 0 ? `미확인 ${unread}건` : '모두 확인됨';
+        }
+
+        const toggleBtn = document.getElementById('notifDesktopToggleBtn');
+        const hintEl = document.getElementById('notifDesktopHint');
+        if (toggleBtn) {
+          const supported = typeof Notification !== 'undefined';
+          const perm = supported ? Notification.permission : 'denied';
+          const active = supported && perm === 'granted' && notifState.desktopEnabled;
+          if (!supported) {
+            toggleBtn.textContent = '미지원';
+            toggleBtn.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-100 text-ink-400 cursor-not-allowed shrink-0';
+          } else if (perm === 'denied') {
+            toggleBtn.textContent = '차단됨';
+            toggleBtn.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-rose-50 text-apple-red cursor-pointer shrink-0';
+            if (hintEl) hintEl.textContent = '브라우저 주소창 왼쪽 자물쇠에서 알림 허용 필요';
+          } else if (active) {
+            toggleBtn.textContent = '켜짐';
+            toggleBtn.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-emerald-500 text-white hover:bg-emerald-600 transition cursor-pointer shrink-0';
+            if (hintEl) hintEl.textContent = '새 공지·투표·댓글 시 PC 알림이 즉시 뜹니다';
+          } else {
+            toggleBtn.textContent = '꺼짐';
+            toggleBtn.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-200 text-ink-700 hover:bg-ink-300 transition cursor-pointer shrink-0';
+            if (hintEl) hintEl.textContent = '다른 창 작업 중에도 공지·댓글 알림 표시';
+          }
+        }
+
+        const listEl = document.getElementById('notifList');
+        if (!listEl) return;
+        if (notifState.items.length === 0) {
+          listEl.innerHTML = `<div class="py-10 text-center text-xs text-ink-400">아직 도착한 새 알림이 없습니다.</div>`;
+          return;
+        }
+        const badgeStyle = {
+          notice: { label: '공지', cls: 'bg-dv-50 text-dv-600' },
+          poll: { label: '투표', cls: 'bg-violet-50 text-violet-700' },
+          topic: { label: '의견나눔', cls: 'bg-sky-50 text-sky-700' },
+          comment: { label: '댓글', cls: 'bg-emerald-50 text-emerald-700' }
+        };
+        listEl.innerHTML = notifState.items.map(item => {
+          const meta = badgeStyle[item.kind] || badgeStyle.notice;
+          return `<button type="button" data-notif-id="${escapeHtml(item.id)}" class="w-full text-left px-4 py-3 hover:bg-ink-50/80 transition flex items-start gap-2.5 cursor-pointer ${item.read ? 'opacity-65' : ''}">
+            <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${item.read ? 'bg-transparent' : 'bg-dv-500'}"></span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${meta.cls}">${meta.label}</span>
+                  <span class="text-[11px] font-semibold text-ink-700 truncate">${escapeHtml(item.author || '팀원')}</span>
+                </div>
+                <span class="text-[10px] text-ink-400 tabular-nums shrink-0">${escapeHtml(formatNotifTime(item.createdAt))}</span>
+              </div>
+              <div class="text-[12px] font-semibold text-ink-900 mt-1 line-clamp-1">${escapeHtml(item.title || '')}</div>
+              ${item.body ? `<div class="text-[11px] text-ink-500 mt-0.5 line-clamp-2">${escapeHtml(item.body)}</div>` : ''}
+            </div>
+          </button>`;
+        }).join('');
+      }
+
+      function processIncomingPostNotifications(notices, polls, allowAlert = true) {
+        const nList = Array.isArray(notices) ? notices : [];
+        const pList = Array.isArray(polls) ? polls : [];
+        const seenSet = new Set(notifState.seenIds);
+
+        // First-ever visit: seed existing items as seen without spamming old alerts
+        if (!notifState.initialized) {
+          nList.forEach(n => { if (n && n.id) markNotifSeenId(`n:${n.id}`); });
+          pList.forEach(p => {
+            if (!p || !p.id) return;
+            markNotifSeenId(`p:${p.id}`);
+            (Array.isArray(p.comments) ? p.comments : []).forEach(cm => {
+              if (cm && cm.id) markNotifSeenId(`c:${p.id}:${cm.id}`);
+            });
+          });
+          notifState.initialized = true;
+          saveNotifState();
+          renderNotifCenter();
+          return;
+        }
+
+        const newAlerts = [];
+        const myId = state.currentUser;
+
+        nList.forEach(n => {
+          if (!n || !n.id) return;
+          const key = `n:${n.id}`;
+          if (!seenSet.has(key)) {
+            markNotifSeenId(key);
+            seenSet.add(key);
+            if (allowAlert && n.authorId && n.authorId !== myId) {
+              newAlerts.push({
+                id: 'al_' + key + '_' + Date.now(),
+                kind: 'notice',
+                author: n.authorName || getOwnerName(n.authorId),
+                title: n.title || '새 공지가 등록되었습니다',
+                body: n.body || '',
+                createdAt: n.createdAt || new Date().toISOString(),
+                read: false
+              });
+            }
+          }
+        });
+
+        pList.forEach(p => {
+          if (!p || !p.id) return;
+          const pKey = `p:${p.id}`;
+          const isTopic = p.mode === 'topic';
+          if (!seenSet.has(pKey)) {
+            markNotifSeenId(pKey);
+            seenSet.add(pKey);
+            if (allowAlert && p.authorId && p.authorId !== myId) {
+              newAlerts.push({
+                id: 'al_' + pKey + '_' + Date.now(),
+                kind: isTopic ? 'topic' : 'poll',
+                author: p.authorName || getOwnerName(p.authorId),
+                title: p.question || (isTopic ? '새 의견나눔이 등록되었습니다' : '새 투표가 등록되었습니다'),
+                body: isTopic ? '자유 주제에 의견을 남겨보세요' : '투표에 참여해 주세요',
+                createdAt: p.createdAt || new Date().toISOString(),
+                read: false
+              });
+            }
+          }
+          (Array.isArray(p.comments) ? p.comments : []).forEach(cm => {
+            if (!cm || !cm.id) return;
+            const cKey = `c:${p.id}:${cm.id}`;
+            if (!seenSet.has(cKey)) {
+              markNotifSeenId(cKey);
+              seenSet.add(cKey);
+              if (allowAlert && cm.authorId && cm.authorId !== myId) {
+                newAlerts.push({
+                  id: 'al_' + cKey + '_' + Date.now(),
+                  kind: 'comment',
+                  author: cm.authorName || getOwnerName(cm.authorId),
+                  title: p.question || '팀 투표 · 의견나눔',
+                  body: cm.text || '',
+                  createdAt: cm.createdAt || new Date().toISOString(),
+                  read: false
+                });
+              }
+            }
+          });
+        });
+
+        if (newAlerts.length > 0) {
+          notifState.items = [...newAlerts.reverse(), ...notifState.items].slice(0, 40);
+          saveNotifState();
+          renderNotifCenter();
+
+          const top = newAlerts[newAlerts.length - 1];
+          const labelMap = { notice: '새 공지', poll: '새 투표', topic: '새 의견나눔', comment: '새 댓글' };
+          const toastMsg = newAlerts.length === 1
+            ? `[${labelMap[top.kind]}] ${top.author}: ${top.kind === 'comment' ? top.body : top.title}`
+            : `새 팀 알림 ${newAlerts.length}건이 도착했습니다 (${top.author} 등)`;
+          showToast(toastMsg.length > 54 ? toastMsg.slice(0, 54) + '…' : toastMsg);
+
+          fireDesktopNotification(
+            `DV 광고 2팀 · ${labelMap[top.kind]} (${top.author})`,
+            top.kind === 'comment' ? `${top.title} — ${top.body}` : `${top.title}${top.body ? ' · ' + top.body : ''}`
+          );
+        } else {
+          saveNotifState();
+          renderNotifCenter();
+        }
+      }
+
+      loadNotifState();
 
       const localTombstones = {
         clients: new Set(),
@@ -5071,6 +5336,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           sbSyncState.lastBy = editorName;
 
           saveState(true);
+          processIncomingPostNotifications(state.monthlyReports?.__notices__, state.monthlyReports?.__polls__, true);
           renderAll();
           updateSupabaseUI();
 
@@ -7700,6 +7966,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           date: TODAY_STR,
           createdAt: new Date().toISOString()
         };
+        markNotifSeenId(`p:${poll.id}`); saveNotifState();
         setTeamPolls([poll, ...getTeamPolls()]);
       }
       function castPollVote(pollId, optionId) {
@@ -12220,6 +12487,71 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       renderAll();
       applyTheme(savedDark);
       initPWA();
+      renderNotifCenter();
+      document.getElementById('notifBellBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById('notifPopover');
+        if (!pop) return;
+        const willOpen = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden');
+        if (willOpen) renderNotifCenter();
+      });
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('notifBellWrap');
+        const pop = document.getElementById('notifPopover');
+        if (wrap && pop && !pop.classList.contains('hidden') && !wrap.contains(e.target)) {
+          pop.classList.add('hidden');
+        }
+      });
+      document.getElementById('notifMarkAllReadBtn')?.addEventListener('click', () => {
+        notifState.items.forEach(x => { x.read = true; });
+        saveNotifState();
+        renderNotifCenter();
+      });
+      document.getElementById('notifDesktopToggleBtn')?.addEventListener('click', async () => {
+        if (typeof Notification === 'undefined') {
+          showToast('이 브라우저는 데스크톱 알림을 지원하지 않습니다.', 'error');
+          return;
+        }
+        if (Notification.permission === 'denied') {
+          showToast('브라우저 주소창 왼쪽 설정에서 알림 권한을 허용해 주세요.', 'error');
+          return;
+        }
+        if (notifState.desktopEnabled && Notification.permission === 'granted') {
+          notifState.desktopEnabled = false;
+          saveNotifState();
+          renderNotifCenter();
+          showToast('PC 브라우저 푸시 알림을 껐습니다');
+          return;
+        }
+        try {
+          const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+          if (perm === 'granted') {
+            notifState.desktopEnabled = true;
+            saveNotifState();
+            renderNotifCenter();
+            showToast('PC 브라우저 푸시 알림이 켜졌습니다');
+            fireDesktopNotification('DV 광고 2팀 알림 켜짐', '새 공지·투표·의견나눔·댓글이 올라오면 바로 알려드립니다.');
+          } else {
+            showToast('알림 권한이 허용되지 않았습니다.', 'error');
+            renderNotifCenter();
+          }
+        } catch (e) {
+          showToast('알림 권한 요청 중 오류가 발생했습니다.', 'error');
+        }
+      });
+      document.getElementById('notifList')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-notif-id]');
+        if (!btn) return;
+        const nid = btn.dataset.notifId;
+        const target = notifState.items.find(x => x.id === nid);
+        if (target) target.read = true;
+        saveNotifState();
+        renderNotifCenter();
+        document.getElementById('notifPopover')?.classList.add('hidden');
+        switchNavTab('briefing');
+      });
+
       document.getElementById('appUpdateReloadBtn')?.addEventListener('click', () => {
         window.location.reload();
       });
