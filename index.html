@@ -2006,6 +2006,9 @@
                 <span id="cloudSyncDot" class="w-1.5 h-1.5 rounded-full bg-ink-400"></span>
                 <span id="cloudSyncText" class="hidden sm:inline">로컬 모드</span>
               </button>
+              <button type="button" id="cloudQuickPullBtn" title="클라우드 최신 데이터 즉시 불러오기" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-ink-50 hover:bg-ink-100 text-ink-500 hover:text-ink-900 border border-black/[0.05] transition cursor-pointer shrink-0">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -4779,6 +4782,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ clients: state.clients, members: state.members, admins: state.admins, monthlyReports: state.monthlyReports }));
         } catch (e) {}
         if (!skipCloud && sbClient && sbSyncState.status !== 'local') {
+          if (!sbInitialPullDone) {
+            sbPendingPushAfterPull = true;
+            return;
+          }
           scheduleSupabasePush();
         }
       }
@@ -4868,12 +4875,20 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
 
       const localTombstones = {
+        clients: new Set(),
         calNotes: new Set(),
         notices: new Set(),
         polls: new Set(),
         pollComments: new Set()
       };
       let sbRosterOverridePending = false;
+      let sbInitialPullDone = false;
+      let sbPendingPushAfterPull = false;
+      let sbPushInFlight = false;
+      let sbPushQueued = false;
+      let sbPollTimer = null;
+      let sbReconnectTimer = null;
+      let sbLastFreshCheckAt = 0;
 
       function mergeByIdPreservingRemote(remoteArr, localArr, deletedSet) {
         const rList = Array.isArray(remoteArr) ? remoteArr : [];
@@ -4957,60 +4972,105 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           return localClients;
         }
         const othersFromRemote = remoteClients.filter(c => c && c.ownerId !== myUserId).map(sanitizeClientRecord);
-        const mineFromLocal = localClients.filter(c => c && c.ownerId === myUserId);
-        return [...mineFromLocal, ...othersFromRemote];
+        const remoteMine = remoteClients.filter(c => c && c.ownerId === myUserId && !localTombstones.clients.has(c.id)).map(sanitizeClientRecord);
+        const localMine = localClients.filter(c => c && c.ownerId === myUserId && !localTombstones.clients.has(c.id));
+        const mineMap = new Map();
+        remoteMine.forEach(c => mineMap.set(c.id, c));
+        localMine.forEach(c => mineMap.set(c.id, c));
+        return [...Array.from(mineMap.values()), ...othersFromRemote];
       }
 
-      async function pushToSupabase(showNotification = false) {
+      async function pushToSupabase(showNotification = false, allowSeed = false) {
         const cfg = getSavedSupabaseConfig();
         if (!sbClient || !cfg) return;
+        if (!sbInitialPullDone && !allowSeed) {
+          sbPendingPushAfterPull = true;
+          await pullFromSupabase(false, false);
+          return;
+        }
+        if (sbPushInFlight) {
+          sbPushQueued = true;
+          return;
+        }
+        sbPushInFlight = true;
         sbSyncState.status = 'syncing';
         updateSupabaseUI();
 
-        // Atomic Fetch-Before-Push Smart Merge: prevent stale tabs from overwriting teammates' notes/clients/comments
-        let finalClients = state.clients;
-        let finalMonthlyReports = state.monthlyReports;
         try {
-          const { data: latest } = await sbClient
-            .from('dv_team_state')
-            .select('clients, monthly_reports')
-            .eq('team_id', cfg.teamId)
-            .maybeSingle();
-          if (latest) {
-            finalClients = mergeClientsForPush(latest.clients, state.clients, state.currentUser);
-            finalMonthlyReports = mergeMonthlyReportsForPush(latest.monthly_reports, state.monthlyReports, state.currentUser);
-            state.clients = finalClients;
-            state.monthlyReports = finalMonthlyReports;
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify({ clients: state.clients, members: state.members, admins: state.admins, monthlyReports: state.monthlyReports }));
-            } catch (e) {}
-          }
-        } catch (e) {}
-        sbRosterOverridePending = false;
+          // Strict Atomic Fetch-Before-Push Smart Merge:
+          // If pre-push cloud fetch fails, ABORT push so stale local state NEVER overwrites teammates' cloud data.
+          let finalClients = state.clients;
+          let finalMonthlyReports = state.monthlyReports;
+          let finalAdmins = state.admins;
+          let finalMembers = state.members;
 
-        const actor = `${getOwnerName(state.currentUser)}|${CLIENT_SESSION_ID}`;
-        const payload = {
-          team_id: cfg.teamId,
-          clients: finalClients,
-          admins: state.admins,
-          members: state.members,
-          monthly_reports: finalMonthlyReports,
-          updated_by: actor,
-          updated_at: new Date().toISOString()
-        };
-        const { error } = await sbClient.from('dv_team_state').upsert(payload, { onConflict: 'team_id' });
-        if (error) {
+          if (!allowSeed) {
+            const { data: latest, error: fetchErr } = await sbClient
+              .from('dv_team_state')
+              .select('clients, admins, members, monthly_reports, updated_at')
+              .eq('team_id', cfg.teamId)
+              .maybeSingle();
+            if (fetchErr) {
+              sbSyncState.status = 'error';
+              sbSyncState.error = fetchErr.message || '최신 데이터 확인 실패';
+              updateSupabaseUI();
+              showToast('클라우드 연결이 불안정해 저장을 보류했습니다. 잠시 후 자동 재시도합니다.', 'error');
+              return;
+            }
+            if (latest) {
+              finalClients = mergeClientsForPush(latest.clients, state.clients, state.currentUser);
+              finalMonthlyReports = mergeMonthlyReportsForPush(latest.monthly_reports, state.monthlyReports, state.currentUser);
+              if (!sbRosterOverridePending) {
+                if (latest.admins && typeof latest.admins === 'object') finalAdmins = { ...latest.admins, ...state.admins };
+                if (latest.members && typeof latest.members === 'object') finalMembers = { ...latest.members, ...state.members };
+              }
+              state.clients = finalClients;
+              state.monthlyReports = finalMonthlyReports;
+              state.admins = finalAdmins;
+              state.members = finalMembers;
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ clients: state.clients, members: state.members, admins: state.admins, monthlyReports: state.monthlyReports }));
+              } catch (e) {}
+            }
+          }
+          sbRosterOverridePending = false;
+
+          const actor = `${getOwnerName(state.currentUser)}|${CLIENT_SESSION_ID}`;
+          const payload = {
+            team_id: cfg.teamId,
+            clients: finalClients,
+            admins: finalAdmins,
+            members: finalMembers,
+            monthly_reports: finalMonthlyReports,
+            updated_by: actor,
+            updated_at: new Date().toISOString()
+          };
+          const { error } = await sbClient.from('dv_team_state').upsert(payload, { onConflict: 'team_id' });
+          if (error) {
+            sbSyncState.status = 'error';
+            sbSyncState.error = error.message;
+            updateSupabaseUI();
+            if (showNotification) showToast(`클라우드 저장 실패: ${error.message}`, 'error');
+          } else {
+            sbInitialPullDone = true;
+            sbSyncState.status = 'connected';
+            sbSyncState.lastSyncedAt = payload.updated_at;
+            sbSyncState.lastBy = getOwnerName(state.currentUser);
+            sbSyncState.error = '';
+            updateSupabaseUI();
+            if (showNotification) showToast('현재 데이터를 Supabase에 저장했습니다');
+          }
+        } catch (err) {
           sbSyncState.status = 'error';
-          sbSyncState.error = error.message;
+          sbSyncState.error = err?.message || '네트워크 오류';
           updateSupabaseUI();
-          if (showNotification) showToast(`클라우드 저장 실패: ${error.message}`, 'error');
-        } else {
-          sbSyncState.status = 'connected';
-          sbSyncState.lastSyncedAt = payload.updated_at;
-          sbSyncState.lastBy = getOwnerName(state.currentUser);
-          sbSyncState.error = '';
-          updateSupabaseUI();
-          if (showNotification) showToast('현재 데이터를 Supabase에 저장했습니다');
+          showToast('클라우드 저장 중 네트워크 오류가 발생했습니다.', 'error');
+        } finally {
+          sbPushInFlight = false;
+          if (sbPushQueued) {
+            sbPushQueued = false;
+            scheduleSupabasePush();
+          }
         }
       }
 
@@ -5019,9 +5079,42 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         sbPushTimer = setTimeout(() => { sbPushTimer = null; pushToSupabase(false); }, 350);
       }
 
+      async function checkCloudFreshness(forcePull = false) {
+        const cfg = getSavedSupabaseConfig();
+        if (!sbClient || !cfg || sbSyncState.status === 'local' || sbPushTimer || sbPushInFlight) return;
+        const now = Date.now();
+        if (!forcePull && now - sbLastFreshCheckAt < 8000) return;
+        sbLastFreshCheckAt = now;
+        try {
+          const { data, error } = await sbClient
+            .from('dv_team_state')
+            .select('updated_at, updated_by')
+            .eq('team_id', cfg.teamId)
+            .maybeSingle();
+          if (error) return;
+          if (!data) return;
+          const sess = data.updated_by ? String(data.updated_by).split('|')[1] : '';
+          if (forcePull || (data.updated_at && data.updated_at !== sbSyncState.lastSyncedAt && sess !== CLIENT_SESSION_ID)) {
+            await pullFromSupabase(false, false);
+          }
+        } catch (e) {}
+      }
+
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && sbClient && sbSyncState.status !== 'local' && !sbPushTimer) {
-          pullFromSupabase(false, false);
+        if (document.visibilityState === 'visible' && sbClient && sbSyncState.status !== 'local' && !sbPushTimer && !sbPushInFlight) {
+          checkCloudFreshness(true);
+        }
+      });
+      window.addEventListener('focus', () => {
+        if (sbClient && sbSyncState.status !== 'local' && !sbPushTimer && !sbPushInFlight) {
+          checkCloudFreshness(false);
+        }
+      });
+      window.addEventListener('online', () => {
+        const cfg = getSavedSupabaseConfig();
+        if (cfg && sbSyncState.status !== 'local') {
+          if (!sbClient || sbSyncState.status === 'error') connectSupabase(cfg, false);
+          else checkCloudFreshness(true);
         }
       });
 
@@ -5030,30 +5123,50 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         if (!sbClient || !cfg) return;
         sbSyncState.status = 'syncing';
         updateSupabaseUI();
-        const { data, error } = await sbClient.from('dv_team_state').select('*').eq('team_id', cfg.teamId).maybeSingle();
-        if (error) {
+        try {
+          const { data, error } = await sbClient.from('dv_team_state').select('*').eq('team_id', cfg.teamId).maybeSingle();
+          if (error) {
+            sbSyncState.status = 'error';
+            sbSyncState.error = error.message;
+            updateSupabaseUI();
+            if (showNotification) showToast(`불러오기 실패: ${error.message}`, 'error');
+            return;
+          }
+          if (data) {
+            sbInitialPullDone = true;
+            sbSyncState.status = 'connected';
+            sbSyncState.error = '';
+            applyCloudRow(data, false);
+            if (showNotification) showToast('Supabase 최신 데이터를 불러왔습니다');
+            if (sbPendingPushAfterPull) {
+              sbPendingPushAfterPull = false;
+              scheduleSupabasePush();
+            }
+          } else if (seedIfEmpty) {
+            sbInitialPullDone = true;
+            await pushToSupabase(false, true);
+            if (showNotification) showToast('초기 데이터를 Supabase에 등록하고 연결했습니다');
+          } else {
+            sbInitialPullDone = true;
+            sbSyncState.status = 'connected';
+            updateSupabaseUI();
+            if (showNotification) showToast('클라우드에 저장된 데이터가 아직 없습니다');
+          }
+        } catch (err) {
           sbSyncState.status = 'error';
-          sbSyncState.error = error.message;
+          sbSyncState.error = err?.message || '불러오기 네트워크 오류';
           updateSupabaseUI();
-          if (showNotification) showToast(`불러오기 실패: ${error.message}`, 'error');
-          return;
-        }
-        if (data) {
-          sbSyncState.status = 'connected';
-          sbSyncState.error = '';
-          applyCloudRow(data, false);
-          if (showNotification) showToast('Supabase 최신 데이터를 불러왔습니다');
-        } else if (seedIfEmpty) {
-          await pushToSupabase(false);
-          if (showNotification) showToast('초기 데이터를 Supabase에 등록하고 연결했습니다');
-        } else {
-          sbSyncState.status = 'connected';
-          updateSupabaseUI();
-          if (showNotification) showToast('클라우드에 저장된 데이터가 아직 없습니다');
+          if (showNotification) showToast('클라우드 불러오기 중 오류가 발생했습니다', 'error');
         }
       }
 
       function disconnectSupabase(clearSaved = true) {
+        clearInterval(sbPollTimer);
+        sbPollTimer = null;
+        clearTimeout(sbReconnectTimer);
+        sbReconnectTimer = null;
+        sbInitialPullDone = false;
+        sbPendingPushAfterPull = false;
         if (sbChannel && sbClient) {
           try { sbClient.removeChannel(sbChannel); } catch (e) {}
         }
@@ -5076,7 +5189,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         try {
           sbClient = window.supabase.createClient(cfg.url, cfg.key);
           await pullFromSupabase(true, showNotification);
-          if (sbSyncState.status === 'error') return;
+          if (sbSyncState.status === 'error') {
+            sbReconnectTimer = setTimeout(() => connectSupabase(cfg, false), 15000);
+            return;
+          }
 
           sbChannel = sbClient
             .channel('dv_team_state_' + cfg.teamId)
@@ -5085,9 +5201,22 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               if (!row) return;
               const sess = row.updated_by ? String(row.updated_by).split('|')[1] : '';
               if (sess && sess === CLIENT_SESSION_ID) return;
+              if (sbPushInFlight || sbPushTimer) return;
               applyCloudRow(row, true);
             })
-            .subscribe();
+            .subscribe(status => {
+              if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                clearTimeout(sbReconnectTimer);
+                sbReconnectTimer = setTimeout(() => {
+                  if (sbClient && sbSyncState.status !== 'local') checkCloudFreshness(true);
+                }, 5000);
+              }
+            });
+
+          // 30s lightweight background freshness check (guards against overnight PC sleep / dropped WebSockets)
+          sbPollTimer = setInterval(() => {
+            if (document.visibilityState === 'visible') checkCloudFreshness(false);
+          }, 30000);
         } catch (err) {
           sbSyncState = { status: 'error', lastSyncedAt: null, lastBy: '', error: err.message || '연결 중 오류 발생' };
           updateSupabaseUI();
@@ -5219,6 +5348,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
       function sumSpend(list) {
         return list.reduce((acc, c) => acc + (Number(c.monthlySpend) || 0), 0);
+      }
+      function sumSpendForMonth(list, monthKey) {
+        const mKey = normalizeSpendMonthKey(monthKey || '');
+        if (!mKey) return sumSpend(list);
+        return (list || []).reduce((acc, c) => acc + (getClientSpendHistory(c)[mKey] || 0), 0);
       }
       function getLatestCalendarPrevMonth() {
         const d = new Date();
@@ -5663,11 +5797,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         document.getElementById('kpiOverdue').textContent = overdue;
         document.getElementById('kpiLongOverdue').textContent = longOverdue > 0 ? `장기(7일+) ${longOverdue}건` : '장기 미보고 없음';
 
-        const totalSpend = sumSpend(scoped);
-        const totalPrevSpend = scoped.reduce((acc, c) => acc + (Number(c.prevMonthlySpend) || 0), 0);
         const mLabel = getSpendMonthLabel(scoped);
-        const spendCount = scoped.filter(c => Number(c.monthlySpend) > 0).length;
-        document.getElementById('kpiSpendTitle').textContent = `${mLabel} 광고비`;
+        const totalSpend = sumSpendForMonth(scoped, mLabel);
+        const totalPrevSpend = sumSpendForMonth(scoped, getPrevSpendMonthKey(mLabel));
+        const spendCount = scoped.filter(c => (getClientSpendHistory(c)[mLabel] || 0) > 0).length;
+        document.getElementById('kpiSpendTitle').textContent = `진행중 ${mLabel} 광고비`;
         document.getElementById('kpiSpend').textContent = totalSpend > 0 ? formatSpendCompact(totalSpend) : '0원';
         let spendSub = `${spendCount}곳 합산`;
         if (totalPrevSpend > 0 && totalSpend > 0) {
@@ -5985,13 +6119,13 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         document.getElementById('mKpiDrafting').textContent = draftingCnt;
         document.getElementById('mKpiNone').textContent = noneCnt;
 
-        const mTotalSpend = sumSpend(scoped);
-        const mSentSpend = sumSpend(scoped.filter(c => getMonthlyEntry(ym, c.id).status === 'sent'));
         const mLabel = getSpendMonthLabel(scoped);
+        const mTotalSpend = sumSpendForMonth(scoped, mLabel);
+        const mSentSpend = sumSpendForMonth(scoped.filter(c => getMonthlyEntry(ym, c.id).status === 'sent'), mLabel);
         const sentSpendPct = mTotalSpend > 0 ? Math.round((mSentSpend / mTotalSpend) * 100) : 0;
-        document.getElementById('mKpiSpendTitle').textContent = `${mLabel} 광고비`;
+        document.getElementById('mKpiSpendTitle').textContent = `전송 대상 ${mLabel} 광고비`;
         document.getElementById('mKpiSpend').textContent = mTotalSpend > 0 ? formatSpendCompact(mTotalSpend) : '0원';
-        document.getElementById('mKpiSpendSub').textContent = mTotalSpend > 0 ? `전송 완료 비중 ${sentSpendPct}%` : '전송 대상 합산';
+        document.getElementById('mKpiSpendSub').textContent = mTotalSpend > 0 ? `진행 ${scoped.length}곳 · 완료 비중 ${sentSpendPct}%` : '전송 대상 합산';
 
         // Filter list
         let list = [...scoped];
@@ -7018,8 +7152,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           scCl.textContent = `진행 ${activeClients.length}곳${inactiveCnt > 0 ? ` · 중지/이관 ${inactiveCnt}` : ''}`;
         }
 
-        const totSpend = sumSpend(scoped);
         const spMonth = getSpendMonthLabel(scoped);
+        const totSpend = sumSpendForMonth(scoped, spMonth);
         const scSp = document.getElementById('scMetricSpend');
         if (scSp) {
           scSp.textContent = `${spMonth} ${totSpend > 0 ? formatSpendCompact(totSpend) : '0원'}`;
@@ -8008,8 +8142,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           return a.name.localeCompare(b.name, 'ko');
         });
 
-        const listSpend = sumSpend(list);
         const listSpendMonth = getSpendMonthLabel(list);
+        const listSpend = sumSpendForMonth(list, listSpendMonth);
         document.getElementById('cmListCount').textContent = `${list.length}곳`;
         document.getElementById('cmListSpendSum').textContent = `${listSpendMonth} 광고비 ${listSpend > 0 ? formatSpendCompact(listSpend) : '0원'}`;
         const cmVisibleSel = list.filter(c => state.selectedClientIds.has(c.id)).length;
@@ -9599,6 +9733,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           const targets = state.clients.filter(x => delSet.has(x.id) && canModifyClient(x));
           if (targets.length === 0) { pendingDeleteClientIds = []; closeModal('confirmDeleteModal'); return; }
           const validDelSet = new Set(targets.map(x => x.id));
+          validDelSet.forEach(id => localTombstones.clients.add(id));
           state.clients = state.clients.filter(x => !validDelSet.has(x.id));
           if (validDelSet.has(state.cmSelectedId)) state.cmSelectedId = null;
           if (validDelSet.has(state.activeDetailId)) state.activeDetailId = null;
@@ -9906,9 +10041,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         });
 
         // Monthly Report Tab Events
-        document.getElementById('monthlyPrevBtn').addEventListener('click', () => { state.selectedMonth = shiftMonth(state.selectedMonth, -1); renderMonthlyTab(); });
-        document.getElementById('monthlyNextBtn').addEventListener('click', () => { state.selectedMonth = shiftMonth(state.selectedMonth, 1); renderMonthlyTab(); });
-        document.getElementById('monthlyTodayBtn').addEventListener('click', () => { state.selectedMonth = TODAY_STR.slice(0, 7); renderMonthlyTab(); });
+        document.getElementById('monthlyPrevBtn').addEventListener('click', () => { state.selectedMonth = shiftMonth(state.selectedMonth, -1); renderMonthlyTab(); renderBriefingPortalExtras(); });
+        document.getElementById('monthlyNextBtn').addEventListener('click', () => { state.selectedMonth = shiftMonth(state.selectedMonth, 1); renderMonthlyTab(); renderBriefingPortalExtras(); });
+        document.getElementById('monthlyTodayBtn').addEventListener('click', () => { state.selectedMonth = TODAY_STR.slice(0, 7); renderMonthlyTab(); renderBriefingPortalExtras(); });
         document.getElementById('copyMonthlyUnsentBtn').addEventListener('click', () => copyText(buildMonthlyUnsentMessage(), `${formatMonthLabel(state.selectedMonth)} 미전송 요약 복사됨`));
         document.getElementById('monthlySearchInput').addEventListener('input', e => { state.monthlySearchQuery = e.target.value; renderMonthlyTab(); });
         document.getElementById('monthlySortSelect').addEventListener('change', e => { state.monthlySortBy = e.target.value; renderMonthlyTab(); });
@@ -10017,6 +10152,17 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         document.getElementById('copyTeamAlertBtn').addEventListener('click', () => copyText(buildOverdueSummaryMessage(), '지연 요약 복사됨'));
         document.getElementById('copyLiveAlertBtn').addEventListener('click', () => copyText(buildOverdueSummaryMessage(), '알림 메시지 복사됨'));
         document.getElementById('copyAppsScriptBtn').addEventListener('click', () => copyText(document.getElementById('appsScriptCode').textContent, 'Apps Script 복사됨'));
+
+        // Header quick cloud refresh button -> immediately pull latest from Supabase
+        document.getElementById('cloudQuickPullBtn')?.addEventListener('click', async () => {
+          const cfg = getSavedSupabaseConfig();
+          if (!cfg) { showToast('Supabase 연결 설정이 없습니다.', 'error'); return; }
+          if (!sbClient || sbSyncState.status === 'error') {
+            await connectSupabase(cfg, true);
+          } else {
+            await pullFromSupabase(false, true);
+          }
+        });
 
         // Header cloud sync pill -> jump straight to Supabase panel
         document.getElementById('cloudSyncPill').addEventListener('click', () => {
