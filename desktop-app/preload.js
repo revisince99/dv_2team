@@ -2,8 +2,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('dvDesktop', {
   isDesktopApp: true,
+  hasCustomTitleBar: true,
   notify: (payload) => ipcRenderer.send('dv:notify', payload),
   setUnread: (count) => ipcRenderer.send('dv:set-unread', count),
+  setTheme: (isDark) => ipcRenderer.send('dv:set-theme', Boolean(isDark)),
+  reloadApp: () => ipcRenderer.send('dv:reload-app'),
   onNavigate: (cb) => {
     ipcRenderer.removeAllListeners('dv:navigate');
     ipcRenderer.on('dv:navigate', (_e, payload) => cb(payload));

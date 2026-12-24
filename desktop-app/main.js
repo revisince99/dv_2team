@@ -47,7 +47,13 @@ function createMainWindow() {
     title: APP_TITLE,
     icon: getIconPath(),
     autoHideMenuBar: true,
-    backgroundColor: '#F5F5F7',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: {
+      color: '#F4F6F9',
+      symbolColor: '#374151',
+      height: 36
+    },
+    backgroundColor: '#F4F6F9',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -206,6 +212,27 @@ app.whenReady().then(() => {
   ipcMain.on('dv:set-unread', (_e, count) => {
     unreadCount = Number(count) || 0;
     updateTrayMenu();
+  });
+
+  ipcMain.on('dv:set-theme', (_e, isDark) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    try {
+      const dark = Boolean(isDark);
+      mainWindow.setBackgroundColor(dark ? '#0F1117' : '#F4F6F9');
+      if (typeof mainWindow.setTitleBarOverlay === 'function') {
+        mainWindow.setTitleBarOverlay({
+          color: dark ? '#0F1117' : '#F4F6F9',
+          symbolColor: dark ? '#CBD5E1' : '#374151',
+          height: 36
+        });
+      }
+    } catch (err) {}
+  });
+
+  ipcMain.on('dv:reload-app', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.loadURL(`${DASHBOARD_URL}?_desktop=1&_t=${Date.now()}`);
+    }
   });
 
   ipcMain.on('dv:popup-click', (_e, payload) => {
