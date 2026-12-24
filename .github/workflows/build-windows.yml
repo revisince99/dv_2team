@@ -1,0 +1,36 @@
+name: Build DV Ad Team 2 Windows App (.exe)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'desktop-app/**'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: desktop-app
+        run: npm install
+
+      - name: Build Windows Installer & Portable EXE
+        working-directory: desktop-app
+        run: npm run build
+
+      - name: Upload Windows EXE Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DV_Ad_Team2_Windows_EXE
+          path: |
+            desktop-app/dist/DV광고2팀_설치.exe
+            desktop-app/dist/DV광고2팀_무설치.exe
