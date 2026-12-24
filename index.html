@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-24-v4" />
+  <meta name="app-build-version" content="2026-12-24-v5" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1956,14 +1956,23 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Auto-Update Notification Banner (triggers when newer version is deployed to GitHub Pages or detected via Supabase) -->
-  <div id="appUpdateBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[75] max-w-[92vw] sm:max-w-lg">
-    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-ink-900 text-white shadow-2xl border border-white/15 text-xs">
-      <span class="w-2 h-2 rounded-full bg-dv-500 animate-pulse shrink-0"></span>
-      <span id="appUpdateBannerText" class="font-medium truncate">새 버전이 업데이트되었습니다. 최신 동기화를 위해 새로고침해 주세요.</span>
-      <button type="button" id="appUpdateReloadBtn" class="px-3 py-1 rounded-full bg-dv-500 hover:bg-dv-600 text-white text-[11px] font-bold whitespace-nowrap transition cursor-pointer shrink-0">지금 새로고침</button>
-      <button type="button" id="appUpdateDismissBtn" title="닫기" class="text-white/60 hover:text-white transition cursor-pointer shrink-0 leading-none px-1">&times;</button>
+  <div id="appUpdateBanner" class="hidden fixed top-3.5 left-1/2 -translate-x-1/2 z-[75] w-[92vw] max-w-md">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-ink-900/95 backdrop-blur-md text-white shadow-2xl border border-dv-500/40 ring-1 ring-white/10">
+      <div class="w-8 h-8 rounded-xl bg-dv-500/20 text-dv-500 flex items-center justify-center shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-dv-500 animate-ping absolute opacity-60"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-dv-500 relative"></span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-[12px] font-bold leading-tight">새 버전이 배포되었습니다</div>
+        <div id="appUpdateBannerText" class="text-[11px] text-white/75 truncate mt-0.5">최신 기능과 안정화 반영을 위해 새로고침해 주세요.</div>
+      </div>
+      <button type="button" id="appUpdateReloadBtn" class="px-3.5 py-1.5 rounded-xl bg-dv-500 hover:bg-dv-600 text-white text-[11px] font-bold whitespace-nowrap transition cursor-pointer shrink-0 shadow-sm">지금 새로고침</button>
+      <button type="button" id="appUpdateDismissBtn" title="닫기" class="text-white/50 hover:text-white transition cursor-pointer shrink-0 leading-none p-1">&times;</button>
     </div>
   </div>
+
+  <!-- Premium In-App Rich Notification Card Stack (Bottom-Right) -->
+  <div id="liveNotifCardStack" class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-[72] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-[350px] pointer-events-none"></div>
 
   <!-- ==================== APPLE / INSTAGRAM LOGIN OVERLAY ==================== -->
   <div id="loginScreen" class="fixed inset-0 z-50 login-backdrop flex items-center justify-center p-4">
@@ -2131,20 +2140,35 @@
               <i data-lucide="bell" class="w-4 h-4"></i>
               <span id="notifUnreadBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-apple-red text-white text-[9.5px] font-bold flex items-center justify-center tabular-nums leading-none shadow-xs">0</span>
             </button>
-            <div id="notifPopover" class="hidden absolute right-0 top-full mt-2 w-[310px] sm:w-[356px] surface-card rounded-2xl shadow-2xl border border-black/[0.08] z-[70] overflow-hidden">
+            <div id="notifPopover" class="hidden absolute right-0 top-full mt-2 w-[320px] sm:w-[376px] surface-card rounded-2xl shadow-2xl border border-black/[0.08] z-[70] overflow-hidden">
               <div class="px-4 py-3 border-b border-black/[0.06] flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-bold text-ink-900">팀 알림</span>
-                  <span id="notifPopCount" class="text-[10.5px] font-semibold text-ink-400 tabular-nums"></span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[13px] font-extrabold text-ink-900">팀 알림</span>
+                  <span id="notifPopCount" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-ink-100 text-ink-500 tabular-nums"></span>
                 </div>
-                <button type="button" id="notifMarkAllReadBtn" class="text-[11px] font-semibold text-dv-600 hover:underline cursor-pointer">모두 읽음</button>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" id="notifMarkAllReadBtn" class="text-[11px] font-semibold text-dv-600 hover:underline cursor-pointer">모두 읽음</button>
+                  <button type="button" id="notifClearAllBtn" class="text-[11px] font-medium text-ink-400 hover:text-ink-700 cursor-pointer">비우기</button>
+                </div>
               </div>
-              <div class="px-4 py-2.5 bg-ink-50/70 border-b border-black/[0.05] flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-[11.5px] font-semibold text-ink-900">PC 브라우저 푸시 알림</div>
-                  <div id="notifDesktopHint" class="text-[10px] text-ink-400 truncate">다른 창 작업 중에도 공지·댓글 알림 표시</div>
+              <div class="px-3.5 py-2.5 bg-ink-50/70 border-b border-black/[0.05] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[11.5px] font-semibold text-ink-900">PC 푸시 · 알림음 설정</div>
+                    <div id="notifDesktopHint" class="text-[10px] text-ink-400 truncate">공지·투표·댓글·업데이트 시 즉시 알림</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" id="notifDesktopToggleBtn" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-200 text-ink-700 hover:opacity-85 transition cursor-pointer">PC 꺼짐</button>
+                    <button type="button" id="notifSoundToggleBtn" title="알림음 켜기/끄기" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-emerald-500 text-white hover:opacity-85 transition cursor-pointer">소리 ON</button>
+                    <button type="button" id="notifTestBtn" title="알림 미리보기" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-white text-ink-600 border border-black/[0.08] hover:bg-ink-100 transition cursor-pointer">테스트</button>
+                  </div>
                 </div>
-                <button type="button" id="notifDesktopToggleBtn" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-200 text-ink-700 hover:opacity-85 transition cursor-pointer shrink-0">꺼짐</button>
+                <div id="notifFilterTabs" class="flex items-center gap-1 text-[10.5px] font-semibold">
+                  <button type="button" data-notif-filter="all" class="notif-flt-pill px-2.5 py-0.5 rounded-full bg-ink-900 text-white cursor-pointer transition">전체</button>
+                  <button type="button" data-notif-filter="unread" class="notif-flt-pill px-2.5 py-0.5 rounded-full bg-white text-ink-600 border border-black/[0.06] cursor-pointer transition">미확인</button>
+                  <button type="button" data-notif-filter="posts" class="notif-flt-pill px-2.5 py-0.5 rounded-full bg-white text-ink-600 border border-black/[0.06] cursor-pointer transition">공지·투표</button>
+                  <button type="button" data-notif-filter="comment" class="notif-flt-pill px-2.5 py-0.5 rounded-full bg-white text-ink-600 border border-black/[0.06] cursor-pointer transition">댓글</button>
+                </div>
               </div>
               <div id="notifList" class="max-h-[340px] overflow-y-auto divide-y divide-black/[0.05]"></div>
             </div>
@@ -4913,9 +4937,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         }
       }
 
-      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v4';
+      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v5';
       let appUpdateBannerDismissed = false;
       let lastVersionCheckAt = 0;
+      let notifiedUpdateVersion = '';
+      const BASE_DOC_TITLE = document.title;
 
       function isNewerAppVersion(remoteVer, localVer) {
         const r = String(remoteVer || '').trim();
@@ -4924,38 +4950,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         return r > l;
       }
 
-      function showAppUpdateBanner(newVer) {
-        if (appUpdateBannerDismissed) return;
-        const el = document.getElementById('appUpdateBanner');
-        const txt = document.getElementById('appUpdateBannerText');
-        if (!el) return;
-        if (txt && newVer) {
-          txt.textContent = `새 버전(${newVer})이 업데이트되었습니다. 새로고침해 주세요.`;
-        }
-        el.classList.remove('hidden');
-      }
-
-      async function checkDeployedAppVersion(force = false) {
-        if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-        const now = Date.now();
-        if (!force && now - lastVersionCheckAt < 30000) return;
-        lastVersionCheckAt = now;
-        try {
-          const basePath = location.pathname || '/';
-          const res = await fetch(`${basePath}?_ver=${now}`, { cache: 'no-store' });
-          if (!res.ok) return;
-          const html = await res.text();
-          const m = html.match(/<meta\s+name=["']app-build-version["']\s+content=["']([^"']+)["']/i);
-          if (m && m[1] && m[1] !== APP_BUILD_VERSION) {
-            showAppUpdateBanner(m[1]);
-          }
-        } catch (e) {}
-      }
-
-
-      // ==================== TEAM POST & COMMENT NOTIFICATION ENGINE ====================
+      // ==================== PREMIUM TEAM NOTIFICATION & UPDATE ALERT ENGINE ====================
       const NOTIF_STORAGE_KEY = 'dv_ad_team2_notif_state_v1';
-      let notifState = { initialized: false, seenIds: [], items: [], desktopEnabled: false };
+      let notifFilterMode = 'all';
+      let notifState = { initialized: false, seenIds: [], items: [], desktopEnabled: false, soundEnabled: true };
 
       function loadNotifState() {
         try {
@@ -4967,7 +4965,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 initialized: !!p.initialized,
                 seenIds: Array.isArray(p.seenIds) ? p.seenIds.slice(-600) : [],
                 items: Array.isArray(p.items) ? p.items.slice(0, 40) : [],
-                desktopEnabled: !!p.desktopEnabled
+                desktopEnabled: !!p.desktopEnabled,
+                soundEnabled: p.soundEnabled !== false
               };
             }
           }
@@ -4984,21 +4983,161 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
       function markNotifSeenId(key) {
         if (!key) return;
-        if (!notifState.seenIds.includes(key)) {
-          notifState.seenIds.push(key);
-        }
+        if (!notifState.seenIds.includes(key)) notifState.seenIds.push(key);
       }
 
-      function fireDesktopNotification(title, body, targetTab = 'briefing') {
+      function playNotifChime(kind = 'default') {
+        if (!notifState.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const notes = kind === 'update' ? [659.25, 880, 1046.5] : [783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.085);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.085);
+            gain.gain.exponentialRampToValueAtTime(0.065, now + idx * 0.085 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.085);
+            osc.stop(now + idx * 0.085 + 0.17);
+          });
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 600);
+        } catch (e) {}
+      }
+
+      function fireDesktopNotification(title, body, options = {}) {
         if (!notifState.desktopEnabled) return;
         if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
         try {
-          const n = new Notification(title, { body, silent: false });
+          const iconHref = document.getElementById('faviconIcon')?.href || undefined;
+          const n = new Notification(title, {
+            body,
+            icon: iconHref,
+            badge: iconHref,
+            tag: options.tag || undefined,
+            silent: false
+          });
           n.onclick = () => {
             try { window.focus(); } catch (e) {}
-            switchNavTab(targetTab);
+            if (options.onClick) options.onClick();
+            else switchNavTab(options.targetTab || 'briefing');
             n.close();
           };
+        } catch (e) {}
+      }
+
+      function showLiveNotifCard({ kind = 'notice', author = '팀원', title = '', body = '', actionLabel = '바로 보기', onAction = null }) {
+        const stack = document.getElementById('liveNotifCardStack');
+        if (!stack) return;
+        const metaMap = {
+          notice: { label: '새 공지', bar: 'bg-dv-500', pill: 'bg-dv-50 text-dv-600' },
+          poll: { label: '새 투표', bar: 'bg-violet-500', pill: 'bg-violet-50 text-violet-700' },
+          topic: { label: '새 의견나눔', bar: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700' },
+          comment: { label: '새 댓글', bar: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700' },
+          update: { label: '버전 업데이트', bar: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700' }
+        };
+        const m = metaMap[kind] || metaMap.notice;
+        const card = document.createElement('div');
+        card.className = 'pointer-events-auto surface-card rounded-2xl shadow-2xl border border-black/[0.08] overflow-hidden flex items-stretch transition-all duration-300 translate-y-2 opacity-0';
+        card.innerHTML = `
+          <div class="w-1.5 shrink-0 ${m.bar}"></div>
+          <div class="p-3.5 flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${m.pill}">${m.label}</span>
+                <span class="text-[11px] font-bold text-ink-700 truncate">${escapeHtml(author)}</span>
+              </div>
+              <button type="button" data-close-live-card="1" class="text-ink-400 hover:text-ink-800 text-sm leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+            <div class="text-[12.5px] font-bold text-ink-900 mt-1.5 line-clamp-1">${escapeHtml(title)}</div>
+            ${body ? `<div class="text-[11px] text-ink-500 mt-0.5 line-clamp-2 leading-relaxed">${escapeHtml(body)}</div>` : ''}
+            <div class="mt-2.5 flex justify-end">
+              <button type="button" data-act-live-card="1" class="px-3 py-1 rounded-full bg-ink-900 hover:bg-black text-white text-[10.5px] font-bold transition cursor-pointer">${escapeHtml(actionLabel)}</button>
+            </div>
+          </div>`;
+        stack.prepend(card);
+        while (stack.children.length > 3) stack.lastElementChild.remove();
+        requestAnimationFrame(() => {
+          card.classList.remove('translate-y-2', 'opacity-0');
+        });
+        const dismiss = () => {
+          card.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => card.remove(), 260);
+        };
+        const timer = setTimeout(dismiss, kind === 'update' ? 12000 : 7500);
+        card.querySelector('[data-close-live-card]')?.addEventListener('click', () => { clearTimeout(timer); dismiss(); });
+        card.querySelector('[data-act-live-card]')?.addEventListener('click', () => {
+          clearTimeout(timer);
+          dismiss();
+          if (onAction) onAction();
+          else switchNavTab('briefing');
+        });
+      }
+
+      function showAppUpdateBanner(newVer) {
+        const verLabel = String(newVer || '최신').trim();
+        if (!appUpdateBannerDismissed) {
+          const el = document.getElementById('appUpdateBanner');
+          const txt = document.getElementById('appUpdateBannerText');
+          if (el) {
+            if (txt) txt.textContent = `새 버전(${verLabel})이 배포되었습니다. 지금 새로고침해 주세요.`;
+            el.classList.remove('hidden');
+          }
+        }
+        // Trigger full notification (Bell + Rich Card + PC Push + Chime) once per detected version
+        if (verLabel && notifiedUpdateVersion !== verLabel) {
+          notifiedUpdateVersion = verLabel;
+          const upId = `upd_${verLabel}`;
+          if (!notifState.items.some(x => x.id === upId)) {
+            notifState.items = [{
+              id: upId,
+              kind: 'update',
+              author: '시스템 업데이트',
+              title: `새 버전(${verLabel})이 배포되었습니다`,
+              body: '클릭하면 최신 버전으로 바로 새로고침됩니다.',
+              createdAt: new Date().toISOString(),
+              read: false
+            }, ...notifState.items].slice(0, 40);
+            saveNotifState();
+            renderNotifCenter();
+          }
+          playNotifChime('update');
+          showLiveNotifCard({
+            kind: 'update',
+            author: 'GitHub 업데이트',
+            title: `새 버전(${verLabel})이 배포되었습니다`,
+            body: '최신 기능과 동기화 안정화가 반영되었습니다. 새로고침해 주세요.',
+            actionLabel: '지금 새로고침',
+            onAction: () => window.location.reload()
+          });
+          fireDesktopNotification(
+            `✨ DV 광고 2팀 새 버전 (${verLabel})`,
+            '대시보드가 업데이트되었습니다. 클릭하면 바로 새로고침됩니다.',
+            { tag: 'dv_app_update_' + verLabel, onClick: () => window.location.reload() }
+          );
+        }
+      }
+
+      async function checkDeployedAppVersion(force = false) {
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+        const now = Date.now();
+        if (!force && now - lastVersionCheckAt < 25000) return;
+        lastVersionCheckAt = now;
+        try {
+          const basePath = location.pathname || '/';
+          const res = await fetch(`${basePath}?_ver=${now}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const html = await res.text();
+          const m = html.match(/<meta\s+name=["']app-build-version["']\s+content=["']([^"']+)["']/i);
+          if (m && m[1] && m[1] !== APP_BUILD_VERSION) {
+            showAppUpdateBanner(m[1]);
+          }
         } catch (e) {}
       }
 
@@ -5026,49 +5165,73 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           brDot.classList.toggle('hidden', unread === 0);
         }
         if (popCnt) {
-          popCnt.textContent = unread > 0 ? `미확인 ${unread}건` : '모두 확인됨';
+          popCnt.textContent = unread > 0 ? `미확인 ${unread}` : '모두 확인';
+          popCnt.className = unread > 0
+            ? 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-apple-red tabular-nums'
+            : 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-ink-100 text-ink-500 tabular-nums';
         }
+        document.title = unread > 0 ? `(${unread}) ${BASE_DOC_TITLE}` : BASE_DOC_TITLE;
 
         const toggleBtn = document.getElementById('notifDesktopToggleBtn');
+        const soundBtn = document.getElementById('notifSoundToggleBtn');
         const hintEl = document.getElementById('notifDesktopHint');
         if (toggleBtn) {
           const supported = typeof Notification !== 'undefined';
           const perm = supported ? Notification.permission : 'denied';
           const active = supported && perm === 'granted' && notifState.desktopEnabled;
           if (!supported) {
-            toggleBtn.textContent = '미지원';
+            toggleBtn.textContent = 'PC 미지원';
             toggleBtn.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-100 text-ink-400 cursor-not-allowed shrink-0';
           } else if (perm === 'denied') {
-            toggleBtn.textContent = '차단됨';
+            toggleBtn.textContent = 'PC 차단됨';
             toggleBtn.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-rose-50 text-apple-red cursor-pointer shrink-0';
-            if (hintEl) hintEl.textContent = '브라우저 주소창 왼쪽 자물쇠에서 알림 허용 필요';
+            if (hintEl) hintEl.textContent = '주소창 왼쪽 자물쇠에서 알림 허용 필요';
           } else if (active) {
-            toggleBtn.textContent = '켜짐';
+            toggleBtn.textContent = 'PC 켜짐';
             toggleBtn.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-emerald-500 text-white hover:bg-emerald-600 transition cursor-pointer shrink-0';
-            if (hintEl) hintEl.textContent = '새 공지·투표·댓글 시 PC 알림이 즉시 뜹니다';
+            if (hintEl) hintEl.textContent = '공지·투표·댓글·업데이트 시 PC 알림 발송';
           } else {
-            toggleBtn.textContent = '꺼짐';
+            toggleBtn.textContent = 'PC 꺼짐';
             toggleBtn.className = 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-200 text-ink-700 hover:bg-ink-300 transition cursor-pointer shrink-0';
-            if (hintEl) hintEl.textContent = '다른 창 작업 중에도 공지·댓글 알림 표시';
+            if (hintEl) hintEl.textContent = '다른 창 작업 중에도 즉시 알림 받기';
           }
         }
+        if (soundBtn) {
+          soundBtn.textContent = notifState.soundEnabled ? '소리 ON' : '소리 OFF';
+          soundBtn.className = notifState.soundEnabled
+            ? 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-900 text-white hover:opacity-85 transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-200 text-ink-500 hover:opacity-85 transition cursor-pointer';
+        }
+        document.querySelectorAll('.notif-flt-pill').forEach(b => {
+          const on = b.dataset.notifFilter === notifFilterMode;
+          b.className = on
+            ? 'notif-flt-pill px-2.5 py-0.5 rounded-full bg-ink-900 text-white cursor-pointer transition'
+            : 'notif-flt-pill px-2.5 py-0.5 rounded-full bg-white text-ink-600 border border-black/[0.06] hover:bg-ink-100 cursor-pointer transition';
+        });
 
         const listEl = document.getElementById('notifList');
         if (!listEl) return;
-        if (notifState.items.length === 0) {
-          listEl.innerHTML = `<div class="py-10 text-center text-xs text-ink-400">아직 도착한 새 알림이 없습니다.</div>`;
+        const filtered = notifState.items.filter(item => {
+          if (notifFilterMode === 'unread') return !item.read;
+          if (notifFilterMode === 'posts') return item.kind === 'notice' || item.kind === 'poll' || item.kind === 'topic' || item.kind === 'update';
+          if (notifFilterMode === 'comment') return item.kind === 'comment';
+          return true;
+        });
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="py-10 text-center text-xs text-ink-400">표시할 알림이 없습니다.</div>`;
           return;
         }
         const badgeStyle = {
           notice: { label: '공지', cls: 'bg-dv-50 text-dv-600' },
           poll: { label: '투표', cls: 'bg-violet-50 text-violet-700' },
           topic: { label: '의견나눔', cls: 'bg-sky-50 text-sky-700' },
-          comment: { label: '댓글', cls: 'bg-emerald-50 text-emerald-700' }
+          comment: { label: '댓글', cls: 'bg-emerald-50 text-emerald-700' },
+          update: { label: '업데이트', cls: 'bg-amber-50 text-amber-700' }
         };
-        listEl.innerHTML = notifState.items.map(item => {
+        listEl.innerHTML = filtered.map(item => {
           const meta = badgeStyle[item.kind] || badgeStyle.notice;
           return `<button type="button" data-notif-id="${escapeHtml(item.id)}" class="w-full text-left px-4 py-3 hover:bg-ink-50/80 transition flex items-start gap-2.5 cursor-pointer ${item.read ? 'opacity-65' : ''}">
-            <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${item.read ? 'bg-transparent' : 'bg-dv-500'}"></span>
+            <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${item.read ? 'bg-transparent' : (item.kind === 'update' ? 'bg-amber-500' : 'bg-dv-500')}"></span>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
@@ -5077,8 +5240,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
                 </div>
                 <span class="text-[10px] text-ink-400 tabular-nums shrink-0">${escapeHtml(formatNotifTime(item.createdAt))}</span>
               </div>
-              <div class="text-[12px] font-semibold text-ink-900 mt-1 line-clamp-1">${escapeHtml(item.title || '')}</div>
-              ${item.body ? `<div class="text-[11px] text-ink-500 mt-0.5 line-clamp-2">${escapeHtml(item.body)}</div>` : ''}
+              <div class="text-[12px] font-bold text-ink-900 mt-1 line-clamp-1">${escapeHtml(item.title || '')}</div>
+              ${item.body ? `<div class="text-[11px] text-ink-500 mt-0.5 line-clamp-2 leading-relaxed">${escapeHtml(item.body)}</div>` : ''}
             </div>
           </button>`;
         }).join('');
@@ -5089,7 +5252,6 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const pList = Array.isArray(polls) ? polls : [];
         const seenSet = new Set(notifState.seenIds);
 
-        // First-ever visit: seed existing items as seen without spamming old alerts
         if (!notifState.initialized) {
           nList.forEach(n => { if (n && n.id) markNotifSeenId(`n:${n.id}`); });
           pList.forEach(p => {
@@ -5174,15 +5336,25 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           renderNotifCenter();
 
           const top = newAlerts[newAlerts.length - 1];
-          const labelMap = { notice: '새 공지', poll: '새 투표', topic: '새 의견나눔', comment: '새 댓글' };
-          const toastMsg = newAlerts.length === 1
-            ? `[${labelMap[top.kind]}] ${top.author}: ${top.kind === 'comment' ? top.body : top.title}`
-            : `새 팀 알림 ${newAlerts.length}건이 도착했습니다 (${top.author} 등)`;
-          showToast(toastMsg.length > 54 ? toastMsg.slice(0, 54) + '…' : toastMsg);
-
+          const emojiMap = { notice: '📢 새 공지', poll: '📊 새 투표', topic: '💬 새 의견나눔', comment: '↩️ 새 댓글' };
+          playNotifChime(top.kind);
+          showLiveNotifCard({
+            kind: top.kind,
+            author: top.author,
+            title: top.title,
+            body: newAlerts.length > 1 ? `${top.body || ''} (외 새 알림 ${newAlerts.length - 1}건)` : top.body,
+            actionLabel: '브리핑에서 보기',
+            onAction: () => {
+              top.read = true;
+              saveNotifState();
+              renderNotifCenter();
+              switchNavTab('briefing');
+            }
+          });
           fireDesktopNotification(
-            `DV 광고 2팀 · ${labelMap[top.kind]} (${top.author})`,
-            top.kind === 'comment' ? `${top.title} — ${top.body}` : `${top.title}${top.body ? ' · ' + top.body : ''}`
+            `${emojiMap[top.kind]} · ${top.author}`,
+            top.kind === 'comment' ? `[${top.title}] ${top.body}` : `${top.title}${top.body ? ' — ' + top.body : ''}`,
+            { tag: 'dv_post_' + top.id }
           );
         } else {
           saveNotifState();
@@ -12540,6 +12712,38 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           showToast('알림 권한 요청 중 오류가 발생했습니다.', 'error');
         }
       });
+      document.getElementById('notifClearAllBtn')?.addEventListener('click', () => {
+        notifState.items = [];
+        saveNotifState();
+        renderNotifCenter();
+      });
+      document.getElementById('notifSoundToggleBtn')?.addEventListener('click', () => {
+        notifState.soundEnabled = !notifState.soundEnabled;
+        saveNotifState();
+        renderNotifCenter();
+        if (notifState.soundEnabled) playNotifChime('default');
+      });
+      document.getElementById('notifFilterTabs')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-notif-filter]');
+        if (!btn) return;
+        notifFilterMode = btn.dataset.notifFilter || 'all';
+        renderNotifCenter();
+      });
+      document.getElementById('notifTestBtn')?.addEventListener('click', () => {
+        playNotifChime('default');
+        showLiveNotifCard({
+          kind: 'comment',
+          author: getOwnerName(state.currentUser),
+          title: '팀 알림 미리보기',
+          body: '새 공지·투표·의견나눔·댓글 및 GitHub 업데이트 시 이렇게 표시됩니다.',
+          actionLabel: '확인'
+        });
+        fireDesktopNotification(
+          '🔔 DV 광고 2팀 알림 테스트',
+          'PC 푸시 알림과 알림음이 정상 작동 중입니다.',
+          { tag: 'dv_test_notif' }
+        );
+      });
       document.getElementById('notifList')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-notif-id]');
         if (!btn) return;
@@ -12549,6 +12753,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         saveNotifState();
         renderNotifCenter();
         document.getElementById('notifPopover')?.classList.add('hidden');
+        if (target && target.kind === 'update') {
+          window.location.reload();
+          return;
+        }
         switchNavTab('briefing');
       });
 
@@ -12559,10 +12767,10 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         appUpdateBannerDismissed = true;
         document.getElementById('appUpdateBanner')?.classList.add('hidden');
       });
-      setTimeout(() => checkDeployedAppVersion(true), 3000);
+      setTimeout(() => checkDeployedAppVersion(true), 2500);
       setInterval(() => {
-        if (document.visibilityState === 'visible') checkDeployedAppVersion(false);
-      }, 60000);
+        checkDeployedAppVersion(false);
+      }, 30000);
 
       const initSbCfg = getSavedSupabaseConfig();
       if (initSbCfg) {
