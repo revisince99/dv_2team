@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="app-build-version" content="2026-12-24-v1" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1954,6 +1955,15 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- Auto-Update Notification Banner (triggers when newer version is deployed to GitHub Pages or detected via Supabase) -->
+  <div id="appUpdateBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[75] max-w-[92vw] sm:max-w-lg">
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-ink-900 text-white shadow-2xl border border-white/15 text-xs">
+      <span class="w-2 h-2 rounded-full bg-dv-500 animate-pulse shrink-0"></span>
+      <span id="appUpdateBannerText" class="font-medium truncate">새 버전이 업데이트되었습니다. 최신 동기화를 위해 새로고침해 주세요.</span>
+      <button type="button" id="appUpdateReloadBtn" class="px-3 py-1 rounded-full bg-dv-500 hover:bg-dv-600 text-white text-[11px] font-bold whitespace-nowrap transition cursor-pointer shrink-0">지금 새로고침</button>
+      <button type="button" id="appUpdateDismissBtn" title="닫기" class="text-white/60 hover:text-white transition cursor-pointer shrink-0 leading-none px-1">&times;</button>
+    </div>
+  </div>
 
   <!-- ==================== APPLE / INSTAGRAM LOGIN OVERLAY ==================== -->
   <div id="loginScreen" class="fixed inset-0 z-50 login-backdrop flex items-center justify-center p-4">
@@ -4872,6 +4882,49 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         if (fromRealtime) {
           showToast(editorName ? `${editorName}님의 변경사항이 실시간 반영되었습니다` : '클라우드 변경사항이 실시간 반영되었습니다');
         }
+        const remoteVer = row.monthly_reports && row.monthly_reports.__appVersion__;
+        if (remoteVer && isNewerAppVersion(remoteVer, APP_BUILD_VERSION)) {
+          showAppUpdateBanner(remoteVer);
+        }
+      }
+
+      const APP_BUILD_VERSION = document.querySelector('meta[name="app-build-version"]')?.content || '2026-12-24-v1';
+      let appUpdateBannerDismissed = false;
+      let lastVersionCheckAt = 0;
+
+      function isNewerAppVersion(remoteVer, localVer) {
+        const r = String(remoteVer || '').trim();
+        const l = String(localVer || '').trim();
+        if (!r || !l || r === l) return false;
+        return r > l;
+      }
+
+      function showAppUpdateBanner(newVer) {
+        if (appUpdateBannerDismissed) return;
+        const el = document.getElementById('appUpdateBanner');
+        const txt = document.getElementById('appUpdateBannerText');
+        if (!el) return;
+        if (txt && newVer) {
+          txt.textContent = `새 버전(${newVer})이 업데이트되었습니다. 새로고침해 주세요.`;
+        }
+        el.classList.remove('hidden');
+      }
+
+      async function checkDeployedAppVersion(force = false) {
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+        const now = Date.now();
+        if (!force && now - lastVersionCheckAt < 30000) return;
+        lastVersionCheckAt = now;
+        try {
+          const basePath = location.pathname || '/';
+          const res = await fetch(`${basePath}?_ver=${now}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const html = await res.text();
+          const m = html.match(/<meta\s+name=["']app-build-version["']\s+content=["']([^"']+)["']/i);
+          if (m && m[1] && m[1] !== APP_BUILD_VERSION) {
+            showAppUpdateBanner(m[1]);
+          }
+        } catch (e) {}
       }
 
       const localTombstones = {
@@ -4964,6 +5017,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           merged[ym] = outMonth;
         });
 
+        const vCandidates = [r.__appVersion__, l.__appVersion__, APP_BUILD_VERSION].filter(Boolean).sort();
+        if (vCandidates.length) merged.__appVersion__ = vCandidates[vCandidates.length - 1];
         return merged;
       }
 
@@ -5101,8 +5156,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && sbClient && sbSyncState.status !== 'local' && !sbPushTimer && !sbPushInFlight) {
-          checkCloudFreshness(true);
+        if (document.visibilityState === 'visible') {
+          checkDeployedAppVersion(false);
+          if (sbClient && sbSyncState.status !== 'local' && !sbPushTimer && !sbPushInFlight) {
+            checkCloudFreshness(true);
+          }
         }
       });
       window.addEventListener('focus', () => {
@@ -11765,6 +11823,18 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       renderAll();
       applyTheme(savedDark);
       initPWA();
+      document.getElementById('appUpdateReloadBtn')?.addEventListener('click', () => {
+        window.location.reload();
+      });
+      document.getElementById('appUpdateDismissBtn')?.addEventListener('click', () => {
+        appUpdateBannerDismissed = true;
+        document.getElementById('appUpdateBanner')?.classList.add('hidden');
+      });
+      setTimeout(() => checkDeployedAppVersion(true), 3000);
+      setInterval(() => {
+        if (document.visibilityState === 'visible') checkDeployedAppVersion(false);
+      }, 60000);
+
       const initSbCfg = getSavedSupabaseConfig();
       if (initSbCfg) {
         document.getElementById('sbUrlInput').value = initSbCfg.url;
