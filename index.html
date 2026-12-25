@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-25-v15" />
+  <meta name="app-build-version" content="2026-12-25-v16" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5823,6 +5823,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       let sbReconnectTimer = null;
       let sbChannelRetryCount = 0;
       let sbLastFreshCheckAt = 0;
+      let sbLastRowEventAt = 0;
+      let sbHeartbeatFallbackTimer = null;
       let sbNormalizedMode = true;
       let sbNormRealtimeTimer = null;
       let sbRealtimeRenderTimer = null;
@@ -6475,8 +6477,9 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           touched = true;
         }
 
-        // 4) Delta notices & polls upsert (with collaborative delta merge for acks, votes, comments & checkedBy!)
+        // 4) Delta notices & polls upsert (with collaborative delta merge & deleted-row guard!)
         const curNotices = Array.isArray(state.monthlyReports?.__notices__) ? state.monthlyReports.__notices__ : [];
+        const deletedRemoteNoticeIds = new Set();
         const changedPosts = [];
         for (let idx = 0; idx < curNotices.length; idx++) {
           const n = curNotices[idx];
@@ -6488,7 +6491,13 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             if (snapNotice) {
               const { data: rNoticeRow, error: rErr } = await sbClient.from('dv_team_posts').select('data').eq('team_id', cfg.teamId).eq('kind', 'notice').eq('id', n.id).maybeSingle();
               if (rErr) throw rErr;
-              if (rNoticeRow && rNoticeRow.data) {
+              if (!rNoticeRow) {
+                // Already deleted on server by a teammate — never resurrect it!
+                deletedRemoteNoticeIds.add(n.id);
+                sbSyncedSnapshots.notices.delete(n.id);
+                continue;
+              }
+              if (rNoticeRow.data) {
                 finalNotice = mergeCollaborativeNotice({ ...rNoticeRow.data, id: n.id }, n, snapNotice, myId);
                 curNotices[idx] = finalNotice;
               }
@@ -6496,7 +6505,11 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             changedPosts.push({ team_id: cfg.teamId, kind: 'notice', id: n.id, data: finalNotice, updated_by: actor, updated_at: nowIso });
           }
         }
+        if (deletedRemoteNoticeIds.size > 0 && state.monthlyReports) {
+          state.monthlyReports.__notices__ = curNotices.filter(n => n && !deletedRemoteNoticeIds.has(n.id));
+        }
         const curPolls = Array.isArray(state.monthlyReports?.__polls__) ? state.monthlyReports.__polls__ : [];
+        const deletedRemotePollIds = new Set();
         for (let idx = 0; idx < curPolls.length; idx++) {
           const p = curPolls[idx];
           if (!p || !p.id) continue;
@@ -6506,12 +6519,21 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             const snapPoll = safeParseSnapshot(sbSyncedSnapshots.polls.get(p.id));
             const { data: rPollRow, error: rErr } = await sbClient.from('dv_team_posts').select('data').eq('team_id', cfg.teamId).eq('kind', 'poll').eq('id', p.id).maybeSingle();
             if (rErr) throw rErr;
+            if (snapPoll && !rPollRow) {
+              // Already deleted on server by a teammate — never resurrect it!
+              deletedRemotePollIds.add(p.id);
+              sbSyncedSnapshots.polls.delete(p.id);
+              continue;
+            }
             if (rPollRow && rPollRow.data) {
               finalPoll = mergeCollaborativePoll({ ...rPollRow.data, id: p.id }, p, snapPoll, myId);
               curPolls[idx] = finalPoll;
             }
             changedPosts.push({ team_id: cfg.teamId, kind: 'poll', id: p.id, data: finalPoll, updated_by: actor, updated_at: nowIso });
           }
+        }
+        if (deletedRemotePollIds.size > 0 && state.monthlyReports) {
+          state.monthlyReports.__polls__ = curPolls.filter(p => p && !deletedRemotePollIds.has(p.id));
         }
         if (changedPosts.length > 0) {
           const { error } = await sbClient.from('dv_team_posts').upsert(changedPosts, { onConflict: 'team_id,kind,id' });
@@ -7012,6 +7034,8 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         sbPushRetryTimer = null;
         clearTimeout(sbRealtimeRenderTimer);
         sbRealtimeRenderTimer = null;
+        clearTimeout(sbHeartbeatFallbackTimer);
+        sbHeartbeatFallbackTimer = null;
         sbInitialPullDone = false;
         sbPendingPushAfterPull = false;
         if (sbChannel && sbClient) {
@@ -7027,12 +7051,17 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
 
       function applyNormalizedRealtimeEvent(table, payload) {
+        const cfg = getSavedSupabaseConfig();
         const eventType = payload?.eventType || '';
-        const newRow = payload?.new || null;
-        const oldRow = payload?.old || null;
-        const metaRow = newRow || oldRow;
-        if (!metaRow) return;
+        const rawNew = payload?.new;
+        const rawOld = payload?.old;
+        // Supabase Realtime sends `{}` (truthy empty object!) for payload.new on DELETE events
+        const newRow = (rawNew && typeof rawNew === 'object' && Object.keys(rawNew).length > 0) ? rawNew : null;
+        const oldRow = (rawOld && typeof rawOld === 'object' && Object.keys(rawOld).length > 0) ? rawOld : null;
         const isDelete = eventType === 'DELETE';
+        const metaRow = isDelete ? oldRow : (newRow || oldRow);
+        if (!metaRow) return;
+        if (cfg && metaRow.team_id && metaRow.team_id !== cfg.teamId) return;
         const updatedBy = (!isDelete && metaRow.updated_by) ? String(metaRow.updated_by) : '';
         const sess = updatedBy ? updatedBy.split('|')[1] : '';
         // Never skip DELETE by oldRow.updated_by (it holds the previous author, not who deleted it);
@@ -7043,9 +7072,14 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
         let changed = false;
         let showToastOnRender = true;
+        if (table !== 'dv_team_meta') {
+          sbLastRowEventAt = Date.now();
+          clearTimeout(sbHeartbeatFallbackTimer);
+          sbHeartbeatFallbackTimer = null;
+        }
 
         if (table === 'dv_clients') {
-          if (eventType === 'DELETE') {
+          if (isDelete) {
             const delId = oldRow?.id;
             if (!delId) return;
             const existed = (state.clients || []).some(c => c && c.id === delId);
@@ -7071,7 +7105,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           if (!state.monthlyReports || typeof state.monthlyReports !== 'object') state.monthlyReports = {};
           if (!Array.isArray(state.monthlyReports.__calNotes__)) state.monthlyReports.__calNotes__ = [];
           const list = state.monthlyReports.__calNotes__;
-          if (eventType === 'DELETE') {
+          if (isDelete) {
             const delId = oldRow?.id;
             if (!delId) return;
             const existed = list.some(n => n && n.id === delId);
@@ -7095,7 +7129,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           }
         } else if (table === 'dv_monthly_reports') {
           if (!state.monthlyReports || typeof state.monthlyReports !== 'object') state.monthlyReports = {};
-          if (eventType === 'DELETE') {
+          if (isDelete) {
             const ym = oldRow?.ym;
             const cid = oldRow?.client_id;
             if (!ym || !cid) return;
@@ -7124,22 +7158,31 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           }
         } else if (table === 'dv_team_posts') {
           if (!state.monthlyReports || typeof state.monthlyReports !== 'object') state.monthlyReports = {};
-          const kind = (newRow || oldRow)?.kind;
-          if (kind !== 'notice' && kind !== 'poll') return;
-          const field = kind === 'notice' ? '__notices__' : '__polls__';
-          const snapMap = kind === 'notice' ? sbSyncedSnapshots.notices : sbSyncedSnapshots.polls;
-          const tombSet = kind === 'notice' ? localTombstones.notices : localTombstones.polls;
-          if (!Array.isArray(state.monthlyReports[field])) state.monthlyReports[field] = [];
-          const list = state.monthlyReports[field];
-          if (eventType === 'DELETE') {
-            const delId = oldRow?.id;
+          const row = isDelete ? oldRow : (newRow || oldRow);
+          if (isDelete) {
+            const delId = row?.id;
             if (!delId) return;
-            const existed = list.some(x => x && x.id === delId);
-            snapMap.delete(delId);
-            if (!existed) return;
-            state.monthlyReports[field] = list.filter(x => x && x.id !== delId);
+            const kindsToCheck = (row?.kind === 'notice' || row?.kind === 'poll') ? [row.kind] : ['notice', 'poll'];
+            let removedAny = false;
+            kindsToCheck.forEach(k => {
+              const fld = k === 'notice' ? '__notices__' : '__polls__';
+              const sMap = k === 'notice' ? sbSyncedSnapshots.notices : sbSyncedSnapshots.polls;
+              sMap.delete(delId);
+              if (Array.isArray(state.monthlyReports[fld]) && state.monthlyReports[fld].some(x => x && x.id === delId)) {
+                state.monthlyReports[fld] = state.monthlyReports[fld].filter(x => x && x.id !== delId);
+                removedAny = true;
+              }
+            });
+            if (!removedAny) return;
             changed = true;
           } else if (newRow && newRow.id && newRow.data) {
+            const kind = newRow.kind;
+            if (kind !== 'notice' && kind !== 'poll') return;
+            const field = kind === 'notice' ? '__notices__' : '__polls__';
+            const snapMap = kind === 'notice' ? sbSyncedSnapshots.notices : sbSyncedSnapshots.polls;
+            const tombSet = kind === 'notice' ? localTombstones.notices : localTombstones.polls;
+            if (!Array.isArray(state.monthlyReports[field])) state.monthlyReports[field] = [];
+            const list = state.monthlyReports[field];
             const item = { ...newRow.data, id: newRow.id };
             const serverSer = JSON.stringify(item);
             const curIdx = list.findIndex(x => x && x.id === newRow.id);
@@ -7193,8 +7236,17 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
             }
             changed = true;
           } else {
-            // Heartbeat-only meta update (other table event already updated state)
+            // Heartbeat-only meta update: if no direct row event arrived in the last 3s, self-heal via pull!
             showToastOnRender = false;
+            if (Date.now() - sbLastRowEventAt > 3000 && !sbPushInFlight && !sbPushTimer) {
+              clearTimeout(sbHeartbeatFallbackTimer);
+              sbHeartbeatFallbackTimer = setTimeout(() => {
+                sbHeartbeatFallbackTimer = null;
+                if (Date.now() - sbLastRowEventAt > 3000 && !sbPushInFlight && !sbPushTimer) {
+                  pullNormalizedFromSupabase(false, true, editor);
+                }
+              }, 700);
+            }
           }
           if (newRow.updated_at) sbSyncState.lastSyncedAt = newRow.updated_at;
           if (editor) sbSyncState.lastBy = editor;
@@ -7239,14 +7291,14 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         };
 
         if (sbNormalizedMode) {
-          const filter = `team_id=eq.${cfg.teamId}`;
+          // Omit server-side filter so DELETE events are always delivered reliably; team_id is filtered in applyNormalizedRealtimeEvent
           ch = sbClient
             .channel('dv_norm_' + cfg.teamId + '_' + Date.now())
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_clients', filter }, p => applyNormalizedRealtimeEvent('dv_clients', p))
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_cal_notes', filter }, p => applyNormalizedRealtimeEvent('dv_cal_notes', p))
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_monthly_reports', filter }, p => applyNormalizedRealtimeEvent('dv_monthly_reports', p))
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_team_posts', filter }, p => applyNormalizedRealtimeEvent('dv_team_posts', p))
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_team_meta', filter }, p => applyNormalizedRealtimeEvent('dv_team_meta', p));
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_clients' }, p => applyNormalizedRealtimeEvent('dv_clients', p))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_cal_notes' }, p => applyNormalizedRealtimeEvent('dv_cal_notes', p))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_monthly_reports' }, p => applyNormalizedRealtimeEvent('dv_monthly_reports', p))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_team_posts' }, p => applyNormalizedRealtimeEvent('dv_team_posts', p))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'dv_team_meta' }, p => applyNormalizedRealtimeEvent('dv_team_meta', p));
           sbChannel = ch;
           ch.subscribe(handleChannelStatus);
         } else {
