@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-25-v12" />
+  <meta name="app-build-version" content="2026-12-25-v13" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2252,6 +2252,14 @@
           <label for="loginPinInput" class="sr-only">비밀번호</label>
           <input id="loginPinInput" type="password" inputmode="numeric" required placeholder="비밀번호 (PIN)" class="w-full px-4 py-3 text-sm border border-black/[0.06] rounded-2xl bg-ink-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ink-900/15 focus:border-ink-900/30 transition" />
           <p id="loginErrorMsg" role="alert" class="hidden mt-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200/80 text-[12px] text-apple-red font-semibold flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="loginErrorText">비밀번호가 일치하지 않습니다. 다시 입력해 주세요.</span></p>
+        </div>
+
+        <div class="flex items-center justify-between px-1 pt-0.5">
+          <label for="loginKeepSignedIn" class="inline-flex items-center gap-2 cursor-pointer select-none group">
+            <input id="loginKeepSignedIn" type="checkbox" checked class="w-4 h-4 rounded accent-dv-500 cursor-pointer" />
+            <span class="text-[12px] font-semibold text-ink-700 group-hover:text-ink-900 transition">이 PC에서 자동 로그인 유지</span>
+          </label>
+          <span class="text-[10.5px] text-ink-400">재부팅 시 자동 접속</span>
         </div>
 
         <button type="submit" class="w-full py-3 bg-ink-900 hover:bg-black text-white text-sm font-semibold rounded-2xl transition shadow-sm cursor-pointer">
@@ -4688,6 +4696,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
       }
       const TODAY_STR = getLocalTodayStr();
       const STORAGE_KEY = 'dv_ad_team2_naver_v3';
+      const AUTO_LOGIN_KEY = 'dv_ad_team2_autologin_v1';
 
       // ===== Supabase 팀 공용 기본 설정 (GitHub Pages 배포 시 아래 2줄만 채우면 전 팀원 자동 연동) =====
       const SUPABASE_DEFAULT_URL = 'https://errpoglgjumylwriyliw.supabase.co';
@@ -5083,6 +5092,17 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
               const mr = { ...parsed.monthlyReports };
               delete mr.__attendance__;
               state.monthlyReports = mr;
+            }
+          }
+          const rawAuto = localStorage.getItem(AUTO_LOGIN_KEY);
+          if (rawAuto) {
+            const autoObj = JSON.parse(rawAuto);
+            const acc = autoObj && autoObj.accId ? getAccount(autoObj.accId) : null;
+            if (acc && String(acc.pin) === String(autoObj.pin || '')) {
+              state.currentUser = autoObj.accId;
+              state.isLoggedIn = true;
+            } else {
+              localStorage.removeItem(AUTO_LOGIN_KEY);
             }
           }
         } catch (e) {}
@@ -10558,6 +10578,14 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         function completeLogin(accId, acc) {
           loginFailCount = 0;
           clearLoginPinError();
+          const keepEl = document.getElementById('loginKeepSignedIn');
+          try {
+            if (keepEl && keepEl.checked) {
+              localStorage.setItem(AUTO_LOGIN_KEY, JSON.stringify({ accId, pin: String(acc.pin || '') }));
+            } else {
+              localStorage.removeItem(AUTO_LOGIN_KEY);
+            }
+          } catch (e) {}
           state.currentUser = accId;
           state.isLoggedIn = true;
           state.memberFilter = 'all';
@@ -10597,7 +10625,7 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
 
 
 
-        document.getElementById('logoutBtn').addEventListener('click', () => { state.isLoggedIn = false; renderAll(); showToast('로그아웃되었습니다'); });
+        document.getElementById('logoutBtn').addEventListener('click', () => { try { localStorage.removeItem(AUTO_LOGIN_KEY); } catch (e) {} state.isLoggedIn = false; renderAll(); showToast('로그아웃되었습니다'); });
 
         function renderAvatarPresetPicker(acc) {
           const grid = document.getElementById('avatarPresetGrid');
@@ -10715,6 +10743,15 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
           if (!acc) return;
           if (acc.pin !== document.getElementById('currentPinInput').value.trim()) { showToast('현재 비밀번호가 다릅니다', 'error'); return; }
           acc.pin = document.getElementById('newPinInput').value.trim();
+          try {
+            const rawAuto = localStorage.getItem(AUTO_LOGIN_KEY);
+            if (rawAuto) {
+              const autoObj = JSON.parse(rawAuto);
+              if (autoObj && autoObj.accId === state.currentUser) {
+                localStorage.setItem(AUTO_LOGIN_KEY, JSON.stringify({ accId: state.currentUser, pin: String(acc.pin || '') }));
+              }
+            }
+          } catch (e) {}
           saveState(); closeModal('pinModal'); renderAll(); showToast('PIN이 변경되었습니다');
         });
 
