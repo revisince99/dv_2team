@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build-version" content="2026-12-25-v14" />
+  <meta name="app-build-version" content="2026-12-25-v15" />
   <meta name="theme-color" id="themeColorMeta" content="#F5F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7032,9 +7032,12 @@ alter publication supabase_realtime add table public.dv_team_state;</pre>
         const oldRow = payload?.old || null;
         const metaRow = newRow || oldRow;
         if (!metaRow) return;
-        const updatedBy = metaRow.updated_by ? String(metaRow.updated_by) : '';
+        const isDelete = eventType === 'DELETE';
+        const updatedBy = (!isDelete && metaRow.updated_by) ? String(metaRow.updated_by) : '';
         const sess = updatedBy ? updatedBy.split('|')[1] : '';
-        if (sess && sess === CLIENT_SESSION_ID) return;
+        // Never skip DELETE by oldRow.updated_by (it holds the previous author, not who deleted it);
+        // own deletes are already deduplicated by checking whether the deleted id still exists locally.
+        if (!isDelete && sess && sess === CLIENT_SESSION_ID) return;
         const editor = updatedBy ? updatedBy.split('|')[0] : '';
         const myId = state.currentUser;
 
